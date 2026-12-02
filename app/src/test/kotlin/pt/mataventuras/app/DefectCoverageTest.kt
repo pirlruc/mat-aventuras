@@ -297,8 +297,9 @@ class DefectCoverageTest {
         compose.onNodeWithText("Resposta").performTextInput("42")
         compose.onNodeWithText("Repor").performClick()
         compose.waitUntil(8_000) {
-            compose.onAllNodesWithText("Segurar para continuar").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithText("Guardar PIN").fetchSemanticsNodes().isNotEmpty()
         }
+        assertTrue(compose.onAllNodesWithText("Segurar para continuar").fetchSemanticsNodes().isEmpty())
     }
 
     @Test
