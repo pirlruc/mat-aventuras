@@ -2022,4 +2022,3 @@ milestones:
             verification:
               - ./gradlew :domain:test :app:testDebugUnitTest
               - Child-facing prize, voice, and sudoku copy comes from string resources
-
