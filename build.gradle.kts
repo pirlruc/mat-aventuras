@@ -1,18 +1,6 @@
 import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
 import kotlinx.kover.gradle.plugin.dsl.KoverProjectExtension
 
-tasks.named<Wrapper>("wrapper") {
-    doLast {
-        val status =
-            ProcessBuilder("sh", "gradle/kover-visibility/install.sh")
-                .directory(rootDir)
-                .inheritIO()
-                .start()
-                .waitFor()
-        if (status != 0) error("kover visibility install failed: $status")
-    }
-}
-
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false
