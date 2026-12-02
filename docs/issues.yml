@@ -2021,5 +2021,5 @@ milestones:
             title: Locale ids, hold ring, and the source-built agent
             verification:
               - ./gradlew :domain:test :app:testDebugUnitTest
-              - python3 scripts/check-hardcoded-ui.py is not required; Compose Text literals stay out of the child path that this epic moves
+              - Child-facing prize, voice, and sudoku copy comes from string resources
 
