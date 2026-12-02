@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
@@ -31,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
+import pt.mataventuras.app.R
 import pt.mataventuras.app.di.AppContainer
 import pt.mataventuras.app.ui.CONTINUE_BUTTON_ARGB
 import pt.mataventuras.app.ui.LocalCelebrate
@@ -42,7 +44,6 @@ import pt.mataventuras.app.ui.lesson.LessonScreen
 import pt.mataventuras.app.ui.parent.ParentDashboard
 import pt.mataventuras.app.ui.rewards.LeaderboardAndRewardsScreen
 import pt.mataventuras.app.ui.theme.MatAventurasTheme
-import pt.mataventuras.domain.engine.PrizeHud
 import pt.mataventuras.domain.model.AgeBand
 import pt.mataventuras.domain.model.ChildProfile
 import pt.mataventuras.domain.model.Mascot
@@ -191,17 +192,18 @@ internal fun NavGraph(
 
 @Composable
 private fun PrizeWinCard(onContinue: () -> Unit) {
+    val title = stringResource(R.string.prize_win_title)
     CappedScale {
         Box(
             modifier =
                 Modifier
                     .fillMaxSize()
                     .background(Color(0xFF1565C0))
-                    .semantics { contentDescription = PrizeHud.WIN_TITLE },
+                    .semantics { contentDescription = title },
             contentAlignment = Alignment.Center,
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(PrizeHud.WIN_TITLE, color = Color.White, fontSize = 48.sp)
+                Text(title, color = Color.White, fontSize = 48.sp)
                 Button(
                     onClick = onContinue,
                     colors =
@@ -211,7 +213,7 @@ private fun PrizeWinCard(onContinue: () -> Unit) {
                         ),
                     modifier = Modifier.padding(top = 24.dp).height(64.dp),
                 ) {
-                    Text(PrizeHud.WIN_CONTINUE)
+                    Text(stringResource(R.string.prize_win_continue))
                 }
             }
         }

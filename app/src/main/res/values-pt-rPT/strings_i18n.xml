@@ -119,4 +119,13 @@
     <string name="prize_controls_tower">Toca para largar a peça.</string>
     <string name="prize_controls_fallback">Toca em Jogar.</string>
     <string name="parent_loading">A abrir o painel dos pais</string>
+    <string name="prize_win_title">Ganhaste!</string>
+    <string name="prize_win_continue">Continuar</string>
+    <string name="prize_loading">A preparar o prémio…</string>
+    <string name="prize_retry">Tentar outra vez</string>
+    <string name="prize_back">Voltar</string>
+    <string name="prize_play">Jogar</string>
+    <string name="prize_timeout">O prémio demorou.</string>
+    <string name="sudoku_empty">casa vazia</string>
+    <string name="hold_complete">Seguraste o suficiente.</string>
 </resources>

@@ -127,7 +127,7 @@ class PrizeBootTest {
                 ).setup()
         val activity = controller.get()
         assertFalse(GodotBridge.youngBand(activity))
-        assertEquals("Vidas 1/5", GodotBridge.livesLine(activity, 1, 5))
+        assertEquals("1/5", GodotBridge.livesLine(activity, 1, 5))
         val kart =
             Robolectric
                 .buildActivity(

@@ -38,24 +38,35 @@ class PackAndLayoutTest {
             context.getString(R.string.voice_snake_prompt) + " 4",
             context.packLine(VoiceScripts.SNAKE_PROMPT + " 4"),
         )
-        assertEquals(context.getString(R.string.voice_money, 2, 5), context.packLine("Quanto é 2 € e 5 cêntimos?"))
+        assertEquals(context.getString(R.string.voice_money, 2, 5), context.packLine(VoiceScripts.moneyPrompt(2, 5)))
         assertEquals(
             context.getString(R.string.voice_missing_letter, "c_sa"),
-            context.packLine("Qual é a letra que falta em c_sa?"),
+            context.packLine(VoiceScripts.missingLetter("c_sa")),
         )
-        assertEquals(context.getString(R.string.voice_balloon, "3"), context.packLine("Rebenta o balão 3."))
-        assertEquals(context.getString(R.string.voice_fish, "5"), context.packLine("Pesca o peixe 5."))
-        assertEquals(context.getString(R.string.voice_continue_as, "Ana"), context.packLine("Continuar como Ana"))
+        assertEquals(context.getString(R.string.voice_balloon, "3"), context.packLine(VoiceScripts.popBalloon("3")))
+        assertEquals(context.getString(R.string.voice_fish, "5"), context.packLine(VoiceScripts.catchFish("5")))
+        assertEquals(
+            context.getString(R.string.voice_continue_as, "Ana"),
+            context.packLine(VoiceScripts.continueAs("Ana")),
+        )
         assertEquals(
             context.getString(R.string.voice_greeting_young, "Luna"),
-            context.packLine("Olá! Eu sou o Luna. Vamos brincar com números?"),
+            context.packLine("id:voice.greet.young|Luna"),
         )
         assertEquals(
             context.getString(R.string.voice_greeting_older, "Luna"),
-            context.packLine("Olá, eu sou o Luna. Pronto para um desafio de matemática?"),
+            context.packLine("id:voice.greet.older|Luna"),
         )
-        assertEquals(context.getString(R.string.voice_mascot_me, "Luna"), context.packLine("Eu sou o Luna!"))
+        assertEquals(context.getString(R.string.voice_mascot_me, "Luna"), context.packLine("id:voice.mascot|Luna"))
         assertEquals("plain", context.packLine("plain"))
+        assertEquals(context.getString(R.string.adult_prompt, 6, 7), context.packLine("id:adult|6|7"))
+        assertEquals("id:voice.money", context.packLine("id:voice.money"))
+        assertEquals("id:voice.money|no|1", context.packLine("id:voice.money|no|1"))
+        assertEquals("id:voice.money|1", context.packLine("id:voice.money|1"))
+        assertEquals("id:voice.money|1|no", context.packLine("id:voice.money|1|no"))
+        assertEquals("id:other|1|2", context.packLine("id:other|1|2"))
+        assertEquals("id:", context.packLine("id:"))
+        assertEquals(context.getString(R.string.voice_missing_letter, ""), context.packLine("id:voice.letter"))
     }
 
     @Test

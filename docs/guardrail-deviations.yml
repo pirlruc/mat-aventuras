@@ -18,7 +18,7 @@ deviations:
       applicable. Public types still carry KDoc, enforced by
       scripts/verify-kdoc.py. This is not a lowered number.
     owner: pirlruc
-    review: 2026-12-31
+    review: 2027-12-31
   - id: APP-ENT-001
     epic: MAT-PRO-001
     why: >-

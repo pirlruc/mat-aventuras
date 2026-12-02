@@ -1,6 +1,7 @@
 package pt.mataventuras.app
 
 import android.os.Looper
+import android.provider.Settings
 import android.view.View
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
@@ -39,6 +40,7 @@ import pt.mataventuras.app.ui.lesson.ClockFace
 import pt.mataventuras.app.ui.lesson.LessonScreen
 import pt.mataventuras.app.ui.lesson.ShapeGlyph
 import pt.mataventuras.app.ui.lesson.SizeMark
+import pt.mataventuras.app.ui.lesson.SudokuBoard
 import pt.mataventuras.app.ui.lesson.VisualOption
 import pt.mataventuras.app.ui.lesson.clockHour
 import pt.mataventuras.app.ui.lesson.colourOf
@@ -52,6 +54,8 @@ import pt.mataventuras.data.pin.PinKeyException
 import pt.mataventuras.domain.engine.EnginePluginContract
 import pt.mataventuras.domain.math.Exercise
 import pt.mataventuras.domain.math.ExerciseGenerator
+import pt.mataventuras.domain.math.PlayBoard
+import pt.mataventuras.domain.math.PlayKind
 import pt.mataventuras.domain.model.AgeBand
 import pt.mataventuras.domain.model.ChildProfile
 import pt.mataventuras.domain.model.GeometricShape
@@ -87,6 +91,59 @@ class DefectCoverageTest {
         }
         assertTrue(compose.onAllNodesWithText("Voltar").fetchSemanticsNodes().isEmpty())
         compose.onNodeWithText("hold").assertExists()
+    }
+
+    @Test
+    fun sudokuCellsDescribeBlanksAndDigits() {
+        val exercise =
+            Exercise(
+                module = LearningModule.NUMBERS,
+                prompt = "Sudoku",
+                spoken = "Sudoku",
+                options = listOf("4"),
+                correctIndex = 0,
+                play = PlayBoard(kind = PlayKind.SUDOKU, cells = listOf("1", ""), columns = 2),
+            )
+        compose.setContent {
+            SudokuBoard(
+                exercise,
+                listOf("1", ""),
+                focus = -1,
+                fillEveryBlank = false,
+                onFocus = {},
+                age = AgeBand.SIX_TO_EIGHT,
+            )
+        }
+        compose.onNodeWithContentDescription("1").assertExists()
+        compose.onNodeWithContentDescription("casa vazia").assertExists()
+    }
+
+    @Test
+    fun reducedMotionStillFinishesTheHold() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        Settings.Global.putFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
+        try {
+            compose.setContent {
+                AdultHold(
+                    challenge = AdultChallenge(6, 7),
+                    holdMs = 5_000,
+                    holdLabel = "hold",
+                    title = "Pais",
+                    intro = "intro",
+                    onPassed = {},
+                )
+            }
+            compose.onNodeWithText("hold").performTouchInput {
+                down(center)
+                advanceEventTime(80)
+                up()
+            }
+            compose.mainClock.advanceTimeBy(64)
+            compose.waitForIdle()
+            compose.onNodeWithTag("adult-hold-ring").assertExists()
+        } finally {
+            Settings.Global.putFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+        }
     }
 
     @Test
@@ -297,8 +354,9 @@ class DefectCoverageTest {
         compose.onNodeWithText("Resposta").performTextInput("42")
         compose.onNodeWithText("Repor").performClick()
         compose.waitUntil(8_000) {
-            compose.onAllNodesWithText("Segurar para continuar").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithText("Guardar PIN").fetchSemanticsNodes().isNotEmpty()
         }
+        assertTrue(compose.onAllNodesWithText("Segurar para continuar").fetchSemanticsNodes().isEmpty())
     }
 
     @Test

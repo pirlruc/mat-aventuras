@@ -13,7 +13,6 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import java.lang.ref.WeakReference
-import pt.mataventuras.domain.engine.PrizeHud
 
 /**
  * Mascot overlay while a prize engine starts.
@@ -47,9 +46,11 @@ internal object PrizeBoot {
         val root = ensure(activity)
         root.visibility = View.VISIBLE
         root.findViewWithTag<TextView>(MASCOT).text = mascot
-        root.findViewWithTag<TextView>(STATUS).text = PrizeHud.LOADING_LINE
+        root.findViewWithTag<TextView>(STATUS).text = activity.getString(pt.mataventuras.app.R.string.prize_loading)
         val retry = root.findViewWithTag<Button>(RETRY)
         val back = root.findViewWithTag<Button>(BACK)
+        retry.text = activity.getString(pt.mataventuras.app.R.string.prize_retry)
+        back.text = activity.getString(pt.mataventuras.app.R.string.prize_back)
         retry.visibility = View.GONE
         back.visibility = View.GONE
         retry.setOnClickListener { onRetry() }
@@ -65,7 +66,7 @@ internal object PrizeBoot {
         ready.remove(id)
         val root = bootRoot(activity) ?: return
         root.visibility = View.VISIBLE
-        root.findViewWithTag<TextView>(STATUS).text = PrizeHud.LOADING_LINE
+        root.findViewWithTag<TextView>(STATUS).text = activity.getString(pt.mataventuras.app.R.string.prize_loading)
         root.findViewWithTag<Button>(RETRY).visibility = View.GONE
         root.findViewWithTag<Button>(BACK).visibility = View.GONE
         Log.i(TAG, "boot-loading")
@@ -104,7 +105,7 @@ internal object PrizeBoot {
     fun timedOut(activity: Activity) {
         val root = bootRoot(activity) ?: return
         root.visibility = View.VISIBLE
-        root.findViewWithTag<TextView>(STATUS).text = PrizeHud.TIMEOUT_LINE
+        root.findViewWithTag<TextView>(STATUS).text = activity.getString(pt.mataventuras.app.R.string.prize_timeout)
         root.findViewWithTag<Button>(RETRY).visibility = View.VISIBLE
         root.findViewWithTag<Button>(BACK).visibility = View.VISIBLE
         Log.i(TAG, "boot-timeout")
@@ -144,8 +145,8 @@ internal object PrizeBoot {
         root.setPadding(pad, pad, pad, pad)
         root.addView(label(activity, MASCOT, 72f))
         root.addView(label(activity, STATUS, 28f))
-        root.addView(button(activity, RETRY, PrizeHud.RETRY_LABEL))
-        root.addView(button(activity, BACK, PrizeHud.BACK_LABEL))
+        root.addView(button(activity, RETRY, activity.getString(pt.mataventuras.app.R.string.prize_retry)))
+        root.addView(button(activity, BACK, activity.getString(pt.mataventuras.app.R.string.prize_back)))
         content.addView(
             root,
             FrameLayout.LayoutParams(

@@ -1,6 +1,5 @@
 package pt.mataventuras.app.ui
 
-import pt.mataventuras.app.ui.home.ModuleTitles
 import pt.mataventuras.domain.model.AgeBand
 import pt.mataventuras.domain.model.ChildName
 import pt.mataventuras.domain.model.ChildProfile
@@ -39,7 +38,7 @@ internal fun waitingForProfile(
  */
 internal fun modulePerformanceLine(
     module: ModulePerformance,
-    noun: String = ModuleTitles.noun(module.module),
+    noun: String,
 ): String =
     "$noun — ${(module.accuracy * 100).toInt()}% " +
         "(${module.hits} certos, ${formatDuration(module.timeMs)})"
@@ -49,8 +48,8 @@ internal fun modulePerformanceLine(
  */
 internal fun needsWorkLines(
     modules: List<LearningModule>,
-    clear: String = "Nenhum módulo abaixo de 70% com amostra suficiente.",
-    noun: (LearningModule) -> String = { ModuleTitles.noun(it) },
+    clear: String,
+    noun: (LearningModule) -> String,
 ): List<String> =
     if (modules.isEmpty()) {
         listOf(clear)

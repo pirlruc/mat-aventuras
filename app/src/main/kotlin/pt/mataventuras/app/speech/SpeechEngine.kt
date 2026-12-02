@@ -18,8 +18,9 @@ class SpeechEngine(
     private val languageResult: ((TextToSpeech) -> Int)? = null,
 ) : TextToSpeech.OnInitListener {
     private val lines = context.applicationContext
-    private val tts = TextToSpeech(lines, this)
-    private val locale = Locale.forLanguageTag(FamilySettings(context.applicationContext).language())
+    private var tts = TextToSpeech(lines, this)
+    private var utterance = 0
+    private var locale = Locale.forLanguageTag(FamilySettings(context.applicationContext).language())
     private var ready = false
     private var released = false
     private var pending: String? = null
@@ -50,6 +51,7 @@ class SpeechEngine(
      * Speaks [text] when an offline voice for the pack is ready.
      */
     fun speak(text: String) {
+        refreshLanguage()
         val spoken = lines.packLine(text)
         if (released) return
         if (!ready) {
@@ -57,7 +59,21 @@ class SpeechEngine(
             return
         }
         if (!shouldSpeak(ready, spoken)) return
-        tts.speak(spoken, TextToSpeech.QUEUE_FLUSH, null, "mat-aventuras")
+        tts.speak(spoken, TextToSpeech.QUEUE_ADD, null, "mat-${utterance++}")
+    }
+
+    /**
+     * Builds a new engine when the parent changes the language pack.
+     */
+    private fun refreshLanguage() {
+        val next = Locale.forLanguageTag(FamilySettings(lines).language())
+        if (next == locale) return
+        locale = next
+        ready = false
+        pending = null
+        tts.stop()
+        tts.shutdown()
+        tts = TextToSpeech(lines, this)
     }
 
     /**

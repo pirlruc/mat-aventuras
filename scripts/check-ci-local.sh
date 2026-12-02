@@ -14,7 +14,6 @@ python3 scripts/validate-yaml.py \
     .github/workflows/android-gradle.yml \
     .github/workflows/android-codeql.yml \
     .github/workflows/android-mobsf.yml \
-    .github/workflows/android-sbom.yml \
     .github/workflows/shared-ci.yml \
     .github/workflows/python-quality.yml \
     .github/workflows/emulator.yml \

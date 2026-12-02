@@ -48,8 +48,8 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     permissions:
       contents: read
-    uses: pirlruc/androiddevops/.github/workflows/android-mobsf.yml@29b91430c9c55f84ad05575bd0b2267ed30096d2 # 1.12.0
+    uses: pirlruc/androiddevops/.github/workflows/android-mobsf.yml@ba380335ef20e4e8546e1b3112157c1c47cc09b9 # 1.12.2
     with:
-      scripts_ref: 29b91430c9c55f84ad05575bd0b2267ed30096d2 # 1.12.0
+      scripts_ref: ba380335ef20e4e8546e1b3112157c1c47cc09b9 # 1.12.2
     secrets:
       checkout_token: ${{ secrets.GITHUB_TOKEN }}

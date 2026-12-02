@@ -100,7 +100,7 @@ func young() -> bool:
 func lives_text(current: int, maximum: int) -> String:
 	var bridge_plugin := bridge()
 	if bridge_plugin == null:
-		return "Vidas %d/%d" % [current, maximum]
+		return "%d/%d" % [current, maximum]
 	return str(bridge_plugin.livesLine(current, maximum))
 
 

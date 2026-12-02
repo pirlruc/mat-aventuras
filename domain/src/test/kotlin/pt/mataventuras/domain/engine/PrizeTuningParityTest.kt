@@ -61,7 +61,7 @@ class PrizeTuningParityTest {
     fun youngHudIsHearts() {
         assertEquals("♥♥♥", PrizeHud.livesLine(young = true, current = 3, maximum = 3))
         assertEquals("·", PrizeHud.livesLine(young = true, current = 0, maximum = 3))
-        assertEquals("Vidas 2/5", PrizeHud.livesLine(young = false, current = 2, maximum = 5))
+        assertEquals("2/5", PrizeHud.livesLine(young = false, current = 2, maximum = 5))
         assertEquals("Ganhaste!", PrizeHud.WIN_TITLE)
         assertEquals("Continuar", PrizeHud.WIN_CONTINUE)
         assertEquals("Tentar outra vez", PrizeHud.RETRY_LABEL)

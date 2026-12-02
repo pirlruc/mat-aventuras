@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.0] - 2026-12-02
+
+### Changed
+
+- Prize, sudoku, and templated voice lines resolve through the language pack. The older life count is a locale-neutral `current/maximum`. The parent hold draws a ring, announces completion, and skips the ring motion when the system animator scale is 0. Speech queues lines and rebuilds when the language pack changes. The visibility agent is built from source and is not committed.
+
+## [0.9.0] - 2026-11-24
+
+### Changed
+
+- The parent gate waits for the PIN repository before showing the hold. Voice, titles, prize lines, and Godot fallbacks come from the language pack.
+
 ## [0.8.0] - 2026-11-18
 
 ### Added

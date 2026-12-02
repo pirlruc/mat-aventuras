@@ -34,6 +34,7 @@ import pt.mataventuras.app.engine.Platformer2dActivity
 import pt.mataventuras.app.engine.Platformer2dLoop
 import pt.mataventuras.app.engine.PlatformerRect
 import pt.mataventuras.app.engine.PlatformerScene
+import pt.mataventuras.app.entitlement.FamilySettings
 import pt.mataventuras.app.speech.SpeechEngine
 import pt.mataventuras.app.ui.RewardReturn
 import pt.mataventuras.app.ui.age.AgeSelectionScreen
@@ -296,6 +297,14 @@ class AppUiTest {
         ready.release()
         ready.onInit(TextToSpeech.SUCCESS)
         ready.speak("Olá")
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val settings = FamilySettings(context)
+        settings.saveLanguage("pt-PT")
+        val switching = SpeechEngine(context)
+        settings.saveLanguage("en")
+        switching.speak("Olá")
+        switching.release()
+        settings.saveLanguage("pt-PT")
         assertTrue(true)
     }
 
