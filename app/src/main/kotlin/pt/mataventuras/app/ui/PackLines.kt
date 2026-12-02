@@ -43,7 +43,7 @@ private val SIMPLE: Map<String, Int> =
 private fun Context.templated(text: String): String? {
     if (!text.startsWith("id:")) return null
     val parts = text.removePrefix("id:").split('|')
-    val key = parts.firstOrNull() ?: return null
+    val key = parts.first()
     val simple = SIMPLE[key]
     return if (simple != null) {
         getString(simple, parts.getOrNull(1).orEmpty())

@@ -59,6 +59,14 @@ class PackAndLayoutTest {
         )
         assertEquals(context.getString(R.string.voice_mascot_me, "Luna"), context.packLine("id:voice.mascot|Luna"))
         assertEquals("plain", context.packLine("plain"))
+        assertEquals(context.getString(R.string.adult_prompt, 6, 7), context.packLine("id:adult|6|7"))
+        assertEquals("id:voice.money", context.packLine("id:voice.money"))
+        assertEquals("id:voice.money|no|1", context.packLine("id:voice.money|no|1"))
+        assertEquals("id:voice.money|1", context.packLine("id:voice.money|1"))
+        assertEquals("id:voice.money|1|no", context.packLine("id:voice.money|1|no"))
+        assertEquals("id:other|1|2", context.packLine("id:other|1|2"))
+        assertEquals("id:", context.packLine("id:"))
+        assertEquals(context.getString(R.string.voice_missing_letter, ""), context.packLine("id:voice.letter"))
     }
 
     @Test

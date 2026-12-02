@@ -420,5 +420,17 @@ class UiLogicTest {
         assertEquals(ParentGate.Reset, parentGate(false, true, keyBroken = true, settingPin = true, adultOk = false))
         assertEquals(ParentGate.Pin, parentGate(false, true, keyBroken = false, settingPin = true, adultOk = true))
         assertEquals(ParentGate.Hold, parentGate(false, true, keyBroken = false, settingPin = true, adultOk = false))
+        assertEquals(
+            ParentGate.Dashboard,
+            parentGate(true, false, keyBroken = false, settingPin = false, adultOk = false),
+        )
+        assertEquals(
+            ParentGate.Loading,
+            parentGate(false, false, keyBroken = false, settingPin = false, adultOk = false),
+        )
+        assertEquals(
+            ParentGate.Pin,
+            parentGate(false, true, keyBroken = false, settingPin = false, adultOk = false),
+        )
     }
 }
