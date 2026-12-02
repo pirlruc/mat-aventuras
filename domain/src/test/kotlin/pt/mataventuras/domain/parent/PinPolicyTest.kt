@@ -97,7 +97,7 @@ class PinPolicyTest {
         assertTrue(challenge.left in 10..99)
         assertTrue(challenge.right in 2..9)
         assertEquals(challenge.left * challenge.right, challenge.product)
-        assertTrue(challenge.prompt.contains("×"))
+        assertEquals("id:adult|${challenge.left}|${challenge.right}", challenge.prompt)
         assertTrue(drawn.left in 10..99)
     }
 

@@ -23,3 +23,6 @@ htmlcov/
 **/__pycache__/
 # Drop-in Godot/Unity AAR (see docs/engine-plugin.md). Do not commit binaries.
 libs/*.aar
+
+# Built by gradle/kover-visibility/install.sh before the daemon starts.
+gradle/kover-visibility/kover-visibility-agent.jar

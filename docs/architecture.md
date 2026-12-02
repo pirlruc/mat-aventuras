@@ -3,11 +3,11 @@
 Technical guide for the native Android educational math game.
 Methodology: [github-issue-adr @ 1.12.2](https://github.com/pirlruc/methodologies/tree/1.12.2/github-issue-adr).
 Decision record: Epics **MAT-001** and **MAT-003** in `docs/issues.yml` (no ADR markdown files).
-Guardrails pin: `docs/guardrails/` → [pirlruc/guardrails](https://github.com/pirlruc/guardrails) @ `1.15.0`.
-Scaffold pin: `.github/scaffold/` → [pirlruc/github-scaffold](https://github.com/pirlruc/github-scaffold) @ `1.12.0`.
+Guardrails pin: `docs/guardrails/` → [pirlruc/guardrails](https://github.com/pirlruc/guardrails) @ `1.17.1`.
+Scaffold pin: `.github/scaffold/` → [pirlruc/github-scaffold](https://github.com/pirlruc/github-scaffold) @ `1.14.3`.
 
 Language split: **code, comments, KDoc, and this documentation are English**.
-**User-visible UI copy, TTS, and dialogue are Portuguese from Portugal (pt-PT).**
+**User-visible UI copy and TTS default to Portuguese from Portugal (pt-PT).** English, Spanish, French, and Brazilian Portuguese packs translate the same string ids. Arithmetic prompts built in the domain stay Portuguese.
 
 ## Decision (Y-statement)
 
@@ -269,7 +269,7 @@ small board on both bands.
 
 ## Guardrails
 
-Pinned at `docs/guardrails/` (tag `1.15.0`) and `.github/scaffold/` (tag `1.12.0`),
+Pinned at `docs/guardrails/` (tag `1.17.1`) and `.github/scaffold/` (tag `1.14.3`),
 the same two submodules [commondevops](https://github.com/pirlruc/commondevops)
 uses. CI inits `docs/guardrails` with `GUARDRAILS_READ_TOKEN`
 (`scripts/checkout-guardrails.sh`). Push to `main` fails closed when that
@@ -291,28 +291,26 @@ still carry KDoc (`scripts/verify-kdoc.py`).
 `:app` and `:data` are omitted from the Gradle build when `ANDROID_HOME` is
 unset (`settings.gradle.kts`). A machine with the SDK compiles them. CI
 runs ktlint, detekt, unit tests, Kover, and `:app:lintDebug` on all three
-modules. CodeQL compile and the APK bill are the androiddevops callers in
-`android-codeql.yml` and `android-sbom.yml` (MAT-006-T3).
+modules. CodeQL compile is the androiddevops caller in `android-codeql.yml`.
+The release APK job builds the CycloneDX bill (MAT-006-T3).
 
 ### Shared CI jobs
 
 `.github/workflows/shared-ci.yml` calls commondevops at peeled commit
-`9350e95cbb130219be113d8737469cd7c39f155c` (annotated tag `v6.11.0`). `uses:`
+`ff65e7efbb7eea67bd659f886db0adb399f3a3f5` (annotated tag `v6.12.0`). `uses:`
 and `scripts_ref` are that same SHA (CI-018 / CI-034). A `uses:` line cannot
 carry a PAT. When an ops repo is private, this public repo still needs
 Actions access to read the workflow file. Once androiddevops is private, a
 public caller cannot use those workflows and must vendor the pinned file.
 
-`ci.yml` always runs `quality`. Gradle, CodeQL, MobSF, and the APK bill
-are separate workflows (`android-gradle.yml`, `android-codeql.yml`,
-`android-mobsf.yml`, `android-sbom.yml`). Each skips a pull request that
-does not touch `app/`, `data/`, `domain/`, `gradle/`, or `scripts/` (the
-bill skips unless Gradle inputs change). Gradle, CodeQL, and MobSF call
-androiddevops `1.12.0` (`29b91430c9c55f84ad05575bd0b2267ed30096d2`). The bill
-runs that pin's `run-osv-sbom.sh` with `COMMONDEVOPS_SCRIPTS` set, because
-`android-apk-sbom.yml` at 1.12.0 omits the helper its script requires.
-Each file has its own `name` because the reusables lock
-`format(github.workflow, github.ref)`.
+`ci.yml` always runs `quality`. Gradle, CodeQL, and MobSF are separate
+workflows (`android-gradle.yml`, `android-codeql.yml`, `android-mobsf.yml`).
+Each skips a pull request that does not touch `app/`, `data/`, `domain/`,
+`gradle/`, or `scripts/`. They call androiddevops `1.12.2`
+(`ba380335ef20e4e8546e1b3112157c1c47cc09b9`). The release APK job sets
+`sbom: true`; the CycloneDX file rides in that artifact, and the publish
+job sets `attach_sbom: false`. Each file has its own `name` because the
+reusables lock `format(github.workflow, github.ref)`.
 Fork pull requests skip the reusable jobs that need a secret.
 
 | Ops repo | Reuse here |
@@ -328,10 +326,10 @@ Fork pull requests skip the reusable jobs that need a secret.
 | commondevops `common-threshold-drift` | Called with `scripts/check-threshold-drift.sh`. Missing `doc_coverage` is allowed. |
 | commondevops `common-dependency-review` | Called from `ci.yml` on pull requests with `fail_on_severity: high`. |
 | commondevops `common-release` | Called from `release.yml` after `android-release-apk`. The release artifact is `android-release-apk`. The job selects the `release` environment. |
-| androiddevops | Gradle, CodeQL, MobSF, the emulator, and `android-release-apk` stay on tag `1.12.0` (`29b91430c9c55f84ad05575bd0b2267ed30096d2`). The APK bill runs that pin's script with `COMMONDEVOPS_SCRIPTS` set. The release job selects the `release` environment. Local device flows use `ghcr.io/pirlruc/android-maestro` at the digest in `docs/companion-pins.yml`. |
+| androiddevops | Gradle, CodeQL, MobSF, the emulator, and `android-release-apk` stay on tag `1.12.2` (`ba380335ef20e4e8546e1b3112157c1c47cc09b9`). The release job sets `sbom: true` and selects the `release` environment. Local device flows use `ghcr.io/pirlruc/android-maestro` at the digest in `docs/companion-pins.yml`. |
 | containerdevops | No production image or Compose stack. |
 | cppdevops | No C++ sources. Godot gameplay is GDScript plus the Kotlin simulation. |
-| pydevops `python-quality` | Caller is `python-quality.yml` at peeled commit `cca700aebb97b442bc67150a9381c528daebcfa6` (annotated tag `3.5.0`). `installable_app` is false. This repo has Actions read on `ci-lint` and `ci-python`, so the job runs. |
+| pydevops `python-quality` | Caller is `python-quality.yml` at peeled commit `1ebe447374d2fb655ee35eff578117be0c110865` (annotated tag `3.10.1`). `installable_app` is false. This repo has Actions read on `ci-lint` and `ci-python`, so the job runs. |
 
 Scheduled security jobs run on the 1st and the 15th so the gap stays inside
 `security_rescan_interval_days` (CI-029).

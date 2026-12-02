@@ -1982,3 +1982,44 @@ milestones:
             verification:
               - Memory flips use the system animator duration scale
               - The home grid adds columns at the medium and expanded widths
+
+  - name: Phase 11 — Round 11
+    status: done
+    epics:
+      - id: MAT-027
+        status: done
+        title: Close the remaining locale, hold, and Gradle agent gaps
+        overview:
+          problem: >-
+            A key reset sent the parent through the hold twice, templated
+            lines were matched by Portuguese regexes, and the visibility
+            agent jar was committed.
+          goal: >-
+            Ship 0.10.0 with stable voice ids, a single hold after reset,
+            and an agent built from source.
+        decision: >-
+          In the context of the offline children's app, facing Portuguese
+          regex lookups and a committed Gradle agent jar, we decided to
+          address templated lines by stable ids and to compile the agent
+          before the daemon starts, to achieve a warning-as-error build
+          without a binary in git, accepting that arithmetic prompts built
+          in the domain stay Portuguese.
+        acceptance_criteria:
+          - A finished key reset does not show the hold again
+          - Templated voice lines use id: tokens
+          - The kover visibility jar is gitignored
+          - versionName is 0.10.0 and versionCode is 12
+          - There is no parser of untrusted input, so android-jvm-fuzz is not added
+        guardrail_refs:
+          - APP-I18N-001
+          - ANDROID-A11Y-001
+          - KT-DOC-001
+          - KT-BUILD-005
+        tasks:
+          - id: MAT-027-T1
+            status: done
+            title: Locale ids, hold ring, and the source-built agent
+            verification:
+              - ./gradlew :domain:test :app:testDebugUnitTest
+              - python3 scripts/check-hardcoded-ui.py is not required; Compose Text literals stay out of the child path that this epic moves
+

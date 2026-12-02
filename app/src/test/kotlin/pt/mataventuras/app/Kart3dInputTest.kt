@@ -8,7 +8,6 @@ import pt.mataventuras.app.engine.Kart3dInput
 import pt.mataventuras.app.ui.formatDuration
 import pt.mataventuras.app.ui.home.ModuleTitles
 import pt.mataventuras.domain.model.LearningModule
-import pt.mataventuras.domain.model.Mascot
 
 class Kart3dInputTest {
     @Test
@@ -48,9 +47,8 @@ class Kart3dInputTest {
 
     @Test
     fun moduleTitlesCoverEveryPack() {
-        val mascot = Mascot.BRAVE_PLUMBER
         LearningModule.entries.forEach { module ->
-            assertTrue(ModuleTitles.of(module, mascot).contains(mascot.displayName))
+            assertTrue(ModuleTitles.nounId(module) != 0)
         }
     }
 

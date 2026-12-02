@@ -2,9 +2,11 @@ package pt.mataventuras.app.ui.parent
 
 import android.app.Activity
 import android.os.SystemClock
+import android.provider.Settings
 import android.view.WindowManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -38,13 +41,18 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -143,22 +151,24 @@ fun ParentDashboard(
     }
 
     if (!unlocked) {
-        if (!gateReady) {
+        val gateNow = parentGate(unlocked = false, gateReady, keyBroken, settingPin, adultOk)
+        if (gateNow == ParentGate.Loading) {
             Box(Modifier.fillMaxSize().testTag("parent-loading"), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     CircularProgressIndicator()
                     Text(stringResource(R.string.parent_loading), modifier = Modifier.padding(top = 12.dp))
                 }
             }
-        } else if (keyBroken) {
+        } else if (gateNow == ParentGate.Reset) {
             ParentKeyReset(container, onBack, adultHoldMs, puzzle) {
                 keyBroken = false
+                adultOk = true
                 settingPin = true
                 pin = ""
                 confirmation = ""
                 message = pinPrompt(true)
             }
-        } else if (settingPin && !adultOk) {
+        } else if (gateNow == ParentGate.Hold) {
             AdultHold(
                 challenge = puzzle,
                 holdMs = adultHoldMs,
@@ -472,6 +482,12 @@ internal fun AdultHold(
     onPassed: () -> Unit,
 ) {
     val action = buttonLabel ?: stringResource(R.string.reset_pin)
+    val reduceMotion =
+        Settings.Global.getFloat(
+            LocalContext.current.contentResolver,
+            Settings.Global.ANIMATOR_DURATION_SCALE,
+            1f,
+        ) == 0f
     var held by remember { mutableStateOf(false) }
     var progress by remember { mutableFloatStateOf(0f) }
     var answer by remember { mutableStateOf("") }
@@ -517,8 +533,12 @@ internal fun AdultHold(
                                         val ticker =
                                             launch {
                                                 while (isActive) {
-                                                    val elapsed = SystemClock.elapsedRealtime() - start
-                                                    progress = (elapsed.toFloat() / holdMs.toFloat()).coerceIn(0f, 1f)
+                                                    val elapsed =
+                                                        SystemClock.elapsedRealtime() - start
+                                                    if (!reduceMotion) {
+                                                        val fraction = elapsed.toFloat() / holdMs.toFloat()
+                                                        progress = fraction.coerceIn(0f, 1f)
+                                                    }
                                                     delay(32)
                                                 }
                                             }
@@ -544,12 +564,24 @@ internal fun AdultHold(
                         },
             ) {
                 Text(holdLabel)
-                LinearProgressIndicator(
-                    progress = { progress },
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                val ring = MaterialTheme.colorScheme.primary
+                val track = MaterialTheme.colorScheme.surfaceVariant
+                Canvas(
+                    Modifier
+                        .size(64.dp)
+                        .testTag("adult-hold-ring"),
+                ) {
+                    val arc = Size(size.width, size.height)
+                    val stroke = Stroke(8.dp.toPx(), cap = StrokeCap.Round)
+                    drawArc(track, 0f, 360f, false, size = arc, style = stroke)
+                    drawArc(ring, -90f, 360f * progress, false, size = arc, style = stroke)
+                }
             }
         } else {
+            Text(
+                stringResource(R.string.hold_complete),
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("adult-hold-done"),
+            )
             Text(
                 stringResource(R.string.adult_prompt, challenge.left, challenge.right),
                 modifier = Modifier.testTag("adult-challenge"),
@@ -575,6 +607,24 @@ internal fun AdultHold(
 /**
  * pt-PT copy for a PIN [result]. The sentences live in strings.xml.
  */
+internal enum class ParentGate { Loading, Reset, Hold, Pin, Dashboard }
+
+/** Which parent surface is on screen. A finished key reset sets adultOk so the hold does not repeat. */
+internal fun parentGate(
+    unlocked: Boolean,
+    gateReady: Boolean,
+    keyBroken: Boolean,
+    settingPin: Boolean,
+    adultOk: Boolean,
+): ParentGate =
+    when {
+        unlocked -> ParentGate.Dashboard
+        !gateReady -> ParentGate.Loading
+        keyBroken -> ParentGate.Reset
+        settingPin && !adultOk -> ParentGate.Hold
+        else -> ParentGate.Pin
+    }
+
 internal fun pinNotice(
     result: PinGateResult.Stay,
     mismatch: String,

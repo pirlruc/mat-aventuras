@@ -14,9 +14,9 @@ data class AdultChallenge(
     val product: Int
         get() = left * right
 
-    /** On-screen question. */
+    /** Stable id. Screens resolve `adult_prompt` instead of showing this value. */
     val prompt: String
-        get() = "Quanto é $left × $right?"
+        get() = "id:adult|$left|$right"
 
     companion object {
         /**

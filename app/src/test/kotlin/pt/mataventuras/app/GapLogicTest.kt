@@ -136,7 +136,7 @@ class GapLogicTest {
         assertFalse(roomAllowsMainThread("google/sdk"))
         assertTrue(roomAllowsMainThread("robolectric"))
         assertEquals(600_000, pinIterationsFor("google/sdk"))
-        assertEquals("Jogar", ModuleTitles.laterNoun(LearningModule.COUNTING))
+        assertEquals(R.string.module_counting, ModuleTitles.nounId(LearningModule.COUNTING))
         AnswerCuePlayer.createGenerator()
 
         PlayKind.entries.forEach { showsOptionPalette(it) }

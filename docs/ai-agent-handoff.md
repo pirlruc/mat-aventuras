@@ -2,8 +2,8 @@
 
 Living log for agents picking up work on this repository.
 
-**Last updated:** 2026-11-24
-**Last agent focus:** Round 10 shipped as [0.9.0](https://github.com/pirlruc/mat-aventuras/releases/tag/0.9.0) on merge `4c76c1d` (versionCode 11). The parent screen waits for the PIN repository, then shows a hold control tagged `adult-hold`. Maestro uses the default long press on that id. Voice, titles, prize lines, and Godot fallbacks come from the language pack. T4 and T6 stay deferred. Do not move `0.1.0` through `0.8.0` (`0.7.0` is `e0aff8d`, `0.8.0` is `c25768c`). A `workflow_dispatch` of `release.yml` must use `--ref` set to an existing tag, because `main` cannot deploy to the `release` environment.
+**Last updated:** 2026-12-02
+**Last agent focus:** Round 11 is version 0.10.0 (versionCode 12) on `feature-mat-round-11`. [0.9.0](https://github.com/pirlruc/mat-aventuras/releases/tag/0.9.0) stays on merge `4c76c1d` (versionCode 11). The parent screen waits for the PIN repository, then shows a hold control tagged `adult-hold`. Maestro uses the default long press on that id. Voice, titles, prize lines, and Godot fallbacks come from the language pack. T4 and T6 stay deferred. Do not move `0.1.0` through `0.9.0` (`0.7.0` is `e0aff8d`, `0.8.0` is `c25768c`, `0.9.0` is `4c76c1d`). A `workflow_dispatch` of `release.yml` must use `--ref` set to an existing tag, because `main` cannot deploy to the `release` environment.
 
 ---
 
@@ -34,8 +34,8 @@ equals the recorded sha.
 | Godot Android library | `gradle/libs.versions.toml` | `org.godotengine:godot:4.7.2.stable` |
 | Detekt Gradle plugin | `gradle/libs.versions.toml` | `dev.detekt` `2.0.0-alpha.6` |
 | actionlint | `scripts/run-actionlint.sh` | `1.7.12` (commondevops ci-lint pin) |
-| commondevops | `.github/workflows/shared-ci.yml`, `ci.yml`, `release.yml`, `dco.yml`, `artifact-sweep.yml` | tag `v6.11.0`, peeled `9350e95c` |
-| androiddevops | `android-gradle.yml`, `android-codeql.yml`, `android-mobsf.yml`, `android-sbom.yml`, `emulator.yml`, `release.yml` | tag `1.12.0`, peeled `29b91430` |
+| commondevops | `.github/workflows/shared-ci.yml`, `ci.yml`, `release.yml`, `dco.yml`, `artifact-sweep.yml` | tag `v6.12.0`, peeled `ff65e7ef` |
+| androiddevops | `android-gradle.yml`, `android-codeql.yml`, `android-mobsf.yml`, `emulator.yml`, `release.yml` | tag `1.12.2`, peeled `ba380335` |
 | pydevops `python-quality` | `.github/workflows/python-quality.yml` | tag `3.10.1`, peeled `1ebe4473` |
 | ci-lint image | `scripts/check-ci-docker.sh` | `sha256:f9001c4c` |
 
@@ -141,19 +141,17 @@ bash scripts/check-ci-local.sh
   header. `verify-coverage.py` and `verify-privacy-manifest.py` parse XML
   with defusedxml. `verify-coverage.py` fails if the overlay is below the
   submodule org defaults when both exist.
-- `.github/workflows/shared-ci.yml` calls commondevops `v6.11.0` at peeled SHA
-  `9350e95cbb130219be113d8737469cd7c39f155c`. `uses:` cannot take a PAT. When
+- `.github/workflows/shared-ci.yml` calls commondevops `v6.12.0` at peeled SHA
+  `ff65e7efbb7eea67bd659f886db0adb399f3a3f5`. `uses:` cannot take a PAT. When
   the ops repo is private again, this repo still needs Actions access to read
   the workflow file. Scanner jobs pull private `ci-lint` and `ci-supply-chain`
   (this repo has Actions read). Gradle, CodeQL, and MobSF call
-  androiddevops `1.12.0` (`29b91430c9c55f84ad05575bd0b2267ed30096d2`) from
+  androiddevops `1.12.2` (`ba380335ef20e4e8546e1b3112157c1c47cc09b9`) from
   `android-gradle.yml`, `android-codeql.yml`, `android-mobsf.yml`,
-  `emulator.yml`, and `release.yml`. `android-apk-sbom.yml` at that pin
-  runs `run-osv-sbom.sh` without `COMMONDEVOPS_SCRIPTS`, so `android-sbom.yml`
-  and the release bill job check out the pinned script and commondevops
-  `v6.11.0` `fetch-verified.sh` and set the variable. `release.yml` passes
-  `sbom: false` to `android-release-apk` for the same reason, then publishes
-  with `common-release-sign.yml`, `attach_sbom: true`, and `environment: release`.
+  `emulator.yml`, and `release.yml`. `release.yml` passes `sbom: true` to
+  `android-release-apk` and publishes with `common-release-sign.yml`,
+  `attach_sbom: false`, and `environment: release`. The bill rides in the
+  APK artifact. There is no `android-sbom.yml`.
   `python-quality.yml` calls pydevops `3.10.1`
   (`1ebe447374d2fb655ee35eff578117be0c110865`) with caller permissions
   `contents: read`, `actions: write`, `packages: read`, and `pull-requests: write`.
@@ -295,11 +293,11 @@ bash scripts/check-ci-local.sh
 5. When androiddevops later becomes private, this public repo cannot call its workflows. Vendor the pinned workflow. Do not change visibility from an agent session. mat-aventuras stays public.
 6. Companion issues already filed stay as they are: guardrails [#187](https://github.com/pirlruc/guardrails/issues/187) GR-KT-003, [#188](https://github.com/pirlruc/guardrails/issues/188) GR-KT-004, [#189](https://github.com/pirlruc/guardrails/issues/189) GR-PACK-007; pydevops [#172](https://github.com/pirlruc/pydevops/issues/172) PDO-PYPROJECT-001, [#174](https://github.com/pirlruc/pydevops/issues/174) PDO-PYVER-001, [#175](https://github.com/pirlruc/pydevops/issues/175) PDO-COMMENT-001, [#176](https://github.com/pirlruc/pydevops/issues/176) PDO-UV-001; github-scaffold [#150](https://github.com/pirlruc/github-scaffold/issues/150) GS-AND-001. The 0.1.0 review added guardrails [#318](https://github.com/pirlruc/guardrails/issues/318) GR-GD-001, [#320](https://github.com/pirlruc/guardrails/issues/320) GR-KIDS-001, [#322](https://github.com/pirlruc/guardrails/issues/322) GR-A11Y-001, [#324](https://github.com/pirlruc/guardrails/issues/324) GR-ASSET-001, [#326](https://github.com/pirlruc/guardrails/issues/326) GR-AND-EMU-001; methodologies [#166](https://github.com/pirlruc/methodologies/issues/166) MTH-MOB-001 and [#168](https://github.com/pirlruc/methodologies/issues/168) MTH-AGE-001; github-scaffold [#211](https://github.com/pirlruc/github-scaffold/issues/211) GS-AND-002, [#213](https://github.com/pirlruc/github-scaffold/issues/213) GS-AND-003, and [#215](https://github.com/pirlruc/github-scaffold/issues/215) GS-AND-004. Do not file them again. The companion review after 0.3.1 dedupes this list. Do not file them again.
 7. python-quality is Medium (CI-022 offsets), not the High/org floors, and `installable_app` is false. The install venv must stay in `RUNNER_TEMP`. `.bandit` skips assert and subprocess findings because the gate counts every result. Caller `python_version` is 3.13. The pyproject cutoff stays a timestamp. Callers pin pydevops `3.10.1`. This repo has Actions read on `ci-lint` and `ci-python`, so the job runs. It is not behind `PYTHON_QUALITY_ENABLED`. `install_runner_packages` stays false. Do not pin `main`.
-8. The main ruleset requires `changes`, `quality`, `gate`, `dependency-review / review`, `doc-verify / verify`, `infra-lint / lint`, `scaffold-verify / verify`, `secrets-sast / secrets-sast`, `supply-chain / supply-chain`, `pins / pins`, `python-gate`, and `DCO`. The check name includes the job name. The DCO app still reports `DCO`. `dco.yml` reports `DCO / dco`. Do not edit the ruleset. androiddevops 1.12.0 locks `format(github.workflow, github.ref)`. One caller named `ci` made Gradle, CodeQL, MobSF, and the APK bill cancel each other and deadlock with the caller. Those four jobs are now `android-gradle.yml`, `android-codeql.yml`, `android-mobsf.yml`, and `android-sbom.yml`. `ci.yml` `gate` no longer waits on them. Merge only after those four workflows are green as well. If the ruleset check name for one of them changes, note it here and do not edit the ruleset. Reviews stay at 0. The owner chose that. Do not set required approvals to 1. Do not require the path-filtered Android jobs or the inner python-quality jobs. Private vulnerability reporting is on. Scorecard Fuzzing alert #5 is dismissed. New commits need a `Signed-off-by` trailer. Do not rewrite old history.
+8. The main ruleset requires `changes`, `quality`, `gate`, `dependency-review / review`, `doc-verify / verify`, `infra-lint / lint`, `scaffold-verify / verify`, `secrets-sast / secrets-sast`, `supply-chain / supply-chain`, `pins / pins`, `python-gate`, and `DCO`. The check name includes the job name. The DCO app still reports `DCO`. `dco.yml` reports `DCO / dco`. Do not edit the ruleset. androiddevops 1.12.0 locks `format(github.workflow, github.ref)`. One caller named `ci` made Gradle, CodeQL, MobSF, and the APK bill cancel each other and deadlock with the caller. Gradle, CodeQL, and MobSF are `android-gradle.yml`, `android-codeql.yml`, and `android-mobsf.yml`. `ci.yml` `gate` no longer waits on them. Merge only after those workflows are green as well. If the ruleset check name for one of them changes, note it here and do not edit the ruleset. Reviews stay at 0. The owner chose that. Do not set required approvals to 1. Do not require the path-filtered Android jobs or the inner python-quality jobs. Private vulnerability reporting is on. Scorecard Fuzzing alert #5 is dismissed. New commits need a `Signed-off-by` trailer. Do not rewrite old history.
 9. OpenSSF baseline project [16162](https://www.bestpractices.dev/projects/16162). The README badge stays `https://www.bestpractices.dev/projects/16162/baseline`. Level 1, 2, and 3 are marked on the form. The public text is on `main`. The README lists the release-certificate SHA-256. Release 0.2.0 also has `app-release.cdx.json`. Do not invent a CPE. Do not install the DCO app or edit the ruleset. OSPS-QA-07.01 stays unmet because reviews stay at 0. Do not mark the form. androiddevops stays public. MAT-011 is done. MAT-006 is done. `PrizeDeviceTest.everyPrizeBecomesReady` passed on `mat_api36` on 2026-11-04, including climb. The JNI exclude stays. Wrapper validation in `ci.yml` always runs, so Scorecard can see it. BinaryArtifacts alert #4 stays until Scorecard scans `main` after this merges. androiddevops is pinned once at 1.4.0. Local Maestro uses the digest in `docs/companion-pins.yml` and does not run on GitHub Actions. MAT-013 is done. python-quality runs when a Python file or a Python tool config changes.
 
 *Last updated: 2026-11-12 (Compose prize win result, prompt speech after a missed prize, queued TTS, kart and runner controls, memory flip, GPL-3.0-only).*
 *Last updated: 2026-11-12 (signed release 0.5.0, emulator dispatch green).*
 *Last updated: 2026-11-13 (Family Plus entitlement gate, themed worlds, offline language packs, version 0.7.0 versionCode 9, not tagged).*
 *Last updated: 2026-11-12 (signed release 0.6.0 on tag 0.6.0, merge 1c97e2d).*
-*Last updated: 2026-11-24 — release 0.9.0 stays on tag `0.9.0`. Maestro language flow is on main at merge `a89c6e1` and passed on `mat_api36`. Do not move `0.1.0` through `0.8.0`. Pins stay guardrails 1.17.1, scaffold 1.14.3, commondevops v6.11.0, androiddevops 1.12.0, pydevops 3.10.1, methodologies 1.12.2.*
+*Last updated: 2026-12-02 — working version is 0.10.0 (versionCode 12). Published tag remains [0.9.0](https://github.com/pirlruc/mat-aventuras/releases/tag/0.9.0). Do not move `0.1.0` through `0.9.0`. Pins are guardrails 1.17.1, scaffold 1.14.3, commondevops v6.12.0, androiddevops 1.12.2, pydevops 3.10.1, methodologies 1.12.2. The inline `android-sbom.yml` is gone; the release APK workflow sets `sbom: true` and `attach_sbom: false`. `ci.yml` keeps the required `wrapper` job. There is no parser of untrusted input (the prize tuning file is a bundled asset, profiles are Room), so `android-jvm-fuzz` is not added. KT-DOC-001 still applies because the app does not publish API docs; the review date is 2027-12-31. The visibility agent jar is gitignored and `gradlew` compiles it.*

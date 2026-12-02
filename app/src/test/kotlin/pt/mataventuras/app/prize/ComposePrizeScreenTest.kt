@@ -16,6 +16,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import pt.mataventuras.app.ComposeHostActivity
 import pt.mataventuras.app.DEBUG_WIN_TAG
+import pt.mataventuras.app.R
 import pt.mataventuras.app.debugInstantWin
 import pt.mataventuras.app.ui.home.ModuleTitles
 import pt.mataventuras.app.ui.lesson.ShapeGlyph
@@ -42,16 +43,16 @@ class ComposePrizeScreenTest {
 
     @Test
     fun titlesNameTheNewLessons() {
-        assertEquals("Qual é diferente", ModuleTitles.noun(LearningModule.ODD_ONE))
-        assertEquals("Grande e pequeno", ModuleTitles.noun(LearningModule.SIZE))
-        assertEquals("Padrões", ModuleTitles.noun(LearningModule.PATTERNS))
-        assertEquals("Que horas são", ModuleTitles.noun(LearningModule.CLOCK))
-        assertEquals("Euros e cêntimos", ModuleTitles.noun(LearningModule.MONEY))
-        assertEquals("Frações", ModuleTitles.noun(LearningModule.FRACTION))
-        assertEquals("Até 100", ModuleTitles.noun(LearningModule.ORDER))
-        assertEquals("Problemas", ModuleTitles.noun(LearningModule.WORD_PROBLEM))
-        assertEquals("Tangram", ModuleTitles.noun(LearningModule.TANGRAM))
-        assertEquals("Sílabas", ModuleTitles.noun(LearningModule.SPELL))
+        assertEquals(R.string.module_odd_one, ModuleTitles.nounId(LearningModule.ODD_ONE))
+        assertEquals(R.string.module_size, ModuleTitles.nounId(LearningModule.SIZE))
+        assertEquals(R.string.module_patterns, ModuleTitles.nounId(LearningModule.PATTERNS))
+        assertEquals(R.string.module_clock, ModuleTitles.nounId(LearningModule.CLOCK))
+        assertEquals(R.string.module_money, ModuleTitles.nounId(LearningModule.MONEY))
+        assertEquals(R.string.module_fraction, ModuleTitles.nounId(LearningModule.FRACTION))
+        assertEquals(R.string.module_order, ModuleTitles.nounId(LearningModule.ORDER))
+        assertEquals(R.string.module_word_problem, ModuleTitles.nounId(LearningModule.WORD_PROBLEM))
+        assertEquals(R.string.module_tangram, ModuleTitles.nounId(LearningModule.TANGRAM))
+        assertEquals(R.string.module_spell, ModuleTitles.nounId(LearningModule.SPELL))
     }
 
     @Test

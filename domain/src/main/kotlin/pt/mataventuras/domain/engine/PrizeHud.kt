@@ -9,7 +9,7 @@ object PrizeHud {
     const val HEART: String = "♥"
 
     /**
-     * Life line. [young] replaces the word "Vidas" with [HEART]s.
+     * Life line. [young] uses [HEART]s. The older line is a locale-neutral count.
      */
     fun livesLine(
         young: Boolean,
@@ -18,7 +18,7 @@ object PrizeHud {
     ): String {
         if (young && current <= 0) return "·"
         if (young) return HEART.repeat(current.coerceAtLeast(0))
-        return "Vidas $current/$maximum"
+        return "$current/$maximum"
     }
 
     /** Full-screen win title. */

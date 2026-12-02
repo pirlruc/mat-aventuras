@@ -85,8 +85,8 @@ object VoiceScripts {
     ): String {
         val name = mascot.displayName
         return when (age) {
-            AgeBand.THREE_TO_FIVE -> "Olá! Eu sou o $name. Vamos brincar com números?"
-            AgeBand.SIX_TO_EIGHT -> "Olá, eu sou o $name. Pronto para um desafio de matemática?"
+            AgeBand.THREE_TO_FIVE -> "id:voice.greet.young|$name"
+            AgeBand.SIX_TO_EIGHT -> "id:voice.greet.older|$name"
         }
     }
 
@@ -102,7 +102,7 @@ object VoiceScripts {
     /**
      * Spoken prompt for a word with one letter hidden.
      */
-    fun missingLetter(word: String): String = "Qual é a letra que falta em $word?"
+    fun missingLetter(word: String): String = "id:voice.letter|$word"
 
     const val CLOCK_ASK: String = "Que horas são?"
 
@@ -112,17 +112,17 @@ object VoiceScripts {
     fun moneyPrompt(
         euros: Int,
         cents: Int,
-    ): String = "Quanto é $euros € e $cents cêntimos?"
+    ): String = "id:voice.money|$euros|$cents"
 
     /**
      * Balloon the child should tap.
      */
-    fun popBalloon(label: String): String = "Rebenta o balão $label."
+    fun popBalloon(label: String): String = "id:voice.balloon|$label"
 
     /**
      * Fishing prompt. [label] is the fish the child should catch.
      */
-    fun catchFish(label: String): String = "Pesca o peixe $label."
+    fun catchFish(label: String): String = "id:voice.fish|$label"
 
     const val COLOUR_SPOKEN: String = "Pinta com a cor que eu disse."
     const val BUBBLE_SPOKEN: String = "Rebenta as bolhas por ordem: um, dois, três."
@@ -142,7 +142,7 @@ object VoiceScripts {
     /**
      * Resume shortcut when a profile already exists on the device.
      */
-    fun continueAs(name: String): String = "Continuar como $name"
+    fun continueAs(name: String): String = "id:voice.continue|$name"
 
     /**
      * Spoken line after a reward Activity returns.

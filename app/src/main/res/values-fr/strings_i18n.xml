@@ -119,4 +119,13 @@
     <string name="prize_controls_tower">Touche pour lâcher la pièce.</string>
     <string name="prize_controls_fallback">Touche Jouer.</string>
     <string name="parent_loading">Ouverture du tableau des parents</string>
+    <string name="prize_win_title">Tu as gagné !</string>
+    <string name="prize_win_continue">Continuer</string>
+    <string name="prize_loading">Préparation du prix…</string>
+    <string name="prize_retry">Réessayer</string>
+    <string name="prize_back">Retour</string>
+    <string name="prize_play">Jouer</string>
+    <string name="prize_timeout">Le prix a trop tardé.</string>
+    <string name="sudoku_empty">case vide</string>
+    <string name="hold_complete">Maintien terminé.</string>
 </resources>

@@ -29,59 +29,47 @@ private fun Context.prefixed(text: String): String? {
     return null
 }
 
-private fun Context.templated(text: String): String? =
-    moneyLine(text)
-        ?: letterLine(text)
-        ?: balloonLine(text)
-        ?: fishLine(text)
-        ?: continueLine(text)
-        ?: greetingLine(text)
-        ?: mascotLine(text)
+private val SIMPLE: Map<String, Int> =
+    mapOf(
+        "voice.letter" to R.string.voice_missing_letter,
+        "voice.balloon" to R.string.voice_balloon,
+        "voice.fish" to R.string.voice_fish,
+        "voice.continue" to R.string.voice_continue_as,
+        "voice.greet.young" to R.string.voice_greeting_young,
+        "voice.greet.older" to R.string.voice_greeting_older,
+        "voice.mascot" to R.string.voice_mascot_me,
+    )
 
-private fun Context.moneyLine(text: String): String? {
-    val match = MONEY.matchEntire(text) ?: return null
-    return getString(R.string.voice_money, match.groupValues[1].toInt(), match.groupValues[2].toInt())
+private fun Context.templated(text: String): String? {
+    if (!text.startsWith("id:")) return null
+    val parts = text.removePrefix("id:").split('|')
+    val key = parts.firstOrNull() ?: return null
+    val simple = SIMPLE[key]
+    return if (simple != null) {
+        getString(simple, parts.getOrNull(1).orEmpty())
+    } else {
+        pair(key, parts)
+    }
 }
 
-private fun Context.letterLine(text: String): String? {
-    val match = LETTER.matchEntire(text) ?: return null
-    return getString(R.string.voice_missing_letter, match.groupValues[1])
+private fun Context.pair(
+    key: String,
+    parts: List<String>,
+): String? {
+    val first = parts.getOrNull(1)?.toIntOrNull()
+    val second = parts.getOrNull(2)?.toIntOrNull()
+    val id =
+        when (key) {
+            "voice.money" -> R.string.voice_money
+            "adult" -> R.string.adult_prompt
+            else -> null
+        }
+    return if (first == null || second == null || id == null) {
+        null
+    } else {
+        getString(id, first, second)
+    }
 }
-
-private fun Context.balloonLine(text: String): String? {
-    val match = BALLOON.matchEntire(text) ?: return null
-    return getString(R.string.voice_balloon, match.groupValues[1])
-}
-
-private fun Context.fishLine(text: String): String? {
-    val match = FISH.matchEntire(text) ?: return null
-    return getString(R.string.voice_fish, match.groupValues[1])
-}
-
-private fun Context.continueLine(text: String): String? {
-    val match = CONTINUE.matchEntire(text) ?: return null
-    return getString(R.string.voice_continue_as, match.groupValues[1])
-}
-
-private fun Context.greetingLine(text: String): String? {
-    YOUNG.matchEntire(text)?.let { return getString(R.string.voice_greeting_young, it.groupValues[1]) }
-    OLDER.matchEntire(text)?.let { return getString(R.string.voice_greeting_older, it.groupValues[1]) }
-    return null
-}
-
-private fun Context.mascotLine(text: String): String? {
-    val match = MASCOT.matchEntire(text) ?: return null
-    return getString(R.string.voice_mascot_me, match.groupValues[1])
-}
-
-private val MONEY = Regex("""Quanto é (\d+) € e (\d+) cêntimos\?""")
-private val LETTER = Regex("""Qual é a letra que falta em (.+)\?""")
-private val BALLOON = Regex("""Rebenta o balão (.+)\.""")
-private val FISH = Regex("""Pesca o peixe (.+)\.""")
-private val CONTINUE = Regex("""Continuar como (.+)""")
-private val YOUNG = Regex("""Olá! Eu sou o (.+)\. Vamos brincar com números\?""")
-private val OLDER = Regex("""Olá, eu sou o (.+)\. Pronto para um desafio de matemática\?""")
-private val MASCOT = Regex("""Eu sou o (.+)!""")
 
 private val PREFIXES: List<Pair<String, Int>> =
     listOf(

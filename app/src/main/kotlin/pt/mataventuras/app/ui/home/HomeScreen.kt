@@ -119,7 +119,10 @@ fun HomeScreen(
                 ) { Text(packed(VoiceScripts.PARENT_DASHBOARD)) }
             }
         }
-        TextButton(onClick = onSwitchProfile) { Text(packed(VoiceScripts.SWITCH_PROFILE)) }
+        TextButton(
+            onClick = onSwitchProfile,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
+        ) { Text(packed(VoiceScripts.SWITCH_PROFILE)) }
     }
 }
 

@@ -52,7 +52,7 @@ class NewLessonBoardsTest {
         val full = mutableListOf("1,00 €", "2,00 €", "3,00 €")
         money.fillPrices(full, "9,00 €", 1, 0)
         assertEquals(3, full.size)
-        assertTrue(exercise.prompt.contains("€"))
+        assertTrue(exercise.prompt.startsWith("id:voice.money|"))
         assertTrue(exercise.isCorrect(exercise.correctIndex))
         repeat(30) { seed ->
             val round = MoneyBoard(Random(seed)).make()

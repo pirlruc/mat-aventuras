@@ -49,9 +49,10 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     permissions:
       contents: read
-    uses: pirlruc/androiddevops/.github/workflows/android-gradle-ci.yml@29b91430c9c55f84ad05575bd0b2267ed30096d2 # 1.12.0
+    uses: pirlruc/androiddevops/.github/workflows/android-gradle-ci.yml@ba380335ef20e4e8546e1b3112157c1c47cc09b9 # 1.12.2
     with:
-      scripts_ref: 29b91430c9c55f84ad05575bd0b2267ed30096d2 # 1.12.0
+      scripts_ref: ba380335ef20e4e8546e1b3112157c1c47cc09b9 # 1.12.2
+      validate_wrapper: true
       gradle_tasks: >-
         :domain:ktlintCheck :domain:detekt :domain:test :domain:koverXmlReport :domain:koverVerify
         :data:ktlintCheck :data:detekt :data:testDebugUnitTest :data:koverXmlReportDebug :data:koverVerifyDebug
@@ -66,4 +67,4 @@ jobs:
         python3 scripts/verify-licenses.py
     secrets:
       checkout_token: ${{ secrets.GITHUB_TOKEN }}
-      command_token: ${{ secrets.GUARDRAILS_READ_TOKEN }}
+      command_token: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && secrets.DEPENDABOT_GITHUB_TOKEN || secrets.GUARDRAILS_READ_TOKEN }}

@@ -11,6 +11,8 @@ import pt.mataventuras.app.ui.lesson.memoryCardTag
 import pt.mataventuras.app.ui.lesson.pipOffsets
 import pt.mataventuras.app.ui.lesson.quantityPips
 import pt.mataventuras.app.ui.lesson.showsCardFront
+import pt.mataventuras.app.ui.parent.ParentGate
+import pt.mataventuras.app.ui.parent.parentGate
 import pt.mataventuras.domain.math.GroupTokens
 import pt.mataventuras.domain.math.PlayBoard
 import pt.mataventuras.domain.math.PlayKind
@@ -269,12 +271,12 @@ class UiLogicTest {
         assertTrue(waitingForProfile(null, summary))
         val module =
             ModulePerformance(LearningModule.ADDITION, 1, 6, 0.14, 90_000)
-        assertTrue(modulePerformanceLine(module).contains("Somar"))
+        assertTrue(modulePerformanceLine(module, "Somar").contains("Somar"))
         assertEquals(
             listOf("Nenhum módulo abaixo de 70% com amostra suficiente."),
-            needsWorkLines(emptyList()),
+            needsWorkLines(emptyList(), "Nenhum módulo abaixo de 70% com amostra suficiente.") { it.name },
         )
-        assertEquals(listOf("• Contar"), needsWorkLines(listOf(LearningModule.COUNTING)))
+        assertEquals(listOf("• Contar"), needsWorkLines(listOf(LearningModule.COUNTING), "clear") { "Contar" })
         assertEquals("1m 30s", formatDuration(90_000))
         assertEquals("0m 0s", formatDuration(0))
     }
@@ -317,7 +319,7 @@ class UiLogicTest {
             ChildProfile(1, "Ana", AgeBand.THREE_TO_FIVE, Mascot.HERO_PUP, AvatarCode.STARTER.name, 0, 0)
         assertFalse(EntryLogic.showsContinue(null))
         assertTrue(EntryLogic.showsContinue(ana))
-        assertEquals("Continuar como Ana", EntryLogic.continueLabel(ana))
+        assertEquals("id:voice.continue|Ana", EntryLogic.continueLabel(ana))
         assertTrue(LessonFlow.shouldAskExitConfirm(AgeBand.THREE_TO_FIVE, false))
         assertFalse(LessonFlow.shouldAskExitConfirm(AgeBand.THREE_TO_FIVE, true))
         assertTrue(LessonFlow.shouldAskExitConfirm(AgeBand.SIX_TO_EIGHT, false))
@@ -411,5 +413,12 @@ class UiLogicTest {
         assertEquals(null, soupSlot(44f, 40f, 8f, 2))
         assertEquals(1, soupIndexAt(60f, 10f, 100f, 40f, 2, 2, 8f))
         assertEquals(null, soupIndexAt(10f, 10f, 10f, 100f, 2, 4, 100f))
+    }
+
+    @Test
+    fun aFinishedKeyResetDoesNotAskForAnotherHold() {
+        assertEquals(ParentGate.Reset, parentGate(false, true, keyBroken = true, settingPin = true, adultOk = false))
+        assertEquals(ParentGate.Pin, parentGate(false, true, keyBroken = false, settingPin = true, adultOk = true))
+        assertEquals(ParentGate.Hold, parentGate(false, true, keyBroken = false, settingPin = true, adultOk = false))
     }
 }

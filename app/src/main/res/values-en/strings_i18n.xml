@@ -119,4 +119,13 @@
     <string name="prize_controls_tower">Tap to drop the piece.</string>
     <string name="prize_controls_fallback">Tap Play.</string>
     <string name="parent_loading">Opening the parent dashboard</string>
+    <string name="prize_win_title">You won!</string>
+    <string name="prize_win_continue">Continue</string>
+    <string name="prize_loading">Getting the prize ready…</string>
+    <string name="prize_retry">Try again</string>
+    <string name="prize_back">Back</string>
+    <string name="prize_play">Play</string>
+    <string name="prize_timeout">The prize took too long.</string>
+    <string name="sudoku_empty">empty cell</string>
+    <string name="hold_complete">Hold complete.</string>
 </resources>
