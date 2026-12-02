@@ -2006,7 +2006,7 @@ milestones:
           in the domain stay Portuguese.
         acceptance_criteria:
           - A finished key reset does not show the hold again
-          - Templated voice lines use id: tokens
+          - "Templated voice lines use id: tokens"
           - The kover visibility jar is gitignored
           - versionName is 0.10.0 and versionCode is 12
           - There is no parser of untrusted input, so android-jvm-fuzz is not added
