@@ -55,6 +55,10 @@ android {
     sourceSets.named("main") {
         assets.directories.add("../domain/src/main/resources")
     }
+    // The database release 0.10.0 wrote, shared with the :data device tests.
+    sourceSets.named("androidTest") {
+        assets.directories.add("../data/src/androidTest/assets")
+    }
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
