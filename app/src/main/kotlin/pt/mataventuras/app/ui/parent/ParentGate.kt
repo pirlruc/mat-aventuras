@@ -66,7 +66,14 @@ internal fun ParentGate(
     GatePage(onBack, modifier) {
         when (state.step) {
             GateStep.LOADING, GateStep.OPEN -> Loading()
-            GateStep.HOLD -> AdultCheck(challenge, R.string.parent_hold, R.string.continue_label, holdMs, state::adultPassed)
+            GateStep.HOLD ->
+                AdultCheck(
+                    challenge,
+                    R.string.parent_hold,
+                    R.string.continue_label,
+                    holdMs,
+                    state::adultPassed,
+                )
             GateStep.RESET -> {
                 Text(stringResource(R.string.pin_unreadable), style = MaterialTheme.typography.bodyLarge)
                 AdultCheck(challenge, R.string.parent_hold_reset, R.string.pin_reset, holdMs) {
@@ -158,7 +165,7 @@ private fun DigitField(
 
 /** A long press and then a sum, which a young child does not get past. */
 @Composable
-private fun AdultCheck(
+internal fun AdultCheck(
     challenge: AdultChallenge,
     holdText: Int,
     action: Int,
