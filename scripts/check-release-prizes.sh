@@ -6,7 +6,7 @@
 # connected tests run the debug build, which is not shrunk.
 #
 # Usage: check-release-prizes.sh [APK]
-#   default: the unsigned APK of :app:assembleRelease, signed with the debug key
+#   default: the unsigned APK of :app:assembleRelease, signed with a throwaway key
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APK="${1:-${ROOT}/app/build/outputs/apk/release/app-release-unsigned.apk}"
@@ -35,7 +35,10 @@ work="$(mktemp -d)"
 trap 'adb uninstall "${PACKAGE}" >/dev/null 2>&1 || true; rm -rf "${work}"' EXIT
 if [[ "${APK}" == *-unsigned.apk ]]; then
     tools="$(find "${SDK}/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
-    "${tools}/apksigner" sign --ks "${HOME}/.android/debug.keystore" --ks-pass pass:android \
+    # A key for this run only. A runner keeps no debug key in a known place.
+    keytool -genkeypair -keystore "${work}/key.p12" -storetype PKCS12 -storepass throwaway \
+        -alias check -dname "CN=check" -keyalg RSA -keysize 2048 -validity 1 2>/dev/null
+    "${tools}/apksigner" sign --ks "${work}/key.p12" --ks-pass pass:throwaway \
         --out "${work}/app.apk" "${APK}"
     APK="${work}/app.apk"
 fi
