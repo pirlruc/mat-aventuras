@@ -4,12 +4,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import com.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -147,7 +148,8 @@ class ScreenshotTest {
     fun aNewChild() {
         show(young) { NewProfileScreen(spoken, {}) }
         shot("new-child")
-        compose.onNodeWithTag("age-older").performClick()
+        // Not performClick: Android runs the ripple of a touch on its own clock, so each run would draw another picture.
+        compose.onNodeWithTag("age-older").performSemanticsAction(SemanticsActions.OnClick)
         settle()
         shot("new-child-older")
     }
