@@ -120,6 +120,7 @@ internal fun rewardIntent(
         child.name,
         container.rewards.prizeLimitSeconds(child.pace.limitSeconds),
         family,
+        container.prizeBag.draw(child.ageGroup, family.prizeIndex),
     )
 }
 

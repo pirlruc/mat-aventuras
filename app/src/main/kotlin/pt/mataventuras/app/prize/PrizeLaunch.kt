@@ -9,21 +9,20 @@ import pt.mataventuras.domain.entitlement.FamilyExtras
 import pt.mataventuras.domain.model.AgeBand
 import pt.mataventuras.domain.model.Mascot
 import pt.mataventuras.domain.prize.PrizeOffer
-import pt.mataventuras.domain.prize.PrizeOffers
 
 /**
  * Reward intent. Compose prizes stay in this process. Godot prizes use the engine process.
  */
 object PrizeLaunch {
     /**
-     * Intent for the next prize. [offer] is injected in tests.
+     * Intent for [offer].
      */
     fun intent(
         context: Context,
         age: AgeBand,
         mascot: Mascot,
         name: String,
-        offer: PrizeOffer = PrizeOffers.pick(age),
+        offer: PrizeOffer,
         limitSeconds: Int = 0,
     ): Intent =
         when (offer) {
@@ -41,7 +40,7 @@ object PrizeLaunch {
         }
 
     /**
-     * Next prize, using [family] when those features are unlocked.
+     * Intent for [offer] with the [family] features that are unlocked.
      */
     fun intentForReward(
         context: Context,
@@ -50,11 +49,8 @@ object PrizeLaunch {
         name: String,
         limitSeconds: Int,
         family: FamilyExtras,
-    ): Intent {
-        val offer =
-            family.prizeIndex?.let { PrizeOffers.pickAt(age, it) } ?: PrizeOffers.pick(age)
-        return withFamily(intent(context, age, mascot, name, offer, limitSeconds), family)
-    }
+        offer: PrizeOffer,
+    ): Intent = withFamily(intent(context, age, mascot, name, offer, limitSeconds), family)
 
     /**
      * Copies unlocked theme and season extras. Null fields are omitted.

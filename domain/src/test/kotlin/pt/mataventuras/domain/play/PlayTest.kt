@@ -107,4 +107,18 @@ class PlayTest {
         refused.forEach { make -> assertThrows(IllegalArgumentException::class.java) { make() } }
         assertTrue(refused.isNotEmpty())
     }
+
+    @Test
+    fun `a line in a soup is straight or nothing`() {
+        val play = Play.Soup(faces(1, 2, 3, 4, 5, 6, 7, 8, 9), columns = 3, paths = listOf(listOf(0, 1, 2)))
+        val lines = mapOf((4 to 4) to listOf(4), (0 to 2) to listOf(0, 1, 2), (6 to 0) to listOf(6, 3, 0))
+        lines.forEach { (ends, line) -> assertEquals(line, play.line(ends.first, ends.second)) }
+        assertEquals(listOf(8, 4, 0), play.line(8, 0))
+        assertEquals(listOf(2, 4, 6), play.line(2, 6))
+        assertEquals(emptyList<Int>(), play.line(0, 5))
+        assertEquals(TapResult.NONE, play.trace(play.start(), emptyList()).result)
+        assertEquals(TapResult.NONE, play.trace(play.start(), listOf(5)).result)
+        assertEquals(TapResult.MISS, play.trace(play.start(), listOf(3, 4)).result)
+        assertEquals(TapResult.SOLVED, play.trace(play.start(), listOf(2, 1, 0)).result)
+    }
 }

@@ -59,4 +59,11 @@ class PlayLanguageTest {
             }
         }
     }
+
+    @Test
+    fun `coins follow the country`() {
+        assertEquals("50 c", PlayLanguage.PT_PT.coin(50))
+        assertEquals("2 €", PlayLanguage.FR.coin(200))
+        assertEquals("R$ 1", PlayLanguage.PT_BR.coin(100))
+    }
 }

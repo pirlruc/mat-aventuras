@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.map
 import pt.mataventuras.app.engine.GodotRuntime
 import pt.mataventuras.app.entitlement.BuildConfigEntitlements
 import pt.mataventuras.app.entitlement.FamilySettings
+import pt.mataventuras.app.prize.PrizeBag
 import pt.mataventuras.data.local.MIGRATION_1_2
 import pt.mataventuras.data.local.MIGRATION_2_3
 import pt.mataventuras.data.local.MIGRATION_3_4
@@ -88,6 +89,9 @@ class AppContainer(
 
     /** Family Plus flag. Tests replace it. The shipping build reads BuildConfig. */
     var entitlements: Entitlements = BuildConfigEntitlements()
+
+    /** Which prizes were opened. */
+    val prizeBag = PrizeBag(context.applicationContext)
 
     /** Theme and language stored on this device. */
     val family = FamilySettings(context.applicationContext)
