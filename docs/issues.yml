@@ -2325,3 +2325,39 @@ milestones:
             title: Re-pin androiddevops to 1.13.0 and fix what MobSF reports
             verification:
               - The MobSF job log shows semgrep loaded and the job conclusion is success
+
+      - id: MAT-033
+        status: done
+        title: Start the Godot prizes in the release build
+        overview:
+          problem: >-
+            R8 removes Java members that only the Godot engine calls. Every
+            Godot prize closed at its start in the published 0.10.0 and 0.11.0.
+            The device tests run the debug build, which is not shrunk, so they
+            stayed green.
+          goal: >-
+            Every Godot prize starts with its texts in the release build, and a
+            check on an emulator fails when one does not.
+        decision: >-
+          In the context of a shrunk release build with an engine that calls
+          Java by name, facing faults that no debug build shows, we decided to
+          keep the called classes by name and the plugin methods by their
+          annotation, and to start each Godot prize of the release build on an
+          emulator, to achieve prizes that work in the published app, accepting
+          a slightly larger APK and a longer emulator run.
+        acceptance_criteria:
+          - The five Godot prizes start in the release build with no engine error in the log
+          - The same check fails on the published 0.11.0
+        guardrail_refs:
+          - ANDROID-BUILD-003
+        tasks:
+          - id: MAT-033-T1
+            status: done
+            title: Keep what the engine and the scenes call
+            verification:
+              - bash scripts/check-release-prizes.sh
+          - id: MAT-033-T2
+            status: done
+            title: Start the release prizes in the emulator workflow
+            verification:
+              - The emulator workflow is green on the branch

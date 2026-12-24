@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.11.1] - 2026-12-24
+
+### Fixed
+
+- The five Godot prizes closed as soon as they opened in the published 0.10.0 and 0.11.0, so a child who earned one got no game. They start again, with their texts, world, and season. Lessons, points, and badges were not affected.
+
 ## [0.11.0] - 2026-12-24
 
 ### Added

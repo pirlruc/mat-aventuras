@@ -28,7 +28,7 @@ changed in each version is in the [changelog](CHANGELOG.md).
 
 ## Install
 
-Install **0.11.0** `app-release.apk` from
+Install **0.11.1** `app-release.apk` from
 [GitHub Releases](https://github.com/pirlruc/mat-aventuras/releases/latest).
 That file is signed. Do not use the 0.1.0 debug APK for daily use.
 Also download `app-release.apk.sha256` and `app-release.cdx.json` (the
