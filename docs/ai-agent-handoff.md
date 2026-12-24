@@ -3,7 +3,7 @@
 Living log for agents picking up work on this repository.
 
 **Last updated:** 2026-12-24
-**Last agent focus:** Round 12, version 0.11.2 (versionCode 15). 0.11.2 corrects texts. 0.11.1 starts the Godot prizes again, which closed at once in the published 0.10.0 and 0.11.0. Five categories, a question director, new screens, new prize games, five languages, encrypted records, and a project that builds from Android Studio. Do not move an existing tag. A `workflow_dispatch` of `release.yml` must use `--ref` set to an existing tag, because `main` cannot deploy to the `release` environment.
+**Last agent focus:** Round 12, version 0.11.3 (versionCode 16). 0.11.3 moves to Compose 2026.12.00. 0.11.2 corrects texts. 0.11.1 starts the Godot prizes again, which closed at once in the published 0.10.0 and 0.11.0. Five categories, a question director, new screens, new prize games, five languages, encrypted records, and a project that builds from Android Studio. Do not move an existing tag. A `workflow_dispatch` of `release.yml` must use `--ref` set to an existing tag, because `main` cannot deploy to the `release` environment.
 
 ---
 
@@ -44,7 +44,7 @@ Held back on purpose:
 | Pin | Why |
 | --- | --- |
 | Kotlin 2.4.21 | CodeQL does not support 2.5 yet |
-| Compose BOM 2026.09.00 | 2026.11.01 and later need the Android 37.1 SDK platform |
+| Compose BOM 2026.12.00 | Needs compileSdk 37.1: install the SDK platform `android-37.1` |
 | Godot 4.7.2 | No engine change together with the new pictures |
 
 ## Delivery status
@@ -295,7 +295,6 @@ python3 .github/scaffold/scripts/issues-sync.py --repo pirlruc/mat-aventuras --y
    `values-fr`.
 2. APP-ENT-002: on 2026-12-24 the owner chose to leave `premiumUnlocked` as it is for now.
    No deviation is approved, so the ID is still not met. Ask again when billing (#216) starts.
-3. Move to a newer Compose when the Android 37.1 SDK platform is installed.
-4. Watch CodeQL for Kotlin 2.5.
+3. Watch CodeQL for Kotlin 2.5.
 
-*Last updated: 2026-12-24 (round 12, version 0.11.2).*
+*Last updated: 2026-12-24 (round 12, version 0.11.3).*
