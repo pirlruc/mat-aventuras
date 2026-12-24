@@ -14,8 +14,8 @@
     <string name="play_number_find_all">Encontra todos os números %1$s.</string>
     <string name="play_number_after">Que número vem depois do %1$s?</string>
     <string name="play_number_before">Que número vem antes do %1$s?</string>
-    <string name="play_number_biggest">Qual é o número maior?</string>
-    <string name="play_number_smallest">Qual é o número menor?</string>
+    <string name="play_number_biggest">Qual é o maior número?</string>
+    <string name="play_number_smallest">Qual é o menor número?</string>
     <string name="play_sequence_next">O que vem a seguir?</string>
     <string name="play_sequence_gap">Que número falta?</string>
     <string name="play_order_up">Toca do menor para o maior.</string>
@@ -24,11 +24,11 @@
     <string name="play_sort_even">É par ou ímpar?</string>
     <string name="play_sum_say">Quanto é %1$s mais %2$s?</string>
     <string name="play_sum_picture">Quantos são ao todo?</string>
-    <string name="play_part_say">%1$s mais quanto faz %2$s?</string>
+    <string name="play_part_say">%1$s mais quanto dá %2$s?</string>
     <string name="play_minus_say">Quanto é %1$s menos %2$s?</string>
     <string name="play_take_away">Alguns foram embora. Quantos ficaram?</string>
     <string name="play_times_say">Quanto é %1$s vezes %2$s?</string>
-    <string name="play_factor_say">%1$s vezes quanto faz %2$s?</string>
+    <string name="play_factor_say">%1$s vezes quanto dá %2$s?</string>
     <string name="play_array_ask">Quantos há ao todo?</string>
     <string name="play_divide_say">Quanto é %1$s a dividir por %2$s?</string>
     <string name="play_share_ask">Reparte por %1$s amigos. Quantos recebe cada um?</string>
@@ -95,7 +95,7 @@
     <string name="play_money_change">Custa %1$s e pagas com %2$s. Quanto recebes de troco?</string>
     <string name="play_story_add_apples">A Ana tem %1$s maçãs e apanha mais %2$s. Com quantas fica?</string>
     <string name="play_story_add_birds">Há %1$s pássaros no ramo e chegam mais %2$s. Quantos são agora?</string>
-    <string name="play_story_add_cars">Num parque há %1$s carros vermelhos e %2$s azuis. Quantos carros há?</string>
+    <string name="play_story_add_cars">Num parque de estacionamento há %1$s carros vermelhos e %2$s azuis. Quantos carros há?</string>
     <string name="play_story_add_pages">O Rui leu %1$s páginas ontem e %2$s hoje. Quantas leu ao todo?</string>
     <string name="play_story_sub_coins">A Marta tem %1$s moedas e gasta %2$s. Com quantas fica?</string>
     <string name="play_story_sub_cakes">Há %1$s bolos na mesa. Os amigos comem %2$s. Quantos sobram?</string>
@@ -139,13 +139,13 @@
     <string name="badge_first_steps">Primeiros passos</string>
     <string name="badge_first_steps_how">Completa a primeira sessão.</string>
     <string name="badge_star_counter">Contador de estrelas</string>
-    <string name="badge_star_counter_how">Acerta 10 contagens.</string>
+    <string name="badge_star_counter_how">Acerta 10 perguntas de contar.</string>
     <string name="badge_shape_master">Mestre das formas</string>
-    <string name="badge_shape_master_how">Acerta 10 formas.</string>
+    <string name="badge_shape_master_how">Acerta 10 perguntas de formas.</string>
     <string name="badge_quick_calculator">Calculador rápido</string>
     <string name="badge_quick_calculator_how">Acerta 20 contas.</string>
     <string name="badge_star_of_the_day">Estrela do dia</string>
-    <string name="badge_star_of_the_day_how">Acerta pelo menos 5 perguntas seguidas sem errar.</string>
+    <string name="badge_star_of_the_day_how">Acerta pelo menos 5 perguntas sem errar.</string>
     <string name="badge_marathoner">Maratonista</string>
     <string name="badge_marathoner_how">Joga 30 minutos ao todo.</string>
     <string name="avatar_starter">Explorador</string>
@@ -168,9 +168,9 @@
     <string name="topic_sounds">Consciência fonológica</string>
     <string name="topic_reading">Leitura e escrita</string>
     <string name="topic_problems">Resolução de problemas</string>
-    <string name="band_below_50" formatted="false">Menos de 50 %</string>
-    <string name="band_from_50_to_79" formatted="false">50 a 79 %</string>
-    <string name="band_from_80" formatted="false">80 % ou mais</string>
+    <string name="band_below_50" formatted="false">Menos de 50\u00A0%</string>
+    <string name="band_from_50_to_79" formatted="false">50 a 79\u00A0%</string>
+    <string name="band_from_80" formatted="false">80\u00A0% ou mais</string>
     <string name="shape_circle">círculo</string>
     <string name="shape_square">quadrado</string>
     <string name="shape_triangle">triângulo</string>

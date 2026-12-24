@@ -1,38 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Mat Aventuras</string>
-    <string name="profiles_title">Qui joue ?</string>
+    <string name="profiles_title">Qui joue\u00A0?</string>
     <string name="profiles_add">Nouvel enfant</string>
     <string name="points">%1$d points</string>
     <string name="points_one">1 point</string>
-    <string name="new_title">Bonjour ! Quel âge as-tu ?</string>
+    <string name="new_title">Bonjour\u00A0! Quel âge as-tu\u00A0?</string>
     <string name="age_young">3 à 5 ans</string>
     <string name="age_older">6 à 8 ans</string>
-    <string name="new_name">Comment t’appelles-tu ?</string>
+    <string name="new_name">Comment t’appelles-tu\u00A0?</string>
     <string name="new_name_hint">Utilise seulement un prénom ou un surnom.</string>
     <string name="new_friend">Choisis ton ami</string>
-    <string name="new_start">C’est parti !</string>
+    <string name="new_start">C’est parti\u00A0!</string>
     <string name="privacy">Tout reste sur cet appareil. Nous n’envoyons aucune donnée.</string>
-    <string name="home_hello">Bonjour, %1$s !</string>
-    <string name="home_ask">À quoi veux-tu jouer ?</string>
+    <string name="home_hello">Bonjour, %1$s\u00A0!</string>
+    <string name="home_ask">À quoi veux-tu jouer\u00A0?</string>
     <string name="home_switch">Changer d’enfant</string>
     <string name="home_rewards">Récompenses</string>
     <string name="home_parents">Parents</string>
     <string name="prize_progress">%1$d sur %2$d avant la récompense</string>
     <string name="lesson_exit">Quitter</string>
     <string name="lesson_listen">Écouter encore</string>
-    <string name="lesson_leave_ask">Veux-tu quitter le jeu ?</string>
+    <string name="lesson_leave_ask">Veux-tu quitter le jeu\u00A0?</string>
     <string name="lesson_leave">Oui, quitter</string>
     <string name="lesson_stay">Rester</string>
-    <string name="lesson_right">Bravo !</string>
-    <string name="lesson_right_2">Super !</string>
-    <string name="lesson_right_3">C’est ça !</string>
+    <string name="lesson_right">Bravo\u00A0!</string>
+    <string name="lesson_right_2">Super\u00A0!</string>
+    <string name="lesson_right_3">C’est ça\u00A0!</string>
     <string name="lesson_wrong">Essaie encore.</string>
     <string name="lesson_item">Pièce %1$d sur %2$d</string>
     <string name="lesson_cell">Ligne %1$d, colonne %2$d</string>
-    <string name="prize_won">Tu as gagné !</string>
-    <string name="prize_won_say">Super ! Tu as gagné une récompense. On continue.</string>
-    <string name="prize_back_say">Super ! On continue.</string>
+    <string name="prize_won">Tu as gagné\u00A0!</string>
+    <string name="prize_won_say">Super\u00A0! Tu as gagné une récompense. On continue.</string>
+    <string name="prize_back_say">Super\u00A0! On continue.</string>
     <string name="continue_label">Continuer</string>
     <string name="back">Retour</string>
     <string name="cancel">Annuler</string>
@@ -47,7 +47,7 @@
     <string name="parent_hold">Appuie longuement pour continuer</string>
     <string name="parent_hold_reset">Appuie longuement pour réinitialiser le code</string>
     <string name="parent_hold_done">C’est bon. Résous maintenant le calcul.</string>
-    <string name="parent_sum">Combien font %1$d × %2$d ?</string>
+    <string name="parent_sum">Combien font %1$d × %2$d\u00A0?</string>
     <string name="parent_answer">Réponse</string>
     <string name="pin_label">Code PIN</string>
     <string name="pin_confirm">Confirme le code PIN</string>
@@ -58,7 +58,7 @@
     <string name="pin_mismatch">Les deux codes PIN sont différents.</string>
     <string name="pin_four_digits">Le code a quatre chiffres.</string>
     <string name="pin_locked">Trop d’essais. Attends une minute.</string>
-    <string name="pin_wrong_remaining">Code incorrect. Essais restants : %1$d.</string>
+    <string name="pin_wrong_remaining">Code incorrect. Essais restants\u00A0: %1$d.</string>
     <string name="pin_missing">Ouverture impossible. Réessaie.</string>
     <string name="pin_unreadable">Impossible de lire le code sur cet appareil.</string>
     <string name="pin_reset">Réinitialiser</string>
@@ -72,10 +72,10 @@
     <string name="parent_accuracy">Précision</string>
     <string name="parent_right_wrong">Justes / fausses</string>
     <string name="parent_time">Temps</string>
-    <string name="parent_skill_line" formatted="false">%1$s : %2$d %%, %3$d justes, %4$s</string>
+    <string name="parent_skill_line" formatted="false">%1$s\u00A0: %2$d\u00A0%%, %3$d justes, %4$s</string>
     <string name="parent_duration">%1$d min %2$d s</string>
     <string name="parent_needs_work">À travailler</string>
-    <string name="parent_needs_none" formatted="false">Rien en dessous de 70 % avec assez de réponses.</string>
+    <string name="parent_needs_none" formatted="false">Rien en dessous de 70\u00A0% avec assez de réponses.</string>
     <string name="parent_mastery">Carte de maîtrise</string>
     <string name="parent_worksheet">Imprimer une fiche</string>
     <string name="worksheet_title">Fiche d’exercices</string>
@@ -87,7 +87,7 @@
     <string name="theme_sunset">Coucher de soleil</string>
     <string name="theme_sea">Mer</string>
     <string name="theme_night">Nuit</string>
-    <string name="parent_season">Récompense de la saison : %1$s</string>
+    <string name="parent_season">Récompense de la saison\u00A0: %1$s</string>
     <string name="season_winter">Hiver</string>
     <string name="season_spring">Printemps</string>
     <string name="season_summer">Été</string>
@@ -100,11 +100,11 @@
     <string name="lang_fr">Français</string>
     <string name="family_locked">Cette option n’est pas disponible sur cet appareil.</string>
     <string name="parent_delete">Supprimer %1$s</string>
-    <string name="parent_delete_ask">Supprimer %1$s et tous ses progrès ? C’est définitif.</string>
+    <string name="parent_delete_ask">Supprimer %1$s et tous ses progrès\u00A0? C’est définitif.</string>
     <string name="parent_delete_yes">Supprimer</string>
     <string name="class_csv">Exporter en CSV</string>
     <string name="class_pdf">Exporter en PDF</string>
-    <string name="export_title">Exporter les données des enfants ?</string>
+    <string name="export_title">Exporter les données des enfants\u00A0?</string>
     <string name="export_warning">Le fichier contient les noms et les résultats des enfants, sans protection. Garde-le en lieu sûr et ne le partage qu’avec les personnes concernées.</string>
     <string name="export_yes">Exporter</string>
 </resources>

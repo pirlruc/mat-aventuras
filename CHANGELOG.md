@@ -5,6 +5,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.11.2] - 2026-12-24
+
+### Fixed
+
+- Texts in all five languages were read again and corrected. In Brazilian Portuguese the money skill is called reais, like its questions. In Spanish the clock question also reads well for one o'clock. In French a question mark no longer lands on a line of its own, and the penguin is a "manchot".
+- The painting prize asks for the wing and the petal in words that cannot be read two ways.
+
 ## [0.11.1] - 2026-12-24
 
 ### Fixed

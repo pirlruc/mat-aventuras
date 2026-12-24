@@ -220,7 +220,7 @@ internal object WordPacks {
         🦉 hi.bou
         🐍 ser.pent
         🦘 kan.gou.rou
-        🐧 pin.gouin
+        🐧 man.chot
         🦜 per.ro.quet
         🐌 es.car.got
         🍋 ci.tron

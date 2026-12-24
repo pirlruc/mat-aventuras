@@ -42,8 +42,8 @@
     <string name="prize_ask_paint_body">Pinte o corpo de %1$s.</string>
     <string name="prize_ask_paint_tail">Pinte o rabo de %1$s.</string>
     <string name="prize_ask_paint_fin">Pinte a nadadeira de %1$s.</string>
-    <string name="prize_ask_paint_wing">Pinte a asa que brilha de %1$s.</string>
-    <string name="prize_ask_paint_petal">Pinte a pétala que brilha de %1$s.</string>
+    <string name="prize_ask_paint_wing">Pinte de %1$s a asa que brilha.</string>
+    <string name="prize_ask_paint_petal">Pinte de %1$s a pétala que brilha.</string>
     <string name="prize_ask_paint_centre">Pinte o meio da flor de %1$s.</string>
     <string name="prize_colour_red">vermelho</string>
     <string name="prize_colour_blue">azul</string>

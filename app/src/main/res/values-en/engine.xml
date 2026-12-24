@@ -18,7 +18,7 @@
     <string name="godot_chomp_play" formatted="false">Hold a finger where you want to go\nLeft %d · %s%s</string>
     <string name="godot_chomp_won">You won!\nNone left</string>
     <string name="godot_runner_play" formatted="false">Arrows to walk. Jump up.\nCoins %d/%d%s</string>
-    <string name="voice_lets_play">Let\'s play a prize!</string>
+    <string name="voice_lets_play">Let\'s play your prize game!</string>
     <string name="voice_steer">Use the arrows to turn and the orange button to speed up. Pass under the FINISH and overtake the others!</string>
     <string name="voice_jump">Use the arrows to walk and the green button to jump. Collect the coins!</string>
     <string name="voice_invaders">You have 5 lives. Swipe to move and tap to throw. Hit every ship!</string>
@@ -50,32 +50,16 @@
     <string name="module_tangram">Tangram</string>
     <string name="module_spell">Syllables</string>
     <string name="prize_goal_runner">Run and collect the coins.</string>
-    <string name="prize_goal_runner_gate">Enter the door with the right sum.</string>
     <string name="prize_goal_climb">Climb and collect the letters.</string>
     <string name="prize_goal_chomp">Collect every dot.</string>
     <string name="prize_goal_invaders">Hit every ship.</string>
-    <string name="prize_goal_kart">Pass under the finish.</string>
-    <string name="prize_goal_balloons">Pop the balloons.</string>
-    <string name="prize_goal_fishing">Catch the fish.</string>
-    <string name="prize_goal_colouring">Colour the picture.</string>
-    <string name="prize_goal_bubbles">Pop the bubbles to the beat.</string>
-    <string name="prize_goal_snake">Catch the right answer.</string>
-    <string name="prize_goal_breakout">Break the bricks.</string>
-    <string name="prize_goal_tower">Stack the pieces.</string>
+    <string name="prize_goal_kart">Drive under the finish line.</string>
     <string name="prize_goal_fallback">Play to the end.</string>
-    <string name="prize_controls_runner">Arrows to walk. Jump up.</string>
-    <string name="prize_controls_runner_gate">Tap the right door.</string>
+    <string name="prize_controls_runner">Arrows to walk. Green button to jump.</string>
     <string name="prize_controls_climb">Arrows to walk. Jump to climb.</string>
     <string name="prize_controls_chomp">Hold a finger where you want to go.</string>
     <string name="prize_controls_invaders">Swipe to move and tap to throw.</string>
     <string name="prize_controls_kart">Arrows to turn. Orange button to speed up.</string>
-    <string name="prize_controls_balloons">Tap a balloon.</string>
-    <string name="prize_controls_fishing">Tap the fish.</string>
-    <string name="prize_controls_colouring">Tap a colour, then the picture.</string>
-    <string name="prize_controls_bubbles">Tap the bubbles.</string>
-    <string name="prize_controls_snake">Swipe to turn.</string>
-    <string name="prize_controls_breakout">Swipe to move the paddle.</string>
-    <string name="prize_controls_tower">Tap to drop the piece.</string>
     <string name="prize_controls_fallback">Tap Play.</string>
     <string name="prize_loading">Getting the prize ready…</string>
     <string name="prize_retry">Try again</string>

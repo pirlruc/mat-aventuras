@@ -17,8 +17,8 @@
     <string name="godot_climb_won">Ganhaste!\nLetras 5/5</string>
     <string name="godot_chomp_play" formatted="false">Põe o dedo onde queres ir\nFaltam %d · %s%s</string>
     <string name="godot_chomp_won">Ganhaste!\nFaltam 0</string>
-    <string name="godot_runner_play" formatted="false">Setas para andar. Saltar para o ar.\nMoedas %d/%d%s</string>
-    <string name="voice_lets_play">Vamos jogar um prémio!</string>
+    <string name="godot_runner_play" formatted="false">Setas para andar. Botão verde para saltar.\nMoedas %d/%d%s</string>
+    <string name="voice_lets_play">Vamos ao jogo do prémio!</string>
     <string name="voice_steer">Usa as setas para virar e o botão laranja para acelerar. Passa por baixo da META e ultrapassa os outros!</string>
     <string name="voice_jump">Usa as setas para andar e o botão verde para saltar. Apanha as moedas!</string>
     <string name="voice_invaders">Tens 5 vidas. Desliza para mover e toca para lançar. Acerta em todas as naves!</string>
@@ -50,36 +50,20 @@
     <string name="module_tangram">Tangram</string>
     <string name="module_spell">Sílabas</string>
     <string name="prize_goal_runner">Corre e apanha as moedas.</string>
-    <string name="prize_goal_runner_gate">Entra na porta com a conta certa.</string>
     <string name="prize_goal_climb">Sobe e apanha as letras.</string>
     <string name="prize_goal_chomp">Apanha todas as bolinhas.</string>
     <string name="prize_goal_invaders">Acerta em todas as naves.</string>
     <string name="prize_goal_kart">Passa por baixo da meta.</string>
-    <string name="prize_goal_balloons">Rebenta os balões.</string>
-    <string name="prize_goal_fishing">Apanha os peixes.</string>
-    <string name="prize_goal_colouring">Pinta o desenho.</string>
-    <string name="prize_goal_bubbles">Rebenta as bolhas no ritmo.</string>
-    <string name="prize_goal_snake">Apanha a resposta certa.</string>
-    <string name="prize_goal_breakout">Parte os tijolos.</string>
-    <string name="prize_goal_tower">Empilha as peças.</string>
     <string name="prize_goal_fallback">Joga até ao fim.</string>
-    <string name="prize_controls_runner">Setas para andar. Saltar para o ar.</string>
-    <string name="prize_controls_runner_gate">Toca na porta certa.</string>
+    <string name="prize_controls_runner">Setas para andar. Botão verde para saltar.</string>
     <string name="prize_controls_climb">Setas para andar. Saltar para subir.</string>
     <string name="prize_controls_chomp">Põe o dedo onde queres ir.</string>
     <string name="prize_controls_invaders">Desliza para mover e toca para lançar.</string>
     <string name="prize_controls_kart">Setas para virar. Botão laranja para acelerar.</string>
-    <string name="prize_controls_balloons">Toca num balão.</string>
-    <string name="prize_controls_fishing">Toca no peixe.</string>
-    <string name="prize_controls_colouring">Toca numa cor e depois no desenho.</string>
-    <string name="prize_controls_bubbles">Toca nas bolhas.</string>
-    <string name="prize_controls_snake">Desliza para virar.</string>
-    <string name="prize_controls_breakout">Desliza para mover a barra.</string>
-    <string name="prize_controls_tower">Toca para largar a peça.</string>
     <string name="prize_controls_fallback">Toca em Jogar.</string>
     <string name="prize_loading">A preparar o prémio…</string>
     <string name="prize_retry">Tentar outra vez</string>
     <string name="prize_back">Voltar</string>
     <string name="prize_play">Jogar</string>
-    <string name="prize_timeout">O prémio demorou.</string>
+    <string name="prize_timeout">O prémio demorou demasiado.</string>
 </resources>

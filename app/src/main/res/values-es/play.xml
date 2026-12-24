@@ -42,7 +42,7 @@
     <string name="play_pie_more">¿Dónde hay más pintado?</string>
     <string name="play_sudoku_one">¿Qué falta en el cuadro vacío?</string>
     <string name="play_sudoku_fill">Completa el sudoku. Nada se repite en cada fila, columna y bloque.</string>
-    <string name="play_puzzle_ask">¿Cuánto vale la figura?</string>
+    <string name="play_puzzle_ask">¿Cuánto vale el dibujo?</string>
     <string name="play_cipher_number">Descifra el código. ¿Qué número es?</string>
     <string name="play_cipher_word">Descifra el código. ¿Qué palabra es?</string>
     <string name="play_soup_words">Encuentra las palabras escondidas.</string>
@@ -53,7 +53,7 @@
     <string name="play_pairs_belong">Une lo que va junto.</string>
     <string name="play_pairs_letter">Une la letra grande con la pequeña.</string>
     <string name="play_pairs_sum">Une cada cuenta con su resultado.</string>
-    <string name="play_pairs_word">Une cada figura con su palabra.</string>
+    <string name="play_pairs_word">Une cada dibujo con su palabra.</string>
     <string name="play_belong_ask">¿Qué va con esto?</string>
     <string name="play_tap_circle">Toca el círculo.</string>
     <string name="play_tap_square">Toca el cuadrado.</string>
@@ -86,7 +86,7 @@
     <string name="play_odd_look">¿Cuál es diferente?</string>
     <string name="play_odd_kind">¿Cuál no pertenece al grupo?</string>
     <string name="play_clock_read">¿Qué hora es?</string>
-    <string name="play_clock_find">¿Qué reloj marca las %1$s?</string>
+    <string name="play_clock_find">¿Qué reloj marca esta hora: %1$s?</string>
     <string name="play_clock_hour_later">¿Qué hora será dentro de una hora?</string>
     <string name="play_clock_half_later">¿Qué hora será dentro de media hora?</string>
     <string name="play_money_total">¿Cuánto dinero hay?</string>
@@ -114,7 +114,7 @@
     <string name="play_letter_hole_say">¿Qué letra falta en %1$s?</string>
     <string name="play_letter_after">¿Qué letra va después de la %1$s?</string>
     <string name="play_word_name">¿Qué palabra es esta?</string>
-    <string name="play_word_where">Lee la palabra. ¿Dónde está la figura?</string>
+    <string name="play_word_where">Lee la palabra. ¿Dónde está el dibujo?</string>
     <string name="play_word_build">Toca las letras en orden para escribir la palabra.</string>
     <string name="play_syllable_first">¿Cuál es la primera sílaba?</string>
     <string name="play_syllable_build">Toca las sílabas en orden.</string>
@@ -167,9 +167,9 @@
     <string name="topic_sounds">Conciencia fonológica</string>
     <string name="topic_reading">Lectura y escritura</string>
     <string name="topic_problems">Resolución de problemas</string>
-    <string name="band_below_50" formatted="false">Menos del 50 %</string>
-    <string name="band_from_50_to_79" formatted="false">Del 50 al 79 %</string>
-    <string name="band_from_80" formatted="false">80 % o más</string>
+    <string name="band_below_50" formatted="false">Menos del 50\u00A0%</string>
+    <string name="band_from_50_to_79" formatted="false">Del 50 al 79\u00A0%</string>
+    <string name="band_from_80" formatted="false">80\u00A0% o más</string>
     <string name="shape_circle">círculo</string>
     <string name="shape_square">cuadrado</string>
     <string name="shape_triangle">triángulo</string>

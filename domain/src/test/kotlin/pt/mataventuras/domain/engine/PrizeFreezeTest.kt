@@ -60,10 +60,4 @@ class PrizeFreezeTest {
         val lettingGo = engine.step(next.copy(freeze = 0f), 0.05f, moveX = 0f, jumping = false)
         assertFalse(lettingGo.awaitRelease)
     }
-
-    @Test
-    fun composeRunnerIsTheNumberGate() {
-        assertEquals("RUNNER_GATE", PrizeBrief.composeKey("RUNNER"))
-        assertEquals("SNAKE", PrizeBrief.composeKey("SNAKE"))
-    }
 }

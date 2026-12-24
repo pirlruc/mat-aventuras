@@ -178,7 +178,7 @@ class PrizeActivityTest {
     @Test
     fun anUnknownGameStillHasAGoal() {
         assertEquals(context.getString(R.string.prize_goal_fallback), context.prizeGoal("chess"))
-        assertEquals(context.getString(R.string.prize_goal_snake), context.prizeGoal("snake"))
+        assertEquals(context.getString(R.string.prize_goal_kart), context.prizeGoal("kart"))
     }
 
     @Test
