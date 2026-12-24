@@ -3,7 +3,8 @@
 # ci-lint and ci-supply-chain are private. This repo has Actions read on both.
 # install_runner_packages stays false.
 # Token-free jobs stay in ci.yml so Dependabot (CI-024) is not all-skipped.
-# Fork pull requests are skipped: they have no secret.
+# Fork pull requests are skipped: they have no secret. The guard reads head.repo.fork,
+# which is also false outside a pull request and in the local runner (CI-008).
 # Callers do not gate on github.actor (zizmor bot-conditions).
 # The last jobs run on the schedule or a manual run only: the deviation review
 # reminder, the end-of-life watch, and the Python audit and mutation score.
@@ -25,7 +26,7 @@ permissions: {}
 
 jobs:
   infra-lint:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event.pull_request.head.repo.fork != true
     permissions:
       contents: read
       packages: read
@@ -40,7 +41,7 @@ jobs:
       container_image: ghcr.io/pirlruc/ci-lint@sha256:2794301842c92ac6c63b75bdae7ca4f833f4cc4d20ca28b23664bf0414af38b3
 
   doc-verify:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event.pull_request.head.repo.fork != true
     permissions:
       contents: read
     uses: pirlruc/commondevops/.github/workflows/common-doc-verify.yml@f7932e71ccde0323e83423dc58a2633d8d1a6341 # v6.33.0
@@ -67,7 +68,7 @@ jobs:
       scripts_ref: f7932e71ccde0323e83423dc58a2633d8d1a6341 # v6.33.0
 
   scaffold-verify:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event.pull_request.head.repo.fork != true
     permissions:
       contents: read
       issues: read
@@ -79,7 +80,7 @@ jobs:
       packs_token: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && secrets.DEPENDABOT_GITHUB_TOKEN || secrets.GUARDRAILS_READ_TOKEN }}
 
   secrets-sast:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event.pull_request.head.repo.fork != true
     permissions:
       contents: read
       packages: read
@@ -91,7 +92,7 @@ jobs:
       container_image: ghcr.io/pirlruc/ci-lint@sha256:2794301842c92ac6c63b75bdae7ca4f833f4cc4d20ca28b23664bf0414af38b3
 
   supply-chain:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event.pull_request.head.repo.fork != true
     permissions:
       contents: read
       actions: read
@@ -122,7 +123,7 @@ jobs:
       scripts_ref: f7932e71ccde0323e83423dc58a2633d8d1a6341 # v6.33.0
 
   token-audit:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event.pull_request.head.repo.fork != true
     permissions:
       contents: read
     uses: pirlruc/commondevops/.github/workflows/common-token-audit.yml@f7932e71ccde0323e83423dc58a2633d8d1a6341 # v6.33.0
@@ -132,7 +133,7 @@ jobs:
       guardrails_token: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && secrets.DEPENDABOT_GITHUB_TOKEN || secrets.GUARDRAILS_READ_TOKEN }}
 
   threshold-drift:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event.pull_request.head.repo.fork != true
     permissions:
       contents: read
     uses: pirlruc/commondevops/.github/workflows/common-threshold-drift.yml@f7932e71ccde0323e83423dc58a2633d8d1a6341 # v6.33.0
@@ -144,7 +145,7 @@ jobs:
 
   # CI-025, CI-058, CI-071, CI-072, and the dates of scanner ignores.
   policy:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event.pull_request.head.repo.fork != true
     permissions:
       contents: read
       actions: read
