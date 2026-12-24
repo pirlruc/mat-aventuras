@@ -293,7 +293,8 @@ python3 .github/scaffold/scripts/issues-sync.py --repo pirlruc/mat-aventuras --y
 
 1. Ask a native speaker to read `values-pt-rBR`, `values-en`, `values-es`, and
    `values-fr`.
-2. Decide on APP-ENT-002: approve a deviation, or keep the features without a gate.
+2. APP-ENT-002: on 2026-12-24 the owner chose to leave `premiumUnlocked` as it is for now.
+   No deviation is approved, so the ID is still not met. Ask again when billing (#216) starts.
 3. Move to a newer Compose when the Android 37.1 SDK platform is installed.
 4. Watch CodeQL for Kotlin 2.5.
 

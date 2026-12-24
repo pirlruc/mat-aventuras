@@ -21,7 +21,7 @@ five categories, and each category mixes several games.
 | Band | Categories | Prize games |
 | --- | --- | --- |
 | 3 a 5 anos | Números, Formas e cores, Lógica, Memória, Letras e sons | Plataforma, subir letras, labirinto, balões, pesca, pintar, bolhas |
-| 6 a 8 anos | Números e contas, Vezes e dividir, Dia a dia, Lógica e formas, Letras e palavras | Plataforma, subir letras, labirinto, invasores, corrida, cobra, blocos, torre, portas |
+| 6 a 8 anos | Números e contas, Multiplicar e dividir, Dia a dia, Lógica e formas, Letras e palavras | Plataforma, subir letras, labirinto, invasores, corrida, cobra, blocos, torre, portas |
 
 A prize opens every 5, 10, or 15 right answers. The parent chooses. What
 changed in each version is in the [changelog](CHANGELOG.md).
