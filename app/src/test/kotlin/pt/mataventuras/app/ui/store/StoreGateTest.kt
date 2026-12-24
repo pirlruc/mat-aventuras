@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -88,7 +89,7 @@ class StoreGateTest {
         assertEquals(0, erases)
     }
 
-    private fun passTheHold() {
+    private fun passTheHold(answer: () -> String = { "36" }) {
         compose.onNodeWithTag("store-parent").performScrollTo().performClick()
         compose.onNodeWithTag("adult-hold").assertIsDisplayed()
         compose.mainClock.autoAdvance = false
@@ -100,7 +101,7 @@ class StoreGateTest {
         compose.onNodeWithTag("adult-hold").assertDoesNotExist()
         compose.onRoot().performTouchInput { up() }
         compose.mainClock.autoAdvance = true
-        compose.onNodeWithTag("pin-reset-answer").performTextInput("36")
+        compose.onNodeWithTag("pin-reset-answer").performTextInput(answer())
         compose.onNodeWithTag("adult-continue").performScrollTo().performClick()
     }
 
@@ -140,6 +141,18 @@ class StoreGateTest {
         compose.onNodeWithText("ZETETIC LLC", substring = true).assertExists()
     }
 
+    /** The answer to the sum the app drew. */
+    private fun drawnProduct(): String {
+        val prompt =
+            compose
+                .onNodeWithTag("adult-challenge")
+                .fetchSemanticsNode()
+                .config[SemanticsProperties.Text]
+                .joinToString()
+        val (left, right) = Regex("\\d+").findAll(prompt).map { it.value.toInt() }.toList()
+        return (left * right).toString()
+    }
+
     // Robolectric has no Keystore, so an encrypted store really fails here.
     @Test
     fun theAppGateRetriesAndErasesItsStore() {
@@ -154,8 +167,8 @@ class StoreGateTest {
                 .build()
         runBlocking { store.open(database) }
         assertEquals(StoreState.Failed(StoreFailure.UNREADABLE), store.state.value)
-        compose.setContent { StoreGate(store, database, AdultChallenge(12, 3)) {} }
-        passTheHold()
+        compose.setContent { StoreGate(store, database) {} }
+        passTheHold(::drawnProduct)
         compose.onNodeWithTag("store-erase").performScrollTo().performClick()
         compose.waitUntil(8_000) { store.state.value == StoreState.Failed(StoreFailure.RETRY) }
         compose.onNodeWithTag("store-retry").performClick()

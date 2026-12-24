@@ -61,7 +61,6 @@ private enum class ParentStep { Child, Hold, Erase }
 internal fun StoreGate(
     store: RecordStore,
     database: RoomDatabase,
-    challenge: AdultChallenge = remember { AdultChallenge.draw() },
     content: @Composable () -> Unit,
 ) {
     val state by store.state.collectAsState()
@@ -70,7 +69,7 @@ internal fun StoreGate(
         state = state,
         onRetry = { scope.launch { store.open(database) } },
         onErase = { scope.launch { store.erase(database) } },
-        challenge = challenge,
+        challenge = remember { AdultChallenge.draw() },
         content = content,
     )
 }
@@ -89,8 +88,8 @@ internal fun StoreGate(
 ) {
     when (state) {
         StoreState.Ready -> content()
-        StoreState.Opening -> GatePage { Waiting() }
         is StoreState.Failed -> FailedGate(state.failure, onRetry, onErase, challenge)
+        else -> GatePage { Waiting() }
     }
 }
 
@@ -120,7 +119,7 @@ private fun FailedGate(
                     onBack = back,
                 ) { step = ParentStep.Erase }
             }
-        ParentStep.Erase -> GatePage { ConfirmErase(failure, onErase, back) }
+        else -> GatePage { ConfirmErase(failure, onErase, back) }
     }
 }
 
