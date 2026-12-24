@@ -1,0 +1,83 @@
+package pt.mataventuras.app.ui.parent
+
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import pt.mataventuras.app.MatAventurasApp
+import pt.mataventuras.app.R
+import pt.mataventuras.app.ui.container
+import pt.mataventuras.domain.parent.PinGate
+
+@RunWith(RobolectricTestRunner::class)
+@Config(application = MatAventurasApp::class, sdk = [34])
+class ParentGateStateTest {
+    private val container = container()
+
+    private fun state() = ParentGateState(container.pinRepository, PinGate(container.pinPolicy))
+
+    @After
+    fun clear() = runBlocking { container.pinRepository.clear() }
+
+    @Test
+    fun theFirstPinNeedsAnAdultAndTheSamePinTwice() =
+        runBlocking {
+            val gate = state()
+            assertEquals(GateStep.LOADING, gate.step)
+            gate.load()
+            assertEquals(GateStep.HOLD, gate.step)
+            gate.adultPassed()
+            assertEquals(GateLine(R.string.pin_set_ask), gate.line)
+            gate.submit("12", "12")
+            assertEquals(R.string.pin_four_digits, gate.line.text)
+            gate.submit("1234", "4321")
+            assertEquals(R.string.pin_mismatch, gate.line.text)
+            assertEquals(GateStep.PIN, gate.step)
+            gate.submit("1234", "1234")
+            assertEquals(GateStep.OPEN, gate.step)
+            assertFalse(gate.busy)
+        }
+
+    @Test
+    fun aKnownPinOpensAndWrongOnesRunOut() =
+        runBlocking {
+            state().run {
+                load()
+                adultPassed()
+                submit("1234", "1234")
+            }
+            val gate = state()
+            gate.load()
+            assertEquals(GateStep.PIN, gate.step)
+            assertFalse(gate.choosing)
+            gate.submit("0000", "")
+            assertEquals(R.string.pin_wrong_remaining, gate.line.text)
+            val left = gate.line.remaining
+            assertTrue(left > 0)
+            repeat(left) { gate.submit("0000", "") }
+            assertEquals(R.string.pin_locked, gate.line.text)
+            gate.submit("1234", "")
+            assertEquals("a locked gate does not take the right PIN", GateStep.PIN, gate.step)
+        }
+
+    @Test
+    fun aPinThatDisappearedIsNotAnOpenDoor() =
+        runBlocking {
+            state().run {
+                load()
+                adultPassed()
+                submit("1234", "1234")
+            }
+            val gate = state()
+            gate.load()
+            container.pinRepository.clear()
+            gate.submit("1234", "")
+            assertEquals(GateStep.PIN, gate.step)
+            assertEquals(R.string.pin_missing, gate.line.text)
+        }
+}

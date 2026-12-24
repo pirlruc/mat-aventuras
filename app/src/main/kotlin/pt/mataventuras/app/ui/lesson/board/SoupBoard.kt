@@ -56,8 +56,9 @@ internal fun SoupBoard(
             val at = { spot: Offset -> cellAt(spot, size.width / play.columns.toFloat(), play.columns) }
             var from = 0
             detectDragGestures(
-                onDragStart = {
-                    from = at(it)
+                // The first letter is where the finger came down, not where it was noticed.
+                onDragStart = { down, _, _ ->
+                    from = at(down.position)
                     line = listOf(from)
                 },
                 onDragEnd = {
@@ -65,6 +66,8 @@ internal fun SoupBoard(
                     line = emptyList()
                 },
                 onDragCancel = { line = emptyList() },
+                shouldAwaitTouchSlop = { true },
+                orientationLock = null,
             ) { change, _ ->
                 change.consume()
                 line = play.line(from, at(change.position)).ifEmpty { line }

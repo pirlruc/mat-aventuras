@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
+import kotlin.math.abs
 
 /** Space between two cells unless the caller says otherwise. */
 internal val CELL_GAP: Dp = 10.dp
@@ -22,10 +23,14 @@ internal data class CellPlan(
     val columns: Int,
     val cell: DpSize,
     val gap: Dp = CELL_GAP,
-)
+) {
+    /** Number of rows. The last one may be shorter. */
+    val rows: Int get() = (count + columns - 1) / columns
+}
 
 /**
- * The largest cells that fit [count] of them in [area]. [ratio] is the width of
+ * The largest cells that fit [count] of them in [area], in the squarest of the
+ * layouts that allow them. [ratio] is the width of
  * a cell over its height. [columns] fixes the row length.
  */
 internal fun planCells(
@@ -38,7 +43,7 @@ internal fun planCells(
     val choices = if (columns == null) 1..count else columns..columns
     return choices
         .map { CellPlan(count, it, cellFor(count, it, area, ratio, gap), gap) }
-        .maxBy { it.cell.width }
+        .maxWith(compareBy({ it.cell.width }, { -abs(it.columns - it.rows) }))
 }
 
 private fun cellFor(

@@ -92,7 +92,7 @@ internal fun HomeScreen(
 internal fun tileHeight(
     screen: Dp,
     rows: Int,
-): Dp = ((screen - 260.dp) / rows).coerceAtLeast(120.dp)
+): Dp = ((screen - 300.dp) / rows).coerceAtLeast(120.dp)
 
 @Composable
 private fun HomeBar(

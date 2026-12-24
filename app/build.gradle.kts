@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.kover)
     alias(libs.plugins.detekt)
     alias(libs.plugins.ktlint)
+    alias(libs.plugins.roborazzi)
 }
 
 android {
@@ -70,6 +71,8 @@ android {
         unitTests.isIncludeAndroidResources = true
         unitTests.isReturnDefaultValues = true
         unitTests.all { test ->
+            test.maxParallelForks = (Runtime.getRuntime().availableProcessors() / 6).coerceIn(1, 3)
+            test.maxHeapSize = "2g"
             // GitHub-hosted runners are often rate-limited by repo1.maven.org.
             test.systemProperty(
                 "robolectric.dependency.repo.url",
@@ -108,7 +111,10 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+    lintChecks(libs.compose.lint.checks)
     testImplementation(libs.junit)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.test.ext.junit)
@@ -126,6 +132,10 @@ detekt {
     buildUponDefaultConfig = true
     config.setFrom(rootProject.file("config/detekt.yml"))
     source.setFrom("src/main/kotlin")
+}
+
+roborazzi {
+    outputDir.set(file("src/test/screenshots"))
 }
 
 kover {

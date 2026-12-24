@@ -122,7 +122,7 @@ internal fun PromptBubble(
                     Modifier.weight(1f).padding(vertical = 10.dp).testTag("prompt"),
                     style = MaterialTheme.typography.titleLarge,
                 )
-                RoundButton(R.drawable.ic_listen, stringResource(R.string.lesson_listen), onListen)
+                RoundButton(R.drawable.ic_listen, stringResource(R.string.lesson_listen), onListen, Modifier.testTag("listen"))
             }
         }
     }

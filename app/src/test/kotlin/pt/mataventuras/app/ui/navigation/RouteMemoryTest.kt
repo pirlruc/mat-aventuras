@@ -1,37 +1,82 @@
 package pt.mataventuras.app.ui.navigation
 
 import androidx.lifecycle.SavedStateHandle
+import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertSame
 import org.junit.Test
-import pt.mataventuras.domain.model.LearningModule
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import pt.mataventuras.app.MatAventurasApp
+import pt.mataventuras.app.ui.child
+import pt.mataventuras.app.ui.container
+import pt.mataventuras.app.ui.lesson.LessonState
+import pt.mataventuras.domain.model.ChildProfile
+import pt.mataventuras.domain.play.PlayCategory
+import pt.mataventuras.domain.play.PlayLanguage
 
+@RunWith(RobolectricTestRunner::class)
+@Config(application = MatAventurasApp::class, sdk = [34])
 class RouteMemoryTest {
+    @After
+    fun clear() = container().database.clearAllTables()
+
+    private fun RouteMemory.lesson(
+        child: ChildProfile,
+        category: PlayCategory,
+    ): LessonState = lesson(container(), child, category, PlayLanguage.PT_PT)
+
     @Test
-    fun savedHandleRestoresTheOpenLesson() {
-        val saved = SavedStateHandle()
-        RouteMemory(saved).remember(RouteMemory.LESSON, 7, LearningModule.ADDITION.name)
-        val memory = RouteMemory(saved)
-        assertEquals(RouteMemory.LESSON, memory.route())
-        assertEquals(7L, memory.profileId())
-        assertEquals(LearningModule.ADDITION.name, memory.moduleName())
-        val lesson = RouteMemory.destination(memory.route(), memory.moduleName())
-        assertEquals(LearningModule.ADDITION, (lesson as Destination.Lesson).module)
-        assertTrue(RouteMemory.destination(RouteMemory.HOME, "") is Destination.Home)
-        assertTrue(RouteMemory.destination(RouteMemory.LEADERBOARD, "") is Destination.Leaderboard)
-        assertTrue(RouteMemory.destination(RouteMemory.PARENTS, "") is Destination.Parents)
-        RouteMemory(saved).remember(RouteMemory.HOME, 7)
-        assertEquals(RouteMemory.HOME, RouteMemory(saved).route())
-        assertEquals("", RouteMemory(saved).moduleName())
-        assertEquals(RouteMemory.HOME, RouteMemory.routeOf(Destination.Home))
-        assertEquals("", RouteMemory.moduleOf(Destination.Home))
-        assertEquals(RouteMemory.LEADERBOARD, RouteMemory.routeOf(Destination.Leaderboard))
-        assertEquals(RouteMemory.PARENTS, RouteMemory.routeOf(Destination.Parents))
-        assertEquals(RouteMemory.SELECTION, RouteMemory.routeOf(Destination.Selection))
-        assertEquals(RouteMemory.LESSON, RouteMemory.routeOf(Destination.Lesson(LearningModule.COUNTING)))
-        val unknown = RouteMemory.destination(RouteMemory.LESSON, "NO_SUCH")
-        assertEquals(LearningModule.COUNTING, (unknown as Destination.Lesson).module)
-        assertTrue(RouteMemory.destination("other", "") is Destination.Selection)
+    fun everyScreenComesBackAfterTheProcessEnds() {
+        val screens =
+            listOf(Destination.Profiles, Destination.NewProfile, Destination.Home, Destination.Rewards) +
+                Destination.Parents + PlayCategory.entries.map { Destination.Lesson(it) }
+        screens.forEach { screen ->
+            val saved = SavedStateHandle()
+            RouteMemory(saved).remember(screen, 7)
+            assertEquals(screen, RouteMemory(saved).destination())
+            assertEquals(7L, RouteMemory(saved).profileId())
+        }
+    }
+
+    @Test
+    fun aFirstStartAndAnUnknownScreenOpenTheChildren() {
+        assertEquals(Destination.Profiles, RouteMemory(SavedStateHandle()).destination())
         assertEquals(0L, RouteMemory(SavedStateHandle()).profileId())
+        assertEquals(Destination.Profiles, RouteMemory.destinationOf("module", ""))
+        assertEquals("a lesson from an older version opens home", Destination.Home, RouteMemory.destinationOf("lesson", "ADD"))
+    }
+
+    @Test
+    fun aRotationKeepsTheLessonAndLeavingEndsIt() {
+        val child = child()
+        val memory = RouteMemory(SavedStateHandle())
+        val (first, second) = PlayCategory.forAge(child.ageGroup)
+        val lesson = memory.lesson(child, first)
+        assertSame(lesson, memory.lesson(child, first))
+        assertNotSame(lesson, memory.lesson(child, second))
+        val running = memory.lesson(child, second)
+        runBlocking { memory.endLesson() }
+        assertNotSame(running, memory.lesson(child, second))
+        runBlocking {
+            memory.endLesson()
+            memory.endLesson()
+        }
+        memory.prizeBack()
+    }
+
+    @Test
+    fun aNewLessonDoesNotBeginWithTheLastQuestion() {
+        val child = child()
+        val memory = RouteMemory(SavedStateHandle())
+        val category = PlayCategory.forAge(child.ageGroup).first()
+        val questions =
+            List(10) {
+                memory.lesson(child, category).exercise.fingerprint.also { runBlocking { memory.endLesson() } }
+            }
+        assertEquals(questions.size, questions.toSet().size)
     }
 }
