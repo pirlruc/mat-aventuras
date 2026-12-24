@@ -260,7 +260,7 @@ private fun oval(box: Rect): Path = Path().apply { addOval(box) }
 private fun petal(
     box: Rect,
     size: Size,
-): Path = oval(Rect(lerp(box.center, Offset(size.width / 2, size.height / 2), 0.14f), size.width * 0.215f))
+): Path = oval(Rect(lerp(box.center, Offset(size.width / 2, size.height / 2), 0.18f), size.width * 0.2f))
 
 private fun arch(box: Rect): Path =
     Path().apply {

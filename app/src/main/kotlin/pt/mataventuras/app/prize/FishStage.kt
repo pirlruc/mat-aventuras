@@ -196,13 +196,7 @@ private fun DrawScope.weed(
     )
     drawPath(
         path,
-        if (index % 2 ==
-            0
-        ) {
-            colours.leaf
-        } else {
-            colours.leafDark
-        },
+        listOf(colours.leaf, colours.leafDark)[index % 2],
         style = Stroke(tall * 0.14f, cap = StrokeCap.Round),
     )
 }
@@ -218,7 +212,7 @@ internal fun DrawScope.boat(
     val thing = look.thing.toPx()
     val deep = look.thing.toPx() * 0.8f
     val x = thing / 2 + (size.width - thing) * boatPlace(board)
-    val width = size.width * 0.3f
+    val width = minOf(size.width * 0.3f, surface * 1.15f)
     val rock = sin(seconds * 1.6f) * 2f
     val tip = Offset(x, surface - width * 0.62f)
     rotate(rock, Offset(x, surface)) { boatAndBear(colours, Offset(x + width * 0.5f, surface), width, tip) }

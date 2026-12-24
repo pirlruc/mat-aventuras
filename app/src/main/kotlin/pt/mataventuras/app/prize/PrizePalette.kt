@@ -21,7 +21,7 @@ internal data class SceneColours(
 /**
  * The colours of the games. Cards, buttons, and texts use the colour scheme of the theme.
  * [tag] is the plate behind a number and [ink] is the number, so a number never sits on a
- * game colour. [bright] paints balloons, fish, and confetti.
+ * game colour. [bright] paints balloons, fish, and confetti. [night] shows a moon and not a sun.
  */
 internal data class PrizePalette(
     val scenes: Map<ComposePrize, SceneColours>,
@@ -41,6 +41,7 @@ internal data class PrizePalette(
     val stone: Color,
     val stoneDark: Color,
     val cream: Color,
+    val night: Boolean,
 ) {
     /** One of the bright colours. Any [index] works. */
     fun bright(index: Int): Color = bright[index.mod(bright.size)]
@@ -93,6 +94,7 @@ internal val LightPrizePalette: PrizePalette =
         stone = Color(0xFFD9D3EE),
         stoneDark = Color(0xFFA99FCB),
         cream = Color(0xFFFFF3E0),
+        night = false,
     )
 
 internal val DarkPrizePalette: PrizePalette =
@@ -132,6 +134,7 @@ internal val DarkPrizePalette: PrizePalette =
         stone = Color(0xFF8F86B5),
         stoneDark = Color(0xFF5F5788),
         cream = Color(0xFFF3E6CF),
+        night = true,
     )
 
 private fun scene(

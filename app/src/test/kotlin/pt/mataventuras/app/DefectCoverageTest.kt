@@ -176,6 +176,7 @@ class DefectCoverageTest {
         val host = Robolectric.buildActivity(ComposePrizeActivity::class.java, intent).setup()
         assertFalse(host.get().intent.hasExtra(PrizeLimit.EXTRA_DEADLINE))
         startPlay(host.get())
+        compose.waitForIdle()
         val deadline = host.get().intent.getLongExtra(PrizeLimit.EXTRA_DEADLINE, 0L)
         assertTrue(deadline > 0L)
         host.recreate()
@@ -195,6 +196,7 @@ class DefectCoverageTest {
         shadowOf(Looper.getMainLooper()).idleFor(1200, TimeUnit.MILLISECONDS)
         assertFalse(composeHost.get().isFinishing)
         startPlay(composeHost.get())
+        compose.waitForIdle()
         shadowOf(Looper.getMainLooper()).idleFor(1200, TimeUnit.MILLISECONDS)
         assertTrue(composeHost.get().isFinishing || composeHost.get().isDestroyed)
 

@@ -7,9 +7,7 @@ import org.robolectric.Shadows.shadowOf
 import pt.mataventuras.domain.prize.BreakoutBoard
 import pt.mataventuras.domain.prize.PrizeDirection
 import pt.mataventuras.domain.prize.PrizeMove
-import pt.mataventuras.domain.prize.PrizePhase
 import pt.mataventuras.domain.prize.PrizeSession
-import pt.mataventuras.domain.prize.PrizeUiEvent
 
 /** Sends the move of [PrizeRobot] to the session without a screen. */
 internal object PrizeHand {
@@ -33,14 +31,12 @@ internal object PrizeHand {
     }
 }
 
-/** Presses play on a real [host] and lets the count end. */
+/**
+ * Presses play on a real [host] and lets the count end. A test with a compose rule waits for
+ * idle after it, because the rule owns the frames.
+ */
 internal fun startPlay(host: ComposePrizeActivity) {
     val session = ViewModelProvider(host)[PrizeViewModel::class.java].session
-    session.onEvent(PrizeUiEvent.Start)
-    repeat(200) {
-        if (session.state.value.phase != PrizePhase.PLAYING) {
-            shadowOf(Looper.getMainLooper()).idleFor(16, TimeUnit.MILLISECONDS)
-        }
-    }
-    shadowOf(Looper.getMainLooper()).idleFor(32, TimeUnit.MILLISECONDS)
+    PrizeRobot.begin(session)
+    repeat(10) { shadowOf(Looper.getMainLooper()).idleFor(16, TimeUnit.MILLISECONDS) }
 }

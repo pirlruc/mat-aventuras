@@ -13,6 +13,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -80,20 +81,8 @@ internal fun DrawScope.balloonSky(
 ) {
     val scene = colours.scenes.getValue(ComposePrize.BALLOONS)
     sky(scene.top, scene.bottom)
-    val sun = Offset(size.width * 0.83f, size.height * 0.13f)
-    val radius = size.minDimension * 0.1f
-    repeat(10) { ray ->
-        val turn = ray / 10f + seconds * 0.01f
-        drawLine(
-            colours.light,
-            around(sun, radius * 1.2f, turn),
-            around(sun, radius * 1.55f, turn),
-            radius * 0.16f,
-            androidx.compose.ui.graphics.StrokeCap.Round,
-        )
-    }
-    drawCircle(colours.light, radius, sun)
-    face(sun, radius * 1.5f, colours.outline)
+    if (colours.night) twinkles(colours.light, seconds, size.height * 0.5f)
+    sunOrMoon(colours, seconds)
     cloudRow(colours.cloud.copy(alpha = 0.9f), seconds, size.height * 0.1f)
     hills(scene.far, size.height * 0.84f, size.height * 0.035f, 0.6f)
     house(colours, Offset(size.width * 0.2f, size.height * 0.86f), size.minDimension * 0.13f)
@@ -103,6 +92,28 @@ internal fun DrawScope.balloonSky(
         drawCircle(colours.bright(flower), size.minDimension * 0.013f, at)
         drawCircle(colours.light, size.minDimension * 0.005f, at)
     }
+}
+
+/** The sun by day. The moon has no rays and has two soft spots. */
+private fun DrawScope.sunOrMoon(
+    colours: PrizePalette,
+    seconds: Float,
+) {
+    val middle = Offset(size.width * 0.83f, size.height * 0.13f)
+    val radius = size.minDimension * 0.1f
+    val rays = if (colours.night) 0 else 10
+    repeat(rays) { ray ->
+        val turn = ray / 10f + seconds * 0.01f
+        val start = around(middle, radius * 1.2f, turn)
+        drawLine(colours.light, start, around(middle, radius * 1.55f, turn), radius * 0.16f, StrokeCap.Round)
+    }
+    drawCircle(colours.light, radius, middle)
+    if (colours.night) {
+        val shade = colours.star.copy(alpha = 0.35f)
+        drawCircle(shade, radius * 0.2f, middle + Offset(-radius * 0.55f, -radius * 0.45f))
+        drawCircle(shade, radius * 0.13f, middle + Offset(radius * 0.6f, radius * 0.5f))
+    }
+    face(middle, radius * 1.5f, colours.outline)
 }
 
 private fun DrawScope.house(
@@ -132,7 +143,8 @@ internal fun DrawScope.balloon(
     val string = Path()
     string.moveTo(middle.x, width * 1.02f)
     string.cubicTo(width * 0.36f, width * 1.12f, width * 0.64f, width * 1.2f, width * 0.5f, size.height)
-    drawPath(string, brush.colours.outline.copy(alpha = 0.7f), style = Stroke(width * 0.02f))
+    val thread = if (brush.colours.night) brush.colours.light else brush.colours.outline
+    drawPath(string, thread.copy(alpha = 0.7f), style = Stroke(width * 0.02f))
     val knot = Path()
     knot.moveTo(middle.x, width * 0.9f)
     knot.lineTo(middle.x + width * 0.08f, width * 1.04f)

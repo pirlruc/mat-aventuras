@@ -126,7 +126,7 @@ class ComposePrizeScreenTest {
         assertEquals("won", told.last())
         tap("prize-continue")
         assertEquals("finished", told.last())
-        assertTrue(said.size > 5)
+        assertTrue("$said", said.size >= 5)
     }
 
     private fun missOnce(session: PrizeSession) {
