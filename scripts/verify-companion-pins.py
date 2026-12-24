@@ -6,12 +6,11 @@ from __future__ import annotations
 import subprocess  # nosec B404
 import sys
 from pathlib import Path
+from typing import Any
 
-try:
-    import yaml
-except ImportError:
-    print("error: PyYAML is required", file=sys.stderr)
-    sys.exit(2)
+import yaml
+
+from pin_callers import check_callers, check_maestro
 
 ROOT = Path(__file__).resolve().parents[1]
 PINS = ROOT / "docs" / "companion-pins.yml"
@@ -35,7 +34,7 @@ def gitlink_sha(path: str) -> str:
     sys.exit(1)
 
 
-def check_entry(name: str, entry: dict) -> str | None:
+def check_entry(name: str, entry: dict[str, Any]) -> str | None:
     """Return an error string when one companion pin does not match."""
     path = str(entry.get("path") or "")
     sha = str(entry.get("sha") or "")
@@ -49,55 +48,22 @@ def check_entry(name: str, entry: dict) -> str | None:
     return None
 
 
-def check_callers(data: dict) -> str | None:
-    """Return an error when the Maestro digest or the androiddevops SHA drifted."""
-    maestro = data.get("android_maestro") or {}
-    devops = data.get("androiddevops") or {}
-    if not maestro and not devops:
-        return None
-    digest = str(maestro.get("digest") or "")
-    sha = str(devops.get("sha") or "")
-    if not digest.startswith("sha256:") or len(digest) != 71:
-        return "android_maestro digest must be sha256 and 64 hex characters"
-    script = (ROOT / "scripts" / "run-maestro.sh").read_text(encoding="utf-8")
-    if digest not in script:
-        return "run-maestro.sh does not contain the maestro digest"
-    if len(sha) != 40:
-        return "androiddevops sha is required"
-    for relative in (
-        ".github/workflows/android-gradle.yml",
-        ".github/workflows/android-codeql.yml",
-        ".github/workflows/android-mobsf.yml",
-        ".github/workflows/emulator.yml",
-        ".github/workflows/release.yml",
-    ):
-        text = (ROOT / relative).read_text(encoding="utf-8")
-        if sha not in text:
-            return f"{relative} does not pin androiddevops {sha}"
-    print(f"ok: android-maestro {digest}")
-    print(f"ok: androiddevops {devops.get('tag')} {sha}")
-    return None
+def mismatches(data: dict[str, Any]) -> list[str]:
+    """Return every pin that a gitlink, an image digest, or a caller breaks."""
+    found = [check_entry(n, data.get(n) or {}) for n in ("guardrails", "scaffold")]
+    found.append(check_maestro(data, ROOT))
+    return [item for item in found if item] + check_callers(data, ROOT)
 
 
 def main() -> int:
-    """Return 0 when both submodule gitlinks match docs/companion-pins.yml."""
+    """Return 0 when the gitlinks and the callers match docs/companion-pins.yml."""
     if not PINS.is_file():
         print(f"error: missing {PINS}", file=sys.stderr)
         return 1
-    data = yaml.safe_load(PINS.read_text(encoding="utf-8")) or {}
-    errors: list[str] = []
-    for name in ("guardrails", "scaffold"):
-        message = check_entry(name, data.get(name) or {})
-        if message:
-            errors.append(message)
-    caller = check_callers(data)
-    if caller:
-        errors.append(caller)
-    if errors:
-        for item in errors:
-            print(f"error: {item}", file=sys.stderr)
-        return 1
-    return 0
+    errors = mismatches(yaml.safe_load(PINS.read_text(encoding="utf-8")) or {})
+    for item in errors:
+        print(f"error: {item}", file=sys.stderr)
+    return 1 if errors else 0
 
 
 if __name__ == "__main__":
