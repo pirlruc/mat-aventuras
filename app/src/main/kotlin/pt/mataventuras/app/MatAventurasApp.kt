@@ -21,7 +21,9 @@ import pt.mataventuras.domain.engine.EnginePluginContract
  * so Godot/GLES heaps stay killable and never share the host database.
  */
 class MatAventurasApp : Application() {
-    private val pinMigrate = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    /** The work that starts with the app: the move of an old PIN record, and the opening of the store. */
+    internal val startUp = SupervisorJob()
+    private val pinMigrate = CoroutineScope(startUp + Dispatchers.IO)
 
     lateinit var container: AppContainer
         private set
