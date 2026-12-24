@@ -3,16 +3,22 @@ package pt.mataventuras.domain.model
 import kotlin.random.Random
 
 /**
- * Shape used in age-3 exercises. [displayName] is pt-PT UI copy; colour and silhouette travel together.
+ * Shapes the lessons use. [sides] is 0 for a shape with no straight side, and
+ * null for one a child is not asked to count.
  */
 enum class GeometricShape(
-    val displayName: String,
+    val sides: Int?,
 ) {
-    CIRCLE("círculo"),
-    SQUARE("quadrado"),
-    TRIANGLE("triângulo"),
-    RECTANGLE("retângulo"),
-    STAR("estrela"),
+    CIRCLE(0),
+    SQUARE(4),
+    TRIANGLE(3),
+    RECTANGLE(4),
+    STAR(null),
+    HEART(null),
+    DIAMOND(4),
+    PENTAGON(5),
+    HEXAGON(6),
+    OVAL(0),
 }
 
 /**

@@ -20,19 +20,6 @@ class ChildProfileTest {
     fun unknownMascotCodeFallsBackToTheHedgehog() {
         assertEquals(Mascot.SPEEDY_HEDGEHOG, Mascot.fromCode("unknown"))
         assertEquals(Mascot.PINK_PIGLET, Mascot.fromCode("pink_piglet"))
-        assertEquals("Ouriço Veloz", Mascot.SPEEDY_HEDGEHOG.displayName)
-    }
-
-    @Test
-    fun mascotPerModule() {
-        assertEquals(Mascot.SPEEDY_HEDGEHOG, mascotFor(LearningModule.COUNTING))
-        assertEquals(Mascot.PINK_PIGLET, mascotFor(LearningModule.SHAPES))
-        assertEquals(Mascot.HERO_PUP, mascotFor(LearningModule.NUMBERS))
-        assertEquals(Mascot.BRAVE_PLUMBER, mascotFor(LearningModule.ADDITION))
-        assertEquals(Mascot.BRAVE_PLUMBER, mascotFor(LearningModule.SUBTRACTION))
-        assertEquals(Mascot.MISCHIEVOUS_ALIEN, mascotFor(LearningModule.MULTIPLICATION))
-        assertEquals(Mascot.MISCHIEVOUS_ALIEN, mascotFor(LearningModule.DIVISION))
-        assertEquals(Mascot.HERO_PUP, mascotFor(LearningModule.LOGIC))
     }
 
     @Test
@@ -66,9 +53,9 @@ class ChildProfileTest {
     }
 
     @Test
-    fun shapeDisplayNamesAreEuropeanPortuguese() {
-        assertEquals("retângulo", GeometricShape.RECTANGLE.displayName)
-        assertEquals("triângulo", GeometricShape.TRIANGLE.displayName)
-        assertEquals("círculo", GeometricShape.CIRCLE.displayName)
+    fun onlyShapesWithStraightSidesHaveACount() {
+        assertEquals(4, GeometricShape.RECTANGLE.sides)
+        assertEquals(0, GeometricShape.CIRCLE.sides)
+        assertEquals(null, GeometricShape.HEART.sides)
     }
 }

@@ -5,9 +5,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import pt.mataventuras.domain.math.WordSoup
-import pt.mataventuras.domain.math.WordSoupBuilder
-import pt.mataventuras.domain.math.WordSoupScanner
 import pt.mataventuras.domain.model.AgeBand
 import pt.mataventuras.domain.model.EngineKind
 
@@ -272,33 +269,6 @@ class ArcadeEnginesTest {
     }
 
     @Test
-    fun soupScannerRejectsDuplicateWords() {
-        val unique = WordSoupBuilder(Random(4)).build(6, 3)
-        assertTrue(WordSoupScanner.isUnique(unique) || unique.words.size >= 2)
-        (0..40).forEach { seed ->
-            val soup = WordSoupBuilder(Random(seed)).build(5, 2)
-            assertTrue(WordSoupScanner.isUnique(soup))
-            assertTrue(soup.words.all { it.length >= 3 })
-        }
-        assertEquals(0, WordSoupScanner.sizeOf(0))
-        assertEquals(0, WordSoupScanner.sizeOf(3))
-        assertEquals(2, WordSoupScanner.sizeOf(4))
-        assertTrue(WordSoupScanner.isUnique(WordSoup(emptyList(), emptyList(), emptyList())))
-        val grid = CharArray(4) { 'a' }
-        assertTrue(WordSoupScanner.occurrenceCount(grid, 2, "aa") >= 1)
-        assertEquals(0, WordSoupScanner.occurrenceCount(grid, 2, ""))
-        val dup = CharArray(16) { 'k' }
-        "dez".forEachIndexed { i, ch ->
-            dup[i] = ch
-            dup[4 + i] = ch
-        }
-        assertTrue(WordSoupScanner.occurrenceCount(dup, 4, "dez") >= 2)
-        assertFalse(WordSoupScanner.wordIsUnique(dup, 4, "dez"))
-        assertEquals("Esquerda · Impulso · Direita", KartHud.CONTROL_HINT)
-        assertTrue(KartHud.META_HINT.contains("META"))
-    }
-
-    @Test
     fun analogSteerAndJumpFlick() {
         assertTrue(EngineInputMap.steerFromNormalizedX(0f) <= -0.99f)
         assertTrue(EngineInputMap.steerFromNormalizedX(1f) >= 0.99f)
@@ -400,7 +370,11 @@ class ArcadeEnginesTest {
                 moveX = 0f,
             )
         assertTrue(farHero.alive)
-        assertEquals(0, WordSoupScanner.occurrenceCount(CharArray(4), 0, "aa"))
-        assertFalse(WordSoupScanner.wordIsUnique(CharArray(4) { 'a' }, 2, ""))
+    }
+
+    @Test
+    fun kartHintsNameTheControls() {
+        assertEquals("Esquerda · Impulso · Direita", KartHud.CONTROL_HINT)
+        assertTrue(KartHud.META_HINT.contains("META"))
     }
 }

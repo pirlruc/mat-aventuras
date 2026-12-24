@@ -1,7 +1,6 @@
 package pt.mataventuras.domain.voice
 
 import pt.mataventuras.domain.model.AgeBand
-import pt.mataventuras.domain.model.Mascot
 
 /**
  * Spoken and on-screen copy in Portuguese from Portugal. Identifiers are English.
@@ -75,20 +74,6 @@ object VoiceScripts {
     const val POP_BALLOON: String = "Rebenta o balão certo."
     const val SNAKE_PROMPT: String = "A cobra come a resposta certa."
     const val SNAKE_DONE: String = "A cobra ficou cheia!"
-
-    /**
-     * Host mascot greeting (pt-PT).
-     */
-    fun greeting(
-        mascot: Mascot,
-        age: AgeBand,
-    ): String {
-        val name = mascot.displayName
-        return when (age) {
-            AgeBand.THREE_TO_FIVE -> "id:voice.greet.young|$name"
-            AgeBand.SIX_TO_EIGHT -> "id:voice.greet.older|$name"
-        }
-    }
 
     /**
      * Exit confirmation spoken before the lesson closes.

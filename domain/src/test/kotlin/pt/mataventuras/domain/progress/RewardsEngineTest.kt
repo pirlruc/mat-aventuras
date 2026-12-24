@@ -60,7 +60,6 @@ class RewardsEngineTest {
                     ),
             )
         assertEquals(BadgeCode.entries.size, newBadges.size)
-        assertEquals("Primeiros passos", BadgeCode.FIRST_STEPS.title)
         val already = setOf(BadgeCode.FIRST_STEPS.name)
         assertFalse(
             engine
@@ -72,7 +71,6 @@ class RewardsEngineTest {
         val avatars = engine.newAvatars(emptySet(), 500)
         assertEquals(AvatarCode.entries.size, avatars.size)
         assertTrue(engine.newAvatars(setOf(AvatarCode.STARTER.name), 0).isEmpty())
-        assertEquals("Lenda", AvatarCode.LEGEND.title)
     }
 
     @Test

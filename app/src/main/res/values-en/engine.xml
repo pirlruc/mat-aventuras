@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="godot_exit">Exit</string>
+    <string name="godot_boost">Boost</string>
+    <string name="godot_play">Play</string>
+    <string name="godot_won">You won!</string>
+    <string name="godot_game_over">Game over</string>
+    <string name="godot_off_track">Back on the track!</string>
+    <string name="godot_grew">You grew!</string>
+    <string name="godot_powered">Powered up!</string>
+    <string name="godot_star">Star!</string>
+    <string name="godot_kart_hud" formatted="false">Left · %s · Right\nPass under the FINISH\nLap %d of %d\nPlace %d of %d\nGates %d/%d%s</string>
+    <string name="godot_invaders_play" formatted="false">Swipe to move · tap to shoot\nShips %d/%d\n%s</string>
+    <string name="godot_invaders_won" formatted="false">You won!\nShips %d/%d</string>
+    <string name="godot_climb_play" formatted="false">Arrows to walk. Jump to climb.\nLetters %d/5 · %s%s</string>
+    <string name="godot_climb_won">You won!\nLetters 5/5</string>
+    <string name="godot_chomp_play" formatted="false">Swipe toward the dots\nLeft %d · %s%s</string>
+    <string name="godot_chomp_won">You won!\nNone left</string>
+    <string name="godot_runner_play" formatted="false">Arrows to walk. Jump up.\nCoins %d/%d%s</string>
+    <string name="voice_lets_play">Let\'s play a prize!</string>
+    <string name="voice_steer">Tap left or right to turn. The middle is boost. Pass under the FINISH. Overtake the other karts!</string>
+    <string name="voice_jump">Hold right to go forward and left to go back. Swipe up to jump. Collect the coins!</string>
+    <string name="voice_invaders">You have 5 lives. Destroy every ship. Swipe to move and tap to shoot.</string>
+    <string name="voice_chomp">You have 3 lives. Swipe to eat the dots. The gold pellet transforms you!</string>
+    <string name="voice_climb">You have 3 lives. Walk and jump to climb the letters. Avoid the barrels. The mushroom makes you grow!</string>
+    <string name="module_counting">Counting</string>
+    <string name="module_shapes">Shapes</string>
+    <string name="module_numbers">Numbers</string>
+    <string name="module_addition">Add</string>
+    <string name="module_subtraction">Subtract</string>
+    <string name="module_multiplication">Multiply</string>
+    <string name="module_division">Divide</string>
+    <string name="module_logic">Logic</string>
+    <string name="module_memory">Memory</string>
+    <string name="module_letters">Letters</string>
+    <string name="module_words">Words</string>
+    <string name="module_odd_one">Which one is different</string>
+    <string name="module_size">Big and small</string>
+    <string name="module_patterns">Patterns</string>
+    <string name="module_clock">What time is it</string>
+    <string name="module_money">Euros and cents</string>
+    <string name="module_sort">Colours and shapes</string>
+    <string name="module_dots">Connect the dots</string>
+    <string name="module_claps">Claps</string>
+    <string name="module_shadow">Shadows</string>
+    <string name="module_fraction">Fractions</string>
+    <string name="module_order">Up to 100</string>
+    <string name="module_word_problem">Problems</string>
+    <string name="module_tangram">Tangram</string>
+    <string name="module_spell">Syllables</string>
+    <string name="prize_goal_runner">Run and collect the rings.</string>
+    <string name="prize_goal_runner_gate">Enter the door with the right sum.</string>
+    <string name="prize_goal_climb">Climb and collect the letters.</string>
+    <string name="prize_goal_chomp">Eat the dots and run.</string>
+    <string name="prize_goal_invaders">Dodge the ships.</string>
+    <string name="prize_goal_kart">Pass under the finish.</string>
+    <string name="prize_goal_balloons">Pop the balloons.</string>
+    <string name="prize_goal_fishing">Catch the fish.</string>
+    <string name="prize_goal_colouring">Colour the picture.</string>
+    <string name="prize_goal_bubbles">Pop the bubbles to the beat.</string>
+    <string name="prize_goal_snake">Catch the right answer.</string>
+    <string name="prize_goal_breakout">Break the bricks.</string>
+    <string name="prize_goal_tower">Stack the pieces.</string>
+    <string name="prize_goal_fallback">Play to the end.</string>
+    <string name="prize_controls_runner">Arrows to walk. Jump up.</string>
+    <string name="prize_controls_runner_gate">Tap the right door.</string>
+    <string name="prize_controls_climb">Arrows to walk. Jump to climb.</string>
+    <string name="prize_controls_chomp">Swipe to turn.</string>
+    <string name="prize_controls_invaders">Swipe to dodge.</string>
+    <string name="prize_controls_kart">Left, right, and Boost.</string>
+    <string name="prize_controls_balloons">Tap a balloon.</string>
+    <string name="prize_controls_fishing">Tap the fish.</string>
+    <string name="prize_controls_colouring">Tap a colour, then the picture.</string>
+    <string name="prize_controls_bubbles">Tap the bubbles.</string>
+    <string name="prize_controls_snake">Swipe to turn.</string>
+    <string name="prize_controls_breakout">Swipe to move the paddle.</string>
+    <string name="prize_controls_tower">Tap to drop the piece.</string>
+    <string name="prize_controls_fallback">Tap Play.</string>
+    <string name="prize_loading">Getting the prize ready…</string>
+    <string name="prize_retry">Try again</string>
+    <string name="prize_back">Back</string>
+    <string name="prize_play">Play</string>
+    <string name="prize_timeout">The prize took too long.</string>
+</resources>
