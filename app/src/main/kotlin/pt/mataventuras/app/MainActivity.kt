@@ -18,6 +18,7 @@ import pt.mataventuras.app.speech.SpeechEngine
 import pt.mataventuras.app.ui.lesson.RewardRecorder
 import pt.mataventuras.app.ui.navigation.NavGraph
 import pt.mataventuras.app.ui.navigation.PrizeResults
+import pt.mataventuras.app.ui.store.StoreGate
 import pt.mataventuras.domain.entitlement.FamilyGate
 import pt.mataventuras.domain.model.ChildProfile
 
@@ -46,15 +47,17 @@ class MainActivity : ComponentActivity() {
         val app = application as MatAventurasApp
         speech = SpeechEngine(this)
         setContent {
-            NavGraph(
-                container = app.container,
-                speaker = speech,
-                onPrize = { child ->
-                    speech.stop()
-                    engineLauncher.launch(rewardIntent(this, app.container, child))
-                },
-                prizes = prizes,
-            )
+            StoreGate(app.container.store, app.container.database) {
+                NavGraph(
+                    container = app.container,
+                    speaker = speech,
+                    onPrize = { child ->
+                        speech.stop()
+                        engineLauncher.launch(rewardIntent(this, app.container, child))
+                    },
+                    prizes = prizes,
+                )
+            }
         }
     }
 
@@ -77,6 +80,8 @@ class MainActivity : ComponentActivity() {
         prizes.close(finished)
         val app = application as MatAventurasApp
         lifecycleScope.launch(Dispatchers.IO) {
+            // A result can arrive in a recreated process, before the records are open.
+            app.container.store.awaitReady()
             RewardRecorder.apply(app.container, finished)
         }
     }

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Screens shown while the records store is not open. -->
+    <string name="store_waiting">A preparar…</string>
+    <string name="store_ask_title">Chama um adulto</string>
+    <string name="store_ask_body">O jogo não conseguiu abrir.</string>
+    <string name="store_try_again">Tentar outra vez</string>
+    <string name="store_grown_up">Sou um adulto</string>
+    <string name="store_parent_intro">Os registos das crianças não abriram. Um adulto pode decidir o que fazer.</string>
+    <string name="store_lost_key">A chave que protege os registos neste dispositivo perdeu-se.</string>
+    <string name="store_unreadable">O ficheiro dos registos está em falta ou danificado.</string>
+    <string name="store_erase_warning">Os perfis, os pontos e o progresso não podem ser recuperados. Apagar elimina-os para sempre. O PIN dos pais e as definições mantêm-se.</string>
+    <string name="store_erase">Apagar e começar de novo</string>
+    <string name="store_licence_title">Software de código aberto: SQLCipher</string>
+</resources>
