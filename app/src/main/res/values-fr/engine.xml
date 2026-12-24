@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="godot_exit">Quitter</string>
+    <string name="godot_jump">Sauter</string>
     <string name="godot_boost">Impulsion</string>
     <string name="godot_play">Jouer</string>
     <string name="godot_won">Gagné !</string>
@@ -9,20 +10,20 @@
     <string name="godot_grew">Tu as grandi !</string>
     <string name="godot_powered">Transformé !</string>
     <string name="godot_star">Étoile !</string>
-    <string name="godot_kart_hud" formatted="false">Gauche · %s · Droite\nPasse sous l\'ARRIVÉE\nTour %d sur %d\nPlace %d sur %d\nArches %d/%d%s</string>
-    <string name="godot_invaders_play" formatted="false">Glisse pour bouger · touche pour tirer\nVaisseaux %d/%d\n%s</string>
+    <string name="godot_kart_hud" formatted="false">Flèches pour tourner · %s pour accélérer\nPasse sous l\'ARRIVÉE\nTour %d sur %d\nPlace %d sur %d\nArches %d/%d%s</string>
+    <string name="godot_invaders_play" formatted="false">Glisse pour bouger · touche pour lancer\nVaisseaux %d/%d\n%s</string>
     <string name="godot_invaders_won" formatted="false">Gagné !\nVaisseaux %d/%d</string>
     <string name="godot_climb_play" formatted="false">Flèches pour marcher. Saute pour monter.\nLettres %d/5 · %s%s</string>
     <string name="godot_climb_won">Gagné !\nLettres 5/5</string>
-    <string name="godot_chomp_play" formatted="false">Glisse vers les billes\nReste %d · %s%s</string>
+    <string name="godot_chomp_play" formatted="false">Pose le doigt où tu veux aller\nReste %d · %s%s</string>
     <string name="godot_chomp_won">Gagné !\nReste 0</string>
     <string name="godot_runner_play" formatted="false">Flèches pour marcher. Saute.\nPièces %d/%d%s</string>
     <string name="voice_lets_play">Jouons à un prix !</string>
-    <string name="voice_steer">Touche à gauche ou à droite pour tourner. Au milieu : boost. Passe sous l\'ARRIVÉE. Dépasse les autres karts !</string>
-    <string name="voice_jump">Maintiens à droite pour avancer et à gauche pour reculer. Glisse vers le haut pour sauter. Ramasse les pièces !</string>
-    <string name="voice_invaders">Tu as 5 vies. Détruis tous les vaisseaux. Glisse pour bouger et touche pour tirer.</string>
-    <string name="voice_chomp">Tu as 3 vies. Glisse pour manger les points. La pastille dorée te transforme !</string>
-    <string name="voice_climb">Tu as 3 vies. Marche et saute pour monter les lettres. Évite les tonneaux. Le champignon te fait grandir !</string>
+    <string name="voice_steer">Utilise les flèches pour tourner et le bouton orange pour accélérer. Passe sous l\'ARRIVÉE et dépasse les autres !</string>
+    <string name="voice_jump">Utilise les flèches pour marcher et le bouton vert pour sauter. Ramasse les pièces !</string>
+    <string name="voice_invaders">Tu as 5 vies. Glisse pour bouger et touche pour lancer. Touche tous les vaisseaux !</string>
+    <string name="voice_chomp">Tu as 3 vies. Pose le doigt où tu veux aller et ramasse toutes les billes. L\'étoile te donne des pouvoirs !</string>
+    <string name="voice_climb">Tu as 3 vies. Marche et saute pour attraper les lettres. Évite les ballons. La pomme te fait grandir !</string>
     <string name="module_counting">Compter</string>
     <string name="module_shapes">Formes</string>
     <string name="module_numbers">Nombres</string>
@@ -48,11 +49,11 @@
     <string name="module_word_problem">Problèmes</string>
     <string name="module_tangram">Tangram</string>
     <string name="module_spell">Syllabes</string>
-    <string name="prize_goal_runner">Cours et ramasse les anneaux.</string>
+    <string name="prize_goal_runner">Cours et ramasse les pièces.</string>
     <string name="prize_goal_runner_gate">Entre par la porte avec le bon calcul.</string>
     <string name="prize_goal_climb">Monte et ramasse les lettres.</string>
-    <string name="prize_goal_chomp">Mange les points et fuis.</string>
-    <string name="prize_goal_invaders">Évite les vaisseaux.</string>
+    <string name="prize_goal_chomp">Ramasse toutes les billes.</string>
+    <string name="prize_goal_invaders">Touche tous les vaisseaux.</string>
     <string name="prize_goal_kart">Passe sous l\'arrivée.</string>
     <string name="prize_goal_balloons">Éclate les ballons.</string>
     <string name="prize_goal_fishing">Attrape les poissons.</string>
@@ -65,9 +66,9 @@
     <string name="prize_controls_runner">Flèches pour marcher. Saute en l\'air.</string>
     <string name="prize_controls_runner_gate">Touche la bonne porte.</string>
     <string name="prize_controls_climb">Flèches pour marcher. Saute pour monter.</string>
-    <string name="prize_controls_chomp">Glisse pour tourner.</string>
-    <string name="prize_controls_invaders">Glisse pour esquiver.</string>
-    <string name="prize_controls_kart">Gauche, droite et Boost.</string>
+    <string name="prize_controls_chomp">Pose le doigt où tu veux aller.</string>
+    <string name="prize_controls_invaders">Glisse pour bouger et touche pour lancer.</string>
+    <string name="prize_controls_kart">Flèches pour tourner. Bouton orange pour accélérer.</string>
     <string name="prize_controls_balloons">Touche un ballon.</string>
     <string name="prize_controls_fishing">Touche le poisson.</string>
     <string name="prize_controls_colouring">Touche une couleur, puis le dessin.</string>

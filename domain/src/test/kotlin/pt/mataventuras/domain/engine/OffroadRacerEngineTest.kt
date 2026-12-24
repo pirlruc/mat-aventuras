@@ -31,10 +31,6 @@ class OffroadRacerEngineTest {
         val boosted = engine.step(idle, 0.05f, steer = 0f, boost = true)
         assertEquals(1, boosted.answerBoosts)
         assertTrue(boosted.boostTimer > 0f)
-        assertEquals("Impulso!", KartHud.boostLabel(boosted))
-        assertTrue(KartHud.lapLabel(boosted).startsWith("Volta"))
-        assertTrue(KartHud.gatesLabel(boosted).contains("Arcos"))
-        assertTrue(KartHud.placeLabel(1, 4).startsWith("Lugar"))
         repeat(20) {
             val next = engine.step(boosted, 0.05f, 0f, false)
             if (next.speed > idle.speed) {
@@ -53,7 +49,6 @@ class OffroadRacerEngineTest {
             if (state.offTrack) left = true
         }
         assertTrue(left)
-        assertEquals("Volta à pista!", KartHud.offTrackLabel(state))
     }
 
     @Test
@@ -63,8 +58,6 @@ class OffroadRacerEngineTest {
         assertEquals(0f, engine.steerFromTouch(0.5f), 0f)
         assertTrue(engine.isBoostTouch(0.5f))
         assertFalse(engine.isBoostTouch(0.1f))
-        assertEquals(null, KartHud.boostLabel(engine.initial()))
-        assertEquals(null, KartHud.offTrackLabel(engine.initial()))
     }
 
     @Test

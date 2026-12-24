@@ -20,17 +20,9 @@ interface ProfileDao {
     @Query("SELECT * FROM profiles WHERE id = :id")
     suspend fun get(id: Long): ProfileEntity?
 
-    /** Most recently created profile, or null when the table is empty. */
-    @Query("SELECT * FROM profiles ORDER BY id DESC LIMIT 1")
-    suspend fun latest(): ProfileEntity?
-
     /** Inserts a profile and returns the row id. */
     @Insert
     suspend fun insert(profile: ProfileEntity): Long
-
-    /** Overwrites a profile row. */
-    @Update
-    suspend fun update(profile: ProfileEntity)
 
     /**
      * Adds [delta] to a profile's points without a read-modify-write race.
@@ -52,6 +44,24 @@ interface ProfileDao {
         id: Long,
         every: Int,
     )
+
+    /** Stores the parent's prize length without rewriting the points. */
+    @Query("UPDATE profiles SET prizeLimitSeconds = :seconds WHERE id = :id")
+    suspend fun setPrizeLimit(
+        id: Long,
+        seconds: Int,
+    )
+
+    /** Stores the picture the child chose. */
+    @Query("UPDATE profiles SET avatarId = :avatarId WHERE id = :id")
+    suspend fun setAvatar(
+        id: Long,
+        avatarId: String,
+    )
+
+    /** Removes one profile row. */
+    @Query("DELETE FROM profiles WHERE id = :id")
+    suspend fun delete(id: Long)
 }
 
 /**
@@ -74,6 +84,14 @@ interface SessionDao {
     /** Inserts a session and returns the row id. */
     @Insert
     suspend fun insert(session: SessionEntity): Long
+
+    /** Overwrites the row of a lesson that is still being played. */
+    @Update
+    suspend fun update(session: SessionEntity)
+
+    /** Removes the sessions of one child. */
+    @Query("DELETE FROM sessions WHERE profileId = :profileId")
+    suspend fun deleteFor(profileId: Long)
 }
 
 /**
@@ -92,6 +110,10 @@ interface BadgeDao {
     /** Inserts a badge; duplicates are ignored. */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(badge: BadgeEntity): Long
+
+    /** Removes the badges of one child. */
+    @Query("DELETE FROM badges WHERE profileId = :profileId")
+    suspend fun deleteFor(profileId: Long)
 }
 
 /**
@@ -110,4 +132,8 @@ interface AvatarDao {
     /** Inserts an avatar; duplicates are ignored. */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(avatar: AvatarEntity): Long
+
+    /** Removes the avatars of one child. */
+    @Query("DELETE FROM avatars WHERE profileId = :profileId")
+    suspend fun deleteFor(profileId: Long)
 }

@@ -1,5 +1,7 @@
 package pt.mataventuras.domain.play
 
+import kotlin.math.abs
+
 /** Where the child is on a board. What each part means depends on the [Play]. */
 data class Board(
     val done: Set<Int> = emptySet(),
@@ -177,6 +179,19 @@ sealed interface Play {
                 path.size == 1 && paths.any { it.size > 1 } -> Tapped(board, TapResult.NONE)
                 else -> Tapped(board, TapResult.MISS)
             }
+        }
+
+        /** The straight line of cells between two cells, or nothing when they are not in line. */
+        fun line(
+            from: Int,
+            to: Int,
+        ): List<Int> {
+            val down = to / columns - from / columns
+            val right = to % columns - from % columns
+            val steps = maxOf(abs(down), abs(right))
+            if (steps == 0) return listOf(from)
+            if (down * right != 0 && abs(down) != abs(right)) return emptyList()
+            return List(steps + 1) { from + it * (down / steps * columns + right / steps) }
         }
 
         /** Cells of every path found so far. */

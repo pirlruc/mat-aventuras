@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="godot_exit">Sair</string>
+    <string name="godot_jump">Pular</string>
     <string name="godot_boost">Impulso</string>
     <string name="godot_play">Jogar</string>
     <string name="godot_won">Você ganhou!</string>
@@ -9,20 +10,20 @@
     <string name="godot_grew">Você cresceu!</string>
     <string name="godot_powered">Transformado!</string>
     <string name="godot_star">Estrela!</string>
-    <string name="godot_kart_hud" formatted="false">Esquerda · %s · Direita\nPasse por baixo da META\nVolta %d de %d\nLugar %d de %d\nArcos %d/%d%s</string>
-    <string name="godot_invaders_play" formatted="false">Deslize para mover · toque para atirar\nNaves %d/%d\n%s</string>
+    <string name="godot_kart_hud" formatted="false">Setas para virar · %s para acelerar\nPasse por baixo da CHEGADA\nVolta %d de %d\nLugar %d de %d\nArcos %d/%d%s</string>
+    <string name="godot_invaders_play" formatted="false">Deslize para mover · toque para lançar\nNaves %d/%d\n%s</string>
     <string name="godot_invaders_won" formatted="false">Você ganhou!\nNaves %d/%d</string>
     <string name="godot_climb_play" formatted="false">Setas para andar. Pule para subir.\nLetras %d/5 · %s%s</string>
     <string name="godot_climb_won">Você ganhou!\nLetras 5/5</string>
-    <string name="godot_chomp_play" formatted="false">Deslize para o lado das bolinhas\nFaltam %d · %s%s</string>
+    <string name="godot_chomp_play" formatted="false">Coloque o dedo onde quer ir\nFaltam %d · %s%s</string>
     <string name="godot_chomp_won">Você ganhou!\nFaltam 0</string>
     <string name="godot_runner_play" formatted="false">Setas para andar. Pule.\nMoedas %d/%d%s</string>
     <string name="voice_lets_play">Vamos jogar um prêmio!</string>
-    <string name="voice_steer">Toque à esquerda ou à direita para virar. No meio: impulso. Passe por baixo da META. Ultrapasse os outros karts!</string>
-    <string name="voice_jump">Segure à direita para avançar e à esquerda para voltar. Deslize para cima para pular. Pegue as moedas!</string>
-    <string name="voice_invaders">Você tem 5 vidas. Destrua todas as naves. Deslize para mover e toque para atirar.</string>
-    <string name="voice_chomp">Você tem 3 vidas. Deslize para comer as bolinhas. A pílula dourada transforma você!</string>
-    <string name="voice_climb">Você tem 3 vidas. Ande e pule para subir as letras. Evite os barris. O cogumelo faz você crescer!</string>
+    <string name="voice_steer">Use as setas para virar e o botão laranja para acelerar. Passe por baixo da CHEGADA e ultrapasse os outros!</string>
+    <string name="voice_jump">Use as setas para andar e o botão verde para pular. Pegue as moedas!</string>
+    <string name="voice_invaders">Você tem 5 vidas. Deslize para mover e toque para lançar. Acerte todas as naves!</string>
+    <string name="voice_chomp">Você tem 3 vidas. Coloque o dedo onde quer ir e pegue todas as bolinhas. A estrela dá poderes!</string>
+    <string name="voice_climb">Você tem 3 vidas. Ande e pule para pegar as letras. Fuja das bolas. A maçã faz você crescer!</string>
     <string name="module_counting">Contar</string>
     <string name="module_shapes">Formas</string>
     <string name="module_numbers">Números</string>
@@ -48,11 +49,11 @@
     <string name="module_word_problem">Problemas</string>
     <string name="module_tangram">Tangram</string>
     <string name="module_spell">Sílabas</string>
-    <string name="prize_goal_runner">Corra e pegue os anéis.</string>
+    <string name="prize_goal_runner">Corra e pegue as moedas.</string>
     <string name="prize_goal_runner_gate">Entre na porta com a conta certa.</string>
     <string name="prize_goal_climb">Suba e pegue as letras.</string>
-    <string name="prize_goal_chomp">Coma as bolinhas e fuja.</string>
-    <string name="prize_goal_invaders">Desvie das naves.</string>
+    <string name="prize_goal_chomp">Pegue todas as bolinhas.</string>
+    <string name="prize_goal_invaders">Acerte todas as naves.</string>
     <string name="prize_goal_kart">Passe por baixo da meta.</string>
     <string name="prize_goal_balloons">Estoure os balões.</string>
     <string name="prize_goal_fishing">Pegue os peixes.</string>
@@ -65,9 +66,9 @@
     <string name="prize_controls_runner">Setas para andar. Pule para o alto.</string>
     <string name="prize_controls_runner_gate">Toque na porta certa.</string>
     <string name="prize_controls_climb">Setas para andar. Pule para subir.</string>
-    <string name="prize_controls_chomp">Deslize para virar.</string>
-    <string name="prize_controls_invaders">Deslize para desviar.</string>
-    <string name="prize_controls_kart">Esquerda, direita e Impulso.</string>
+    <string name="prize_controls_chomp">Coloque o dedo onde quer ir.</string>
+    <string name="prize_controls_invaders">Deslize para mover e toque para lançar.</string>
+    <string name="prize_controls_kart">Setas para virar. Botão laranja para acelerar.</string>
     <string name="prize_controls_balloons">Toque em um balão.</string>
     <string name="prize_controls_fishing">Toque no peixe.</string>
     <string name="prize_controls_colouring">Toque em uma cor e depois no desenho.</string>

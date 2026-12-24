@@ -33,6 +33,14 @@ enum class PlayLanguage(
         }
     }
 
+    /** [cents] as it is written on a coin. */
+    fun coin(cents: Int): String =
+        when {
+            cents < 100 -> "$cents c"
+            this == PT_BR -> "R$ ${cents / 100}"
+            else -> "${cents / 100} €"
+        }
+
     /** [minutes] after twelve written as a time from 1:00 to 12:59. */
     fun time(minutes: Int): String {
         val hour = (minutes / 60 + 11) % 12 + 1

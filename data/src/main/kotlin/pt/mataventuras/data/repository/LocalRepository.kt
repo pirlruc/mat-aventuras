@@ -1,5 +1,6 @@
 package pt.mataventuras.data.repository
 
+import androidx.room.withTransaction
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import pt.mataventuras.data.local.AvatarEntity
@@ -68,21 +69,32 @@ class LocalRepository(
         return id
     }
 
-    /**
-     * Overwrites a stored profile. [cadenceOnly] writes the prize cadence and leaves the
-     * finished-activity count untouched.
-     */
-    suspend fun updateProfile(
-        profile: ChildProfile,
-        cadenceOnly: Boolean = false,
-    ) {
-        val dao = database.profileDao()
-        if (!cadenceOnly) {
-            dao.update(profile.toEntity())
-            return
+    /** Sets how long a prize lasts. The rest of the profile is not touched. */
+    suspend fun setPrizeLimit(
+        id: Long,
+        seconds: Int,
+    ) = database.profileDao().setPrizeLimit(id, seconds)
+
+    /** Sets how many questions lead to a prize. The rest of the profile is not touched. */
+    suspend fun setPrizeEvery(
+        id: Long,
+        every: Int,
+    ) = database.profileDao().setPrizeEvery(id, every)
+
+    /** Sets the picture of the child. */
+    suspend fun setAvatar(
+        id: Long,
+        avatarId: String,
+    ) = database.profileDao().setAvatar(id, avatarId)
+
+    /** Erases a child with every session, badge, and avatar, or nothing at all. */
+    suspend fun deleteProfile(id: Long) {
+        database.withTransaction {
+            database.sessionDao().deleteFor(id)
+            database.badgeDao().deleteFor(id)
+            database.avatarDao().deleteFor(id)
+            database.profileDao().delete(id)
         }
-        if (dao.get(profile.id) == null) return
-        dao.setPrizeEvery(profile.id, profile.pace.every)
     }
 
     /**
@@ -105,9 +117,6 @@ class LocalRepository(
     /** Loads one profile, or null. */
     suspend fun getProfile(id: Long): ChildProfile? = database.profileDao().get(id)?.toDomain()
 
-    /** Most recently created profile, or null. */
-    suspend fun latestProfile(): ChildProfile? = database.profileDao().latest()?.toDomain()
-
     /** Every stored session. */
     suspend fun allSessions(): List<LearningSession> = database.sessionDao().all().map { it.toDomain() }
 
@@ -118,6 +127,9 @@ class LocalRepository(
     /** Inserts a session and returns its row id. */
     suspend fun saveSession(session: LearningSession): Long =
         database.sessionDao().insert(session.toEntity().copy(id = 0))
+
+    /** Overwrites a session saved earlier in the same lesson. */
+    suspend fun updateSession(session: LearningSession) = database.sessionDao().update(session.toEntity())
 
     /** Unlocks a badge; duplicates are ignored. */
     suspend fun unlockBadge(

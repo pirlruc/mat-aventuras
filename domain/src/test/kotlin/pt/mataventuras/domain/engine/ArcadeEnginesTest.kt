@@ -303,7 +303,6 @@ class ArcadeEnginesTest {
         assertEquals(1, RivalPack.place(race.copy(rivals = emptyList()), circuit.length))
         assertEquals(1, RivalPack.fieldSize(race.copy(rivals = emptyList())))
         assertTrue(RivalPack.place(race, circuit.length) >= 1)
-        assertEquals("Lugar 2 de 4", KartHud.placeLabel(2, 4))
         val enemy = PlatformerEnemy(0f, 4f, 2f)
         val x = PlatformerHazards.enemyX(enemy, 0.5f)
         assertTrue(x in 0f..4f)
@@ -370,11 +369,5 @@ class ArcadeEnginesTest {
                 moveX = 0f,
             )
         assertTrue(farHero.alive)
-    }
-
-    @Test
-    fun kartHintsNameTheControls() {
-        assertEquals("Esquerda · Impulso · Direita", KartHud.CONTROL_HINT)
-        assertTrue(KartHud.META_HINT.contains("META"))
     }
 }

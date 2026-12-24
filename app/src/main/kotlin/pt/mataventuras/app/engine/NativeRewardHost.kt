@@ -2,13 +2,14 @@ package pt.mataventuras.app.engine
 
 import android.view.MotionEvent
 import android.widget.TextView
+import androidx.annotation.StringRes
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import pt.mataventuras.app.R
 import pt.mataventuras.domain.engine.ArcadeInput
 import pt.mataventuras.domain.engine.ArcadeScene
 import pt.mataventuras.domain.engine.ArcadeSpan
 import pt.mataventuras.domain.engine.RewardGame
-import pt.mataventuras.domain.voice.VoiceScripts
 import pt.mataventuras.plugin.RunnerPluginActivity
 
 /**
@@ -136,15 +137,16 @@ internal object NativeRewardHost {
     }
 
     /**
-     * Hint copy for [game].
+     * Hint for [game].
      */
-    fun hint(game: RewardGame): String =
+    @StringRes
+    fun hint(game: RewardGame): Int =
         when (game) {
-            RewardGame.INVADERS -> VoiceScripts.INVADERS_HINT
-            RewardGame.CHOMP -> VoiceScripts.CHOMP_HINT
-            RewardGame.CLIMB -> VoiceScripts.CLIMB_HINT
-            RewardGame.KART -> VoiceScripts.STEER_HINT
-            RewardGame.RUNNER -> VoiceScripts.JUMP_HINT
+            RewardGame.INVADERS -> R.string.voice_invaders
+            RewardGame.CHOMP -> R.string.voice_chomp
+            RewardGame.CLIMB -> R.string.voice_climb
+            RewardGame.KART -> R.string.voice_steer
+            RewardGame.RUNNER -> R.string.voice_jump
         }
 
     /**
@@ -154,6 +156,6 @@ internal object NativeRewardHost {
         activity: IsolatedEngineActivity,
         game: RewardGame,
     ) {
-        activity.setContentView(TextView(activity).apply { text = hint(game) })
+        activity.setContentView(TextView(activity).apply { setText(hint(game)) })
     }
 }

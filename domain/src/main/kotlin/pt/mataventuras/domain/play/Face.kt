@@ -3,7 +3,7 @@ package pt.mataventuras.domain.play
 import pt.mataventuras.domain.model.GeometricShape
 import pt.mataventuras.domain.text.TextId
 
-/** Colours a child can name. The app gives each one its own value and mark. */
+/** Colours a child can name. The app gives each one its value. */
 enum class Paint {
     RED,
     BLUE,

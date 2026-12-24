@@ -32,13 +32,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import pt.mataventuras.app.R
-import pt.mataventuras.app.ui.packLine
-import pt.mataventuras.app.ui.packed
 import pt.mataventuras.domain.engine.EngineInputMap
 import pt.mataventuras.domain.engine.Platformer2dEngine
 import pt.mataventuras.domain.engine.PlatformerWorld
 import pt.mataventuras.domain.model.Mascot
-import pt.mataventuras.domain.voice.VoiceScripts
 
 /**
  * Attaches the native Compose Canvas runner to an isolated Activity.
@@ -63,7 +60,7 @@ internal object NativeRunnerHost {
             )
         if (!showUi) {
             activity.setContentView(
-                TextView(activity).apply { text = activity.packLine(VoiceScripts.JUMP_HINT) },
+                TextView(activity).apply { text = activity.getString(R.string.voice_jump) },
             )
             return loop
         }
@@ -144,14 +141,8 @@ internal object NativeRunnerHost {
             ) {
                 paintRunnerCourse(tiles, state, mascot, level)
             }
-            val coins =
-                stringResource(
-                    R.string.voice_coins,
-                    state.rings,
-                    state.ringsTarget,
-                )
             Text(
-                text = "${packed(VoiceScripts.JUMP_HINT)}\n$coins",
+                text = stringResource(R.string.godot_runner_play, state.rings, state.ringsTarget, ""),
                 color = Color.White,
                 fontSize = 22.sp,
                 modifier =
@@ -170,9 +161,9 @@ internal object NativeRunnerHost {
 
 internal fun runnerHoldControls(loop: Platformer2dLoop): List<HoldControl> =
     listOf(
-        HoldControl("Esquerda", { loop.moveX = -1f }, { loop.moveX = 0f }),
-        HoldControl("Saltar", { loop.jumping = true }, { loop.jumping = false }),
-        HoldControl("Direita", { loop.moveX = 1f }, { loop.moveX = 0f }),
+        HoldControl(R.string.prize_steer_left, { loop.moveX = -1f }, { loop.moveX = 0f }),
+        HoldControl(R.string.godot_jump, { loop.jumping = true }, { loop.jumping = false }),
+        HoldControl(R.string.prize_steer_right, { loop.moveX = 1f }, { loop.moveX = 0f }),
     )
 
 internal fun runnerKeepsTicking(

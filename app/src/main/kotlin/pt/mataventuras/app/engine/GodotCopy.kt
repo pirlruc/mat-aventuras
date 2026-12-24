@@ -2,6 +2,7 @@ package pt.mataventuras.app.engine
 
 import android.content.Context
 import pt.mataventuras.app.R
+import pt.mataventuras.app.ui.art.animatorDurationScale
 
 /**
  * Godot HUD words from the bundled language pack.
@@ -10,6 +11,7 @@ object GodotCopy {
     private val ids: Map<String, Int> =
         mapOf(
             "exit" to R.string.godot_exit,
+            "jump" to R.string.godot_jump,
             "boost" to R.string.godot_boost,
             "play" to R.string.godot_play,
             "won" to R.string.godot_won,
@@ -29,14 +31,17 @@ object GodotCopy {
         )
 
     /**
-     * Localized [key], or empty when the key is unknown.
+     * Localized [key], or empty when the key is unknown. The scenes also ask here
+     * whether the device wants less motion.
      */
     fun text(
         context: Context,
         key: String,
     ): String {
-        val id = ids[key] ?: 0
-        if (id == 0) return ""
+        if (key == REDUCED_MOTION) return if (animatorDurationScale(context.contentResolver) == 0f) "1" else ""
+        val id = ids[key] ?: return ""
         return context.getString(id)
     }
+
+    private const val REDUCED_MOTION: String = "reduced_motion"
 }

@@ -1,5 +1,6 @@
 package pt.mataventuras.app.engine
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -10,13 +11,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
 /**
  * One labelled control that holds [onPress] until the finger lifts.
  */
 internal data class HoldControl(
-    val label: String,
+    @param:StringRes val label: Int,
     val onPress: () -> Unit,
     val onRelease: () -> Unit,
 )
@@ -51,7 +53,7 @@ internal fun HoldRow(
                         )
                     },
             ) {
-                Text(control.label)
+                Text(stringResource(control.label))
             }
         }
     }
