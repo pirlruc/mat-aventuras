@@ -159,6 +159,11 @@ python3 .github/scaffold/scripts/issues-sync.py --repo pirlruc/mat-aventuras --y
 - GitHub-hosted runners get HTTP 429 from `repo1.maven.org`. Gradle resolves
   through `maven-central.storage-download.googleapis.com` first, and
   Robolectric's own fetcher uses that same mirror.
+- `python-scripts.yml` has no guardrails token, so the Python gates read
+  `config/python.thresholds.yml`. `scripts/check-threshold-drift.sh` compares it with
+  the org profile.
+- `could not read Username for 'https://github.com'` in several jobs at once means that
+  `GUARDRAILS_READ_TOKEN` no longer works. The maintainer renews it (90 days at most).
 - `scripts/checkout-guardrails.sh` inits `docs/guardrails` with
   `GUARDRAILS_READ_TOKEN` (full clone; a shallow fetch of the pinned commit
   fails). Push to `main` fails closed without the token. Other events skip
