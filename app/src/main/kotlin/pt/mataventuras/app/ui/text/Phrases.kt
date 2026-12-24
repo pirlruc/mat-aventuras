@@ -18,6 +18,7 @@ internal val PHRASES: Map<TextId, Int> =
         TextId.ODD to R.string.play_odd,
         TextId.COUNT_ASK to R.string.play_count_ask,
         TextId.COUNT_MATCH to R.string.play_count_match,
+        TextId.COUNT_MATCH_ONE to R.string.play_count_match_one,
         TextId.COUNT_MORE to R.string.play_count_more,
         TextId.COUNT_FEWER to R.string.play_count_fewer,
         TextId.NUMBER_FIND to R.string.play_number_find,
@@ -140,6 +141,12 @@ internal fun Resources.phrase(phrase: Phrase): String = getString(PHRASES.getVal
 @Composable
 @ReadOnlyComposable
 internal fun phraseText(phrase: Phrase): String = stringResource(PHRASES.getValue(phrase.id)).filled(phrase.args)
+
+/** [points] with the noun in the right number. */
+@Composable
+@ReadOnlyComposable
+internal fun pointsText(points: Int): String =
+    if (points == 1) stringResource(R.string.points_one) else stringResource(R.string.points, points)
 
 private fun String.filled(args: List<String>): String =
     args.foldIndexed(this) { index, text, value -> text.replace("%${index + 1}\$s", value) }

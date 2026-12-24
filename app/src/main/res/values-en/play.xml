@@ -6,6 +6,7 @@
     <string name="play_odd">Odd</string>
     <string name="play_count_ask">How many are there?</string>
     <string name="play_count_match">Where are there %1$s dots?</string>
+    <string name="play_count_match_one">Where is there 1 dot?</string>
     <string name="play_count_more">Where are there more dots?</string>
     <string name="play_count_fewer">Where are there fewer dots?</string>
     <string name="play_number_find">Tap the number %1$s.</string>
@@ -190,6 +191,7 @@
     <string name="face_shape">%1$s, %2$s</string>
     <string name="face_shadow">Shadow: %1$s</string>
     <string name="face_dots">%1$d dots</string>
+    <string name="face_dots_one">1 dot</string>
     <string name="face_clock">Clock. Short hand: %1$s. Long hand: %2$d.</string>
     <string name="face_pie">%1$d of %2$d parts coloured</string>
     <string name="face_size">%1$s, size %2$d</string>

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -28,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -52,6 +52,7 @@ import pt.mataventuras.app.ui.parts.Section
 import pt.mataventuras.app.ui.text.AVATAR_NAMES
 import pt.mataventuras.app.ui.text.BADGE_HOW
 import pt.mataventuras.app.ui.text.BADGE_NAMES
+import pt.mataventuras.app.ui.text.pointsText
 import pt.mataventuras.domain.model.ChildProfile
 import pt.mataventuras.domain.model.LeaderboardEntry
 import pt.mataventuras.domain.progress.AvatarCode
@@ -104,7 +105,7 @@ internal fun RewardsScreen(
                         Trophy(
                             AVATAR_PICTURES.getValue(avatar),
                             stringResource(AVATAR_NAMES.getValue(avatar)),
-                            stringResource(R.string.rewards_points, avatar.minPoints),
+                            pointsText(avatar.minPoints),
                             avatars.any { it.avatarId == avatar.name },
                             avatar.name == profile.avatarId,
                         )
@@ -129,6 +130,8 @@ private fun Shelf(
     speaker: Speaker,
     onPick: (Int) -> Unit = {},
 ) {
+    // Larger text needs a wider card, or a long word breaks in the middle.
+    val narrowest = CARD_WIDTH * LocalDensity.current.fontScale
     FlowRow(
         Modifier.fillMaxWidth(),
         Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
@@ -137,7 +140,7 @@ private fun Shelf(
         trophies.forEachIndexed { index, trophy ->
             val state = if (trophy.owned) R.string.rewards_owned else R.string.rewards_locked
             val line = stringResource(state, trophy.name, trophy.how)
-            TrophyCard(trophy, line) {
+            TrophyCard(trophy, line, Modifier.weight(1f).widthIn(min = narrowest)) {
                 speaker.say(line)
                 if (trophy.owned) onPick(index)
             }
@@ -149,13 +152,14 @@ private fun Shelf(
 private fun TrophyCard(
     trophy: Trophy,
     line: String,
+    modifier: Modifier = Modifier,
     onTouch: () -> Unit,
 ) {
     val colours = MaterialTheme.colorScheme
     Surface(
         onClick = onTouch,
         modifier =
-            Modifier.testTag(if (trophy.owned) "trophy-owned" else "trophy-locked").clearAndSetSemantics {
+            modifier.testTag(if (trophy.owned) "trophy-owned" else "trophy-locked").clearAndSetSemantics {
                 contentDescription = line
                 selected = trophy.chosen
                 onClick {
@@ -168,7 +172,7 @@ private fun TrophyCard(
         border = if (trophy.chosen) BorderStroke(4.dp, colours.primary) else null,
     ) {
         Column(
-            Modifier.width(132.dp).heightIn(min = 168.dp).padding(8.dp),
+            Modifier.heightIn(min = 168.dp).padding(8.dp),
             Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
             Alignment.CenterHorizontally,
         ) {
@@ -192,8 +196,9 @@ private fun Friend(row: LeaderboardEntry) {
         Text(stringResource(R.string.rewards_rank, row.rank), style = MaterialTheme.typography.titleMedium)
         Image(painterResource(MASCOT_PICTURES.getValue(row.mascot)), contentDescription = null, Modifier.size(44.dp))
         Text(row.name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-        Text(stringResource(R.string.rewards_points, row.points), style = MaterialTheme.typography.bodyMedium)
+        Text(pointsText(row.points), style = MaterialTheme.typography.bodyMedium)
     }
 }
 
+private val CARD_WIDTH = 132.dp
 private val GREY = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })

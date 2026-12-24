@@ -6,6 +6,7 @@
     <string name="play_odd">Impar</string>
     <string name="play_count_ask">¿Cuántos hay?</string>
     <string name="play_count_match">¿Dónde hay %1$s puntos?</string>
+    <string name="play_count_match_one">¿Dónde hay 1 punto?</string>
     <string name="play_count_more">¿Dónde hay más puntos?</string>
     <string name="play_count_fewer">¿Dónde hay menos puntos?</string>
     <string name="play_number_find">Toca el número %1$s.</string>
@@ -190,6 +191,7 @@
     <string name="face_shape">%1$s, %2$s</string>
     <string name="face_shadow">Sombra: %1$s</string>
     <string name="face_dots">%1$d puntos</string>
+    <string name="face_dots_one">1 punto</string>
     <string name="face_clock">Reloj. Aguja corta: %1$s. Aguja larga: %2$d.</string>
     <string name="face_pie">%1$d de %2$d partes pintadas</string>
     <string name="face_size">%1$s, tamaño %2$d</string>

@@ -13,6 +13,7 @@ enum class TextId {
     ODD,
     COUNT_ASK,
     COUNT_MATCH,
+    COUNT_MATCH_ONE,
     COUNT_MORE,
     COUNT_FEWER,
     NUMBER_FIND,

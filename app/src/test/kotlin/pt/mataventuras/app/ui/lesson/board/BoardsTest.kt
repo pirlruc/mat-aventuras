@@ -281,6 +281,8 @@ class BoardsTest {
         val resources = RuntimeEnvironment.getApplication().resources
         assertEquals("🍎 🍎 ✗", resources.groupName(Scene.Group(Face.Picture("🍎"), 3, crossed = 1)))
         assertEquals("● ●", resources.groupName(Scene.Group(Face.Dots(1), 2)))
+        assertEquals("1 ponto", resources.faceName(Face.Dots(1)))
+        assertEquals("3 pontos", resources.faceName(Face.Dots(3)))
     }
 
     @Test

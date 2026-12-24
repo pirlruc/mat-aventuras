@@ -37,7 +37,7 @@ internal object NumberGames {
             skill = skill,
             game = GameType.COUNT_MATCH,
             key = "$count",
-            prompt = Phrase(TextId.COUNT_MATCH, count),
+            prompt = if (count == 1) Phrase(TextId.COUNT_MATCH_ONE) else Phrase(TextId.COUNT_MATCH, count),
             play = deal.choice(Face.Dots(count), wrong),
         )
     }

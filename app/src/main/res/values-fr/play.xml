@@ -6,6 +6,7 @@
     <string name="play_odd">Impair</string>
     <string name="play_count_ask">Combien y en a-t-il ?</string>
     <string name="play_count_match">Où y a-t-il %1$s points ?</string>
+    <string name="play_count_match_one">Où y a-t-il 1 point ?</string>
     <string name="play_count_more">Où y a-t-il le plus de points ?</string>
     <string name="play_count_fewer">Où y a-t-il le moins de points ?</string>
     <string name="play_number_find">Touche le nombre %1$s.</string>
@@ -190,6 +191,7 @@
     <string name="face_shape">%1$s, %2$s</string>
     <string name="face_shadow">Ombre : %1$s</string>
     <string name="face_dots">%1$d points</string>
+    <string name="face_dots_one">1 point</string>
     <string name="face_clock">Horloge. Petite aiguille : %1$s. Grande aiguille : %2$d.</string>
     <string name="face_pie">%1$d parts coloriées sur %2$d</string>
     <string name="face_size">%1$s, taille %2$d</string>

@@ -3,7 +3,8 @@
     <string name="app_name">Mat Aventuras</string>
     <string name="profiles_title">¿Quién va a jugar?</string>
     <string name="profiles_add">Nuevo niño</string>
-    <string name="profiles_points">%1$d puntos</string>
+    <string name="points">%1$d puntos</string>
+    <string name="points_one">1 punto</string>
     <string name="new_title">¡Hola! ¿Cuántos años tienes?</string>
     <string name="age_young">3 a 5 años</string>
     <string name="age_older">6 a 8 años</string>
@@ -40,7 +41,6 @@
     <string name="rewards_friends">Quién juega en este dispositivo</string>
     <string name="rewards_owned">%1$s, ya es tuyo</string>
     <string name="rewards_locked">%1$s, por ganar. %2$s</string>
-    <string name="rewards_points">%1$d puntos</string>
     <string name="rewards_rank">Puesto %1$d</string>
     <string name="parent_title">Zona de padres</string>
     <string name="parent_loading">Abriendo la zona de padres</string>

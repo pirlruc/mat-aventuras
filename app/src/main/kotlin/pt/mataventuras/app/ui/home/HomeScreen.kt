@@ -42,6 +42,7 @@ import pt.mataventuras.app.ui.lesson.PrizePath
 import pt.mataventuras.app.ui.parts.RoundButton
 import pt.mataventuras.app.ui.parts.SayOnce
 import pt.mataventuras.app.ui.text.CATEGORY_NAMES
+import pt.mataventuras.app.ui.text.pointsText
 import pt.mataventuras.domain.model.ChildProfile
 import pt.mataventuras.domain.play.PlayCategory
 import pt.mataventuras.domain.progress.AvatarCode
@@ -113,7 +114,7 @@ private fun HomeBar(
                     MaterialTheme.colorScheme.tertiary,
                 )
                 Text(
-                    stringResource(R.string.profiles_points, profile.points),
+                    pointsText(profile.points),
                     Modifier.padding(start = 6.dp),
                     style = MaterialTheme.typography.titleSmall,
                 )
