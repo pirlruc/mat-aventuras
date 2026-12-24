@@ -4,7 +4,8 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
-export JAVA_HOME="${JAVA_HOME:-/opt/android-studio/jbr}"
+JAVA_HOME="${JAVA_HOME:-$(bash scripts/studio-java.sh)}"
+export JAVA_HOME
 version="$(sed -nE 's/^distributionUrl=.*gradle-([0-9.]+)-bin\.zip$/\1/p' gradle/wrapper/gradle-wrapper.properties)"
 ./gradlew --version >/dev/null
 libs="$(find "${GRADLE_USER_HOME:-$HOME/.gradle}/wrapper/dists/gradle-${version}-bin" \
