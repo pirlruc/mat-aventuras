@@ -3,7 +3,7 @@ extends Node2D
 ## Tree house. Walk, jump to the floor above and pick up five letters. A ball rolls
 ## down from the top. Every floor has an open end, so a missed letter is never lost.
 const FLOOR_AT := 0.79
-const FLOOR_PITCH := 0.79
+const TOP_FLOOR_AT := 0.27
 const OPEN_END := 0.15
 const STEP := 1.0 / 120.0
 const VOWELS := "AEIOU"
@@ -48,6 +48,7 @@ var shown_fruit := 1.0
 var facing_left := false
 var walk_clock := 0.0
 var drawn_for := Vector2.ZERO
+var ground_at := FLOOR_AT
 var house: Node2D
 var actors: Node2D
 var sparks: Art.Sparks
@@ -128,6 +129,8 @@ func _process(delta: float) -> void:
 	var size := Host.fit_viewport(self)
 	if size != drawn_for:
 		drawn_for = size
+		# Pads have a fixed size in dp, so on a phone they reach higher up the screen.
+		ground_at = minf(FLOOR_AT, 1.0 - (Host.pad_side() + _u() * 0.04) / size.y)
 		house.queue_redraw()
 	delta = minf(delta, 0.05)
 	elapsed += delta
@@ -281,7 +284,7 @@ func _u() -> float:
 
 ## Course units to pixels. The lowest floor stays above the touch pads.
 func _at(px: float, py: float) -> Vector2:
-	return Vector2(px * drawn_for.x, drawn_for.y * (FLOOR_AT - (py - 0.12) * FLOOR_PITCH))
+	return Vector2(px * drawn_for.x, drawn_for.y * lerpf(ground_at, TOP_FLOOR_AT, (py - floors[0]) / (floors[3] - floors[0])))
 
 
 func _draw_house(canvas: Node2D) -> void:
