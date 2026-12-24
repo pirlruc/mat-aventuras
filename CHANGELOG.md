@@ -5,10 +5,11 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.11.3] - 2026-12-24
 
 ### Changed
 
+- The screens use Compose 2026.12.00 and build against Android 17.1. The PIN fields are the secure fields of Compose, and still hide every digit.
 - The Portuguese name of the times and division category is "Multiplicar e dividir".
 
 ## [0.11.2] - 2026-12-24

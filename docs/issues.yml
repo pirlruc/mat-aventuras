@@ -2191,6 +2191,12 @@ milestones:
             title: Make the parent gate tests wait for the gate
             verification:
               - parentDashboardRendersPinGate and parentDashboardWithoutAnActivitySkipsTheSecureFlag wait for parent-loading to go away
+          - id: MAT-030-T4
+            status: done
+            title: Move to Compose 2026.12.00 and compile against Android 37.1
+            verification:
+              - The build has no deprecation warning and no reference picture changes
+              - The PIN is entered on a device in the release build
 
       - id: MAT-031
         status: done

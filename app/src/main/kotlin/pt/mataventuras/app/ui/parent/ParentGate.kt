@@ -15,10 +15,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -43,8 +48,6 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -118,23 +121,24 @@ private fun Loading() {
 @Composable
 private fun PinForm(state: ParentGateState) {
     val scope = rememberCoroutineScope()
-    var pin by remember { mutableStateOf("") }
-    var again by remember { mutableStateOf("") }
+    // Not rememberTextFieldState: that one would write the PIN into the saved state of the screen.
+    val pin = remember { TextFieldState() }
+    val again = remember { TextFieldState() }
     Column(verticalArrangement = Arrangement.spacedBy(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             stringResource(state.line.text, state.line.remaining),
             Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("parent-line"),
             style = MaterialTheme.typography.bodyLarge,
         )
-        DigitField(R.string.pin_label, pin, "parent-pin", secret = true) { pin = it }
-        if (state.choosing) DigitField(R.string.pin_confirm, again, "parent-pin-confirm", secret = true) { again = it }
+        PinField(R.string.pin_label, pin, "parent-pin")
+        if (state.choosing) PinField(R.string.pin_confirm, again, "parent-pin-confirm")
         WideButton(
             stringResource(if (state.choosing) R.string.pin_save else R.string.pin_enter),
             {
                 scope.launch {
-                    state.submit(pin, again)
-                    pin = ""
-                    again = ""
+                    state.submit("${pin.text}", "${again.text}")
+                    pin.clearText()
+                    again.clearText()
                 }
             },
             Modifier.testTag("parent-pin-save"),
@@ -143,23 +147,41 @@ private fun PinForm(state: ParentGateState) {
     }
 }
 
+/** Hides every digit, the last one too, because a child may be watching. */
 @Composable
-private fun DigitField(
+private fun PinField(
     label: Int,
-    value: String,
+    state: TextFieldState,
     tag: String,
-    secret: Boolean,
+) {
+    OutlinedSecureTextField(
+        state = state,
+        modifier = Modifier.fillMaxWidth().testTag(tag),
+        textStyle = MaterialTheme.typography.titleLarge,
+        label = { Text(stringResource(label)) },
+        inputTransformation = OnlyDigits,
+        textObfuscationMode = TextObfuscationMode.Hidden,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+        shape = MaterialTheme.shapes.medium,
+    )
+}
+
+private val OnlyDigits = InputTransformation { replace(0, length, digits(asCharSequence())) }
+
+private fun digits(text: CharSequence): String = text.filter(Char::isDigit).take(DIGITS).toString()
+
+@Composable
+private fun AnswerField(
+    value: String,
     onChange: (String) -> Unit,
 ) {
     OutlinedTextField(
         value = value,
-        onValueChange = { onChange(it.filter(Char::isDigit).take(DIGITS)) },
-        modifier = Modifier.fillMaxWidth().testTag(tag),
+        onValueChange = { onChange(digits(it)) },
+        modifier = Modifier.fillMaxWidth().testTag("adult-answer"),
         textStyle = MaterialTheme.typography.titleLarge,
-        label = { Text(stringResource(label)) },
-        visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
-        keyboardOptions =
-            KeyboardOptions(keyboardType = if (secret) KeyboardType.NumberPassword else KeyboardType.Number),
+        label = { Text(stringResource(R.string.parent_answer)) },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         singleLine = true,
         shape = MaterialTheme.shapes.medium,
     )
@@ -191,7 +213,7 @@ internal fun AdultCheck(
             Modifier.testTag("adult-challenge"),
             style = MaterialTheme.typography.titleLarge,
         )
-        DigitField(R.string.parent_answer, answer, "adult-answer", secret = false) { answer = it }
+        AnswerField(answer) { answer = it }
         WideButton(
             stringResource(action),
             { if (answer == challenge.product.toString()) onPassed() else answer = "" },
