@@ -39,7 +39,7 @@ var _calm := -1
 
 
 var _limit_deadline := 0
-var _limit_checked := false
+var _limit_armed := false
 var _ready_sent := false
 var _ready_note := false
 
@@ -47,7 +47,6 @@ var _ready_note := false
 func _ready() -> void:
 	_read_tuning()
 	bridge()
-	_arm_limit()
 
 
 func bridge() -> Object:
@@ -58,26 +57,21 @@ func bridge() -> Object:
 	return plugin
 
 
+# Runs once, on the first frame of play. The time a child spends on the start card is not play.
 func _arm_limit() -> void:
-	if _limit_deadline != 0:
-		return
-	var bridge_plugin := bridge()
-	if bridge_plugin == null:
-		return
-	var seconds := int(bridge_plugin.prizeLimitSeconds())
-	if seconds <= 0:
-		return
-	_limit_deadline = Time.get_ticks_msec() + seconds * 1000
+	_limit_armed = true
+	var seconds := int(bridge().prizeLimitSeconds())
+	if seconds > 0:
+		_limit_deadline = Time.get_ticks_msec() + seconds * 1000
 
 
 func _process(_delta: float) -> void:
 	if intro_hold():
 		clear_holds()
+	elif not _limit_armed and bridge() != null:
+		_arm_limit()
 	if not _ready_sent:
 		_send_ready()
-	if not _limit_checked and bridge() != null:
-		_arm_limit()
-		_limit_checked = true
 	if _limit_deadline <= 0:
 		return
 	if Time.get_ticks_msec() < _limit_deadline:
@@ -182,7 +176,7 @@ func mascot_code() -> String:
 func mascot_color() -> Color:
 	match mascot_code():
 		"speedy_hedgehog":
-			return Color("1E88E5")
+			return Color("9C6B4E")
 		"hero_pup":
 			return Color("FFB300")
 		"pink_piglet":

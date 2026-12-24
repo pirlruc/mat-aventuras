@@ -132,7 +132,8 @@ func want(sheets: Array[String], sounds: Array[String]) -> void:
 func _process(_delta: float) -> void:
 	if _queue.is_empty():
 		set_process(false)
-		get_tree().call_group("art_still", "queue_redraw")
+		# The game waits behind its card now, so nothing else would redraw the stand-ins.
+		get_tree().call_group("art_layers", "queue_redraw")
 		return
 	var path: String = _queue.pop_front()
 	var file_key := path.get_file().get_basename()
@@ -187,10 +188,10 @@ func walk_frame(moving: bool, airborne: bool, clock: float) -> String:
 	return hero("hero_%d" % (1 + int(clock * 10.0) % 4))
 
 
-func layer(parent: Node, painter: Callable, depth: int, still: bool = false) -> Node2D:
+## A layer is drawn again when its sheets arrive.
+func layer(parent: Node, painter: Callable, depth: int) -> Node2D:
 	var made := Layer.new(painter, depth)
-	if still:
-		made.add_to_group("art_still")
+	made.add_to_group("art_layers")
 	parent.add_child(made)
 	return made
 

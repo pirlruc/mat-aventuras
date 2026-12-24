@@ -69,7 +69,7 @@ func _ready() -> void:
 	_roll_maze()
 	RenderingServer.set_default_clear_color(Color("7CCB6B"))
 	Host.fit_viewport(self)
-	garden = Art.layer(self, _draw_garden, 0, true)
+	garden = Art.layer(self, _draw_garden, 0)
 	actors = Art.layer(self, _draw_actors, 1)
 	sparks = Art.sparks(self, 2)
 	hud = Host.make_hud(self)

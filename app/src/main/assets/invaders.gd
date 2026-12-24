@@ -62,8 +62,8 @@ func _ready() -> void:
 	Art.want([Art.hero_sheet(), "toys", "space"], ["coin", "throw", "oops", "bump"])
 	RenderingServer.set_default_clear_color(Color("1B1F4B"))
 	Host.fit_viewport(self)
-	space = Art.layer(self, _draw_space, -2, true)
-	moon = Art.layer(self, _draw_moon, -1, true)
+	space = Art.layer(self, _draw_space, -2)
+	moon = Art.layer(self, _draw_moon, -1)
 	actors = Art.layer(self, _draw_actors, 0)
 	sparks = Art.sparks(self, 1)
 	Host.message_at = 0.54

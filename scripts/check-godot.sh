@@ -65,12 +65,15 @@ class Plugin:
 	extends Object
 
 	var ready_calls := 0
+	var limit := int(OS.get_environment("SMOKE_LIMIT"))
+	var play_from := 0
+	var ended_at := 0
 
 	func rewardScene() -> String:
 		return "res://%s.tscn" % OS.get_environment("SMOKE_SCENE")
 
 	func prizeLimitSeconds() -> int:
-		return 0
+		return limit
 
 	func youngBand() -> bool:
 		return OS.get_environment("SMOKE_YOUNG") == "1"
@@ -93,14 +96,22 @@ class Plugin:
 	func childName() -> String:
 		return "Ana"
 
+	## With a limit, the start card stays for longer than the limit.
 	func introHolding() -> bool:
+		if limit == 0:
+			return false
+		if Time.get_ticks_msec() < 4000:
+			return true
+		if play_from == 0:
+			play_from = Time.get_ticks_msec()
 		return false
 
 	func prizeReady() -> void:
 		ready_calls += 1
 
 	func completeReward(_ok: bool) -> void:
-		pass
+		if ended_at == 0:
+			ended_at = Time.get_ticks_msec()
 
 
 var plugin := Plugin.new()
@@ -117,6 +128,9 @@ func _process(delta: float) -> void:
 	if scene == null or scene.name == "Boot":
 		return
 	clock += delta
+	if plugin.limit > 0:
+		_check_limit()
+		return
 	var size: Vector2 = Host.view_size(self)
 	if clock > 0.2 * taps:
 		var spot := Vector2(size.x * (0.2 + 0.13 * (taps % 6)), size.y * (0.9 if taps % 2 == 0 else 0.6))
@@ -137,7 +151,31 @@ func _process(delta: float) -> void:
 	print("SMOKE DONE")
 	set_process(false)
 	get_tree().quit()
+
+
+func _check_limit() -> void:
+	if plugin.ended_at == 0 and Time.get_ticks_msec() < 20000:
+		return
+	var played := plugin.ended_at - plugin.play_from
+	if plugin.play_from == 0 or played < plugin.limit * 1000 - 100:
+		print("SMOKE FAIL the limit ended the prize after %d ms of play" % played)
+	print("SMOKE DONE")
+	set_process(false)
+	get_tree().quit()
 EOF
+
+log="${work}/limit.log"
+SMOKE_SCENE=runner SMOKE_YOUNG=1 SMOKE_LIMIT=2 timeout 90 "${BIN}" --headless \
+    --path "${work}/smoke" --max-fps 30 >"${log}" 2>&1 || {
+    cat "${log}"
+    exit 1
+}
+fail_on_errors "${log}"
+grep -q 'SMOKE DONE' "${log}" || {
+    cat "${log}"
+    exit 1
+}
+echo "godot: the limit starts with the play"
 
 for scene in runner kart climb chomp invaders; do
     for young in 1 0; do

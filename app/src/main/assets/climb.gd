@@ -70,7 +70,7 @@ func _ready() -> void:
 	_roll_level(Host.layout_seed())
 	RenderingServer.set_default_clear_color(Color("8FD3F4"))
 	Host.fit_viewport(self)
-	house = Art.layer(self, _draw_house, 0, true)
+	house = Art.layer(self, _draw_house, 0)
 	actors = Art.layer(self, _draw_actors, 1)
 	sparks = Art.sparks(self, 2)
 	hud = Host.make_hud(self)

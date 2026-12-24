@@ -17,8 +17,8 @@ import pt.mataventuras.plugin.RunnerPluginActivity
 
 /**
  * Launches every prize on a device. Ready means the Godot scene called
- * [pt.mataventuras.app.engine.GodotBridge.prizeReady], and the frame is no
- * longer the blue boot overlay.
+ * [pt.mataventuras.app.engine.GodotBridge.prizeReady]. Then the test touches
+ * Play on the card and checks that the game is drawn.
  */
 @RunWith(AndroidJUnit4::class)
 class PrizeDeviceTest {
@@ -41,7 +41,7 @@ class PrizeDeviceTest {
                 "${prize.name} did not become ready\n${log.takeLast(2_000)}",
                 log.contains("boot-ready") && !log.contains("boot-timeout"),
             )
-            assertRendered(capture(prize.name), prize.name)
+            assertPlays(prize.name)
         }
     }
 
@@ -100,39 +100,25 @@ class PrizeDeviceTest {
         return FileInputStream(descriptor.fileDescriptor).use { BitmapFactory.decodeStream(it) }
     }
 
-    private fun assertRendered(
-        bitmap: Bitmap?,
-        name: String,
-    ) {
-        assertTrue("$name screenshot missing", bitmap != null && bitmap.width > 32 && bitmap.height > 32)
-        val frame = bitmap ?: return
-        val stepX = (frame.width / 8).coerceAtLeast(1)
-        val stepY = (frame.height / 8).coerceAtLeast(1)
-        var other = 0
-        var y = 0
-        while (y < frame.height) {
-            var x = 0
-            while (x < frame.width) {
-                if (!bootOverlayPixel(frame.getPixel(x, y))) other += 1
-                x += stepX
-            }
-            y += stepY
-        }
-        assertTrue("$name is still the boot overlay", other > 0)
+    /** Starts the game from its card and looks at the play behind it. */
+    private fun assertPlays(name: String) {
+        Thread.sleep(SETTLE_MS)
+        val card = requireNotNull(capture("$name-card")) { "$name has no picture" }
+        shell("input tap ${card.width / 2} ${card.height * START_PERCENT / 100}")
+        Thread.sleep(PLAY_MS)
+        val play = requireNotNull(capture(name)) { "$name has no picture" }
+        assertTrue("$name shows ${coloursIn(play)} colours", coloursIn(play) >= MIN_COLOURS)
     }
 
-    /**
-     * Boot blue is #1E88E5 and the overlay text is white. A prize frame has
-     * some other colour.
-     */
-    private fun bootOverlayPixel(pixel: Int): Boolean {
-        val red = (pixel shr 16) and 0xff
-        val green = (pixel shr 8) and 0xff
-        val blue = pixel and 0xff
-        val bootBlue = red in 20..45 && green in 120..155 && blue in 210..245
-        val ink = red > 230 && green > 230 && blue > 230
-        return bootBlue || ink
-    }
+    /** Colours in a grid over the picture. The boot page and a card on a plain sky have only a few. */
+    private fun coloursIn(picture: Bitmap): Int =
+        buildSet {
+            for (row in 0 until GRID) {
+                for (column in 0 until GRID) {
+                    add(picture.getPixel(column * picture.width / GRID, row * picture.height / GRID))
+                }
+            }
+        }.size
 
     private fun shell(command: String): String {
         val descriptor =
@@ -149,4 +135,12 @@ class PrizeDeviceTest {
         val scene: String,
         val age: String,
     )
+
+    private companion object {
+        const val SETTLE_MS: Long = 1_500
+        const val PLAY_MS: Long = 2_500
+        const val START_PERCENT: Int = 62
+        const val GRID: Int = 48
+        const val MIN_COLOURS: Int = 40
+    }
 }
