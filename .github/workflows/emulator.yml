@@ -1,5 +1,5 @@
 # Instrumented tests. Schedule and manual only, so pull requests do not
-# spend the minutes. The runner is androiddevops 1.12.0.
+# spend the minutes.
 # Maestro runs on the monthly schedule only. A manual dispatch skips it.
 name: emulator
 
@@ -14,9 +14,9 @@ jobs:
   connected:
     permissions:
       contents: read
-    uses: pirlruc/androiddevops/.github/workflows/android-emulator.yml@ba380335ef20e4e8546e1b3112157c1c47cc09b9 # 1.12.2
+    uses: pirlruc/androiddevops/.github/workflows/android-emulator.yml@e0ef65fcbcc7eb0aa18e573cdb1fa0b4ff71fbb8 # 1.16.0
     with:
-      scripts_ref: ba380335ef20e4e8546e1b3112157c1c47cc09b9 # 1.12.2
+      scripts_ref: e0ef65fcbcc7eb0aa18e573cdb1fa0b4ff71fbb8 # 1.16.0
       api_level: "36"
       target: google_apis
       arch: x86_64
