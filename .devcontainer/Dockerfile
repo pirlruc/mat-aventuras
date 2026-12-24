@@ -30,7 +30,7 @@ RUN mkdir -p "${ANDROID_SDK_ROOT}/cmdline-tools/latest" \
     && yes | sdkmanager --licenses >/dev/null \
     && sdkmanager \
         "platform-tools" \
-        "platforms;android-36" \
+        "platforms;android-37.1" \
         "build-tools;36.0.0" \
     && chown -R vscode:vscode "${ANDROID_SDK_ROOT}"
 
