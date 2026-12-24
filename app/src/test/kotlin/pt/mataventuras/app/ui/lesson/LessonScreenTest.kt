@@ -6,10 +6,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import org.junit.After
@@ -21,6 +23,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import pt.mataventuras.app.MatAventurasApp
 import pt.mataventuras.app.ui.SpokenLines
 import pt.mataventuras.app.ui.child
@@ -38,6 +41,7 @@ import pt.mataventuras.domain.play.PlayCategory
 import pt.mataventuras.domain.play.TapResult
 
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(application = MatAventurasApp::class, sdk = [34], qualifiers = "pt-rPT-w411dp-h891dp-xhdpi")
 class LessonScreenTest {
     @get:Rule
@@ -87,6 +91,9 @@ class LessonScreenTest {
         pass(32)
     }
 
+    /** Runs the drawing code, which a test without a picture skips. */
+    private fun draw() = compose.onRoot().captureToImage()
+
     private fun playToTheEnd(lesson: LessonState) {
         var taps = 0
         while (lesson.cue?.result != TapResult.SOLVED) {
@@ -107,7 +114,11 @@ class LessonScreenTest {
             state = lesson
             pass(FRAMES)
             assertEquals(game, lesson.exercise.game)
+            draw()
+            if (lesson.exercise.play is Play.Choice) touch("distractor")
             playToTheEnd(lesson)
+            pass(200)
+            draw()
         }
     }
 

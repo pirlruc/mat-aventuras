@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -32,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import pt.mataventuras.app.R
 import pt.mataventuras.app.speech.Speaker
 import pt.mataventuras.app.ui.art.AVATAR_PICTURES
@@ -182,6 +184,12 @@ private fun LinkButton(
 ) {
     FilledTonalButton(onClick, modifier.heightIn(min = 56.dp)) {
         Icon(painterResource(icon), contentDescription = null, Modifier.size(26.dp))
-        Text(text, Modifier.padding(start = 10.dp), style = MaterialTheme.typography.labelLarge)
+        Text(
+            text,
+            Modifier.padding(start = 10.dp),
+            style = MaterialTheme.typography.labelLarge,
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(10.sp, MaterialTheme.typography.labelLarge.fontSize, 1.sp),
+        )
     }
 }

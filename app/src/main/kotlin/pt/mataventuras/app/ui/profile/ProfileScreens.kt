@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -87,7 +88,15 @@ internal fun ProfilesScreen(
             children.forEach { child ->
                 val avatar = AvatarCode.entries.firstOrNull { it.name == child.avatarId } ?: AvatarCode.STARTER
                 ChildCard(child.name, Modifier.testTag("profile-card"), { onPick(child) }) {
-                    Image(painterResource(AVATAR_PICTURES.getValue(avatar)), null, Modifier.size(88.dp))
+                    // The friend tells two children with the same avatar apart.
+                    Box(contentAlignment = Alignment.BottomEnd) {
+                        Image(painterResource(AVATAR_PICTURES.getValue(avatar)), null, Modifier.size(88.dp))
+                        Image(
+                            painterResource(MASCOT_PICTURES.getValue(child.favouriteMascot)),
+                            contentDescription = null,
+                            Modifier.offset(12.dp, 6.dp).size(44.dp),
+                        )
+                    }
                 }
             }
             ChildCard(stringResource(R.string.profiles_add), Modifier.testTag("profile-new"), onNew) {

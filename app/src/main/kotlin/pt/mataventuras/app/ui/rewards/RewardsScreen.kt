@@ -9,8 +9,10 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -175,7 +177,7 @@ private fun TrophyCard(
         border = if (trophy.chosen) BorderStroke(4.dp, colours.primary) else null,
     ) {
         Column(
-            Modifier.size(width = 132.dp, height = 168.dp).padding(8.dp),
+            Modifier.width(132.dp).heightIn(min = 168.dp).padding(8.dp),
             Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
             Alignment.CenterHorizontally,
         ) {
@@ -185,9 +187,9 @@ private fun TrophyCard(
                 Modifier.size(72.dp).alpha(if (trophy.owned) 1f else 0.45f),
                 colorFilter = if (trophy.owned) null else GREY,
             )
-            Text(trophy.name, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center, maxLines = 2)
+            Text(trophy.name, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
             if (!trophy.owned) {
-                Text(trophy.how, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, maxLines = 3)
+                Text(trophy.how, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
             }
         }
     }
