@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalContext
@@ -106,7 +107,7 @@ private fun PrizeCard(
 ) {
     val won = state.phase == PrizePhase.WON
     Box(Modifier.fillMaxSize().testTag("prize-card"), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize()) { backdrop(look.prize, look.brush.colours, state.sceneSeconds) }
+        Spacer(Modifier.fillMaxSize().sceneBehind(state, look))
         Surface(
             shape = RoundedCornerShape(36.dp),
             color = MaterialTheme.colorScheme.surface,
@@ -191,3 +192,8 @@ internal fun DrawScope.trophy(
         face(at, radius * 0.9f, colours.outline)
     }
 }
+
+private fun Modifier.sceneBehind(
+    state: PrizeUiState,
+    look: CardLook,
+): Modifier = drawBehind { backdrop(look.prize, look.brush.colours, state.sceneSeconds) }

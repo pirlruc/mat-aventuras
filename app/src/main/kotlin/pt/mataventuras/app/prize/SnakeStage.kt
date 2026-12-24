@@ -1,15 +1,16 @@
 package pt.mataventuras.app.prize
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -46,7 +47,7 @@ internal fun SnakeStage(
     onMove: (PrizeMove) -> Unit,
 ) {
     val garden = LocalContext.current.gardenLine(board)
-    Canvas(
+    Spacer(
         Modifier
             .fillMaxSize()
             .testTag("prize-garden")
@@ -61,8 +62,8 @@ internal fun SnakeStage(
                         onMove(PrizeMove.Steer(it))
                     }
                 }
-            },
-    ) { garden(look.brush, state, board) }
+            }.gardenBehind(state, board, look),
+    )
 }
 
 /** Four arrows, placed as on a keyboard. */
@@ -241,3 +242,9 @@ internal fun DrawScope.snakeHero(
 
 /** The number on the apple of the card. */
 private const val HERO_NUMBER: Int = 7
+
+private fun Modifier.gardenBehind(
+    state: PrizeUiState,
+    board: SnakeBoard,
+    look: StageLook,
+): Modifier = drawBehind { garden(look.brush, state, board) }

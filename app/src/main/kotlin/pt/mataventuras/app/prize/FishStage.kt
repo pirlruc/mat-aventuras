@@ -1,7 +1,7 @@
 package pt.mataventuras.app.prize
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -28,6 +29,7 @@ import kotlin.math.sin
 import pt.mataventuras.domain.prize.ComposePrize
 import pt.mataventuras.domain.prize.FishBoard
 import pt.mataventuras.domain.prize.FishMark
+import pt.mataventuras.domain.prize.PondFish
 import pt.mataventuras.domain.prize.PrizeMove
 import pt.mataventuras.domain.prize.PrizePoint
 import pt.mataventuras.domain.prize.PrizeUiState
@@ -61,9 +63,9 @@ internal fun fishPlace(
     index: Int,
 ): PrizePoint {
     val spot = board.spot(index)
-    val held = board.cast?.takeIf { it.fish == index && it.holds } ?: return spot
+    if (board.cast?.takeIf { it.fish == index && it.holds } == null) return spot
     val up = hookDepth(board)
-    return if (held.way >= 2f) spot else PrizePoint(boatPlace(board), spot.y * up - 0.3f * (1f - up))
+    return PrizePoint(boatPlace(board), spot.y * up - 0.3f * (1f - up))
 }
 
 /**
@@ -79,38 +81,24 @@ internal fun FishStage(
     val context = LocalContext.current
     val height = fishHeight(look.thing)
     Box(Modifier.fillMaxSize()) {
-        Canvas(Modifier.fillMaxSize()) {
-            pond(look.brush.colours, state.sceneSeconds)
-            boat(look, board, state.sceneSeconds)
-        }
+        Spacer(Modifier.fillMaxSize().pondBehind(state, board, look))
         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(SWIM)) {
             board.fish.forEachIndexed { index, fish ->
                 if (index !in board.caught) {
                     key(fish.mark) {
-                        Canvas(
+                        Spacer(
                             Modifier
                                 .fieldSpot(fishPlace(board, index))
                                 .size(look.thing, height)
                                 .prizeThing("prize-fish-$index", context.fishName(fish.mark)) {
                                     onMove(PrizeMove.Choose(index))
-                                },
-                        ) {
-                            val tail = sin(state.sceneSeconds * 7f + index)
-                            rotate(state.shake(index) * 16f) {
-                                scale(if (fish.facesRight) 1f else -1f, 1f) {
-                                    fish(look.brush.colours, look.brush.colours.bright(index), fish.mark, tail)
-                                }
-                            }
-                        }
+                                }.fishBehind(state, fish, look, index),
+                        )
                     }
                 }
             }
         }
-        Canvas(Modifier.fillMaxSize()) {
-            val held = board.cast?.fish ?: board.caught.lastOrNull() ?: 0
-            val at = Offset(size.width * boatPlace(board), size.height * (1f - WATER))
-            burst(look.brush.colours, at, look.thing.toPx() * 0.5f, state.hitOn(held))
-        }
+        Spacer(Modifier.fillMaxSize().catchBehind(state, board, look))
     }
 }
 
@@ -196,13 +184,7 @@ private fun DrawScope.weed(
     )
     drawPath(
         path,
-        if (index % 2 ==
-            0
-        ) {
-            colours.leaf
-        } else {
-            colours.leafDark
-        },
+        listOf(colours.leaf, colours.leafDark)[index % 2],
         style = Stroke(tall * 0.14f, cap = StrokeCap.Round),
     )
 }
@@ -218,7 +200,7 @@ internal fun DrawScope.boat(
     val thing = look.thing.toPx()
     val deep = look.thing.toPx() * 0.8f
     val x = thing / 2 + (size.width - thing) * boatPlace(board)
-    val width = size.width * 0.3f
+    val width = minOf(size.width * 0.3f, surface * 1.15f)
     val rock = sin(seconds * 1.6f) * 2f
     val tip = Offset(x, surface - width * 0.62f)
     rotate(rock, Offset(x, surface)) { boatAndBear(colours, Offset(x + width * 0.5f, surface), width, tip) }
@@ -342,3 +324,39 @@ internal fun DrawScope.fishHero(
         drawCircle(colours.bright(3), width * radius * 0.6f, bubble, style = Stroke(width * 0.02f))
     }
 }
+
+private fun Modifier.pondBehind(
+    state: PrizeUiState,
+    board: FishBoard,
+    look: StageLook,
+): Modifier =
+    drawBehind {
+        pond(look.brush.colours, state.sceneSeconds)
+        boat(look, board, state.sceneSeconds)
+    }
+
+private fun Modifier.fishBehind(
+    state: PrizeUiState,
+    fish: PondFish,
+    look: StageLook,
+    index: Int,
+): Modifier =
+    drawBehind {
+        val tail = sin(state.sceneSeconds * 7f + index)
+        rotate(state.shake(index) * 16f) {
+            scale(if (fish.facesRight) 1f else -1f, 1f) {
+                fish(look.brush.colours, look.brush.colours.bright(index), fish.mark, tail)
+            }
+        }
+    }
+
+/** The confetti at the boat. */
+private fun Modifier.catchBehind(
+    state: PrizeUiState,
+    board: FishBoard,
+    look: StageLook,
+): Modifier =
+    drawBehind {
+        val at = Offset(size.width * boatPlace(board), size.height * (1f - WATER))
+        burst(look.brush.colours, at, look.thing.toPx() * 0.5f, state.hitOn(state.cue.item))
+    }

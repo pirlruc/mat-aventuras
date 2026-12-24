@@ -1,12 +1,13 @@
 package pt.mataventuras.app.prize
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -37,27 +38,22 @@ internal fun BubbleStage(
     onMove: (PrizeMove) -> Unit,
 ) {
     Box(Modifier.fillMaxSize()) {
-        Canvas(Modifier.fillMaxSize()) { bath(look.brush.colours, state.sceneSeconds) }
+        Spacer(Modifier.fillMaxSize().bathBehind(state, look))
         board.numbers.forEachIndexed { index, number ->
             if (!board.gone(index)) {
                 key(number) {
-                    val beat = if (index == board.next) board.beat else 0f
-                    Canvas(
+                    Spacer(
                         Modifier
                             .fieldSpot(board.spot(index))
                             .size(look.thing)
                             .prizeThing("prize-bubble-$index", stringResource(R.string.prize_bubble, number)) {
                                 onMove(PrizeMove.Choose(index))
-                            },
-                    ) {
-                        translate(left = state.shake(index) * size.width * 0.12f) {
-                            bubble(look.brush, look.brush.colours.bright(number), number, beat)
-                        }
-                    }
+                            }.bubbleBehind(state, board, look, index),
+                    )
                 }
             }
         }
-        Canvas(Modifier.fillMaxSize()) { bubblePops(state, board, look) }
+        Spacer(Modifier.fillMaxSize().dropsBehind(state, board, look))
     }
 }
 
@@ -179,3 +175,29 @@ internal fun DrawScope.bubbleHero(
         inside(at, Size(side * 0.36f, side * 0.36f)) { bubble(brush, brush.colours.bright(index + 3), index + 1, 0f) }
     }
 }
+
+private fun Modifier.bathBehind(
+    state: PrizeUiState,
+    look: StageLook,
+): Modifier = drawBehind { bath(look.brush.colours, state.sceneSeconds) }
+
+private fun Modifier.bubbleBehind(
+    state: PrizeUiState,
+    board: BubbleBoard,
+    look: StageLook,
+    index: Int,
+): Modifier {
+    val number = board.numbers[index]
+    val beat = if (index == board.next) board.beat else 0f
+    return drawBehind {
+        translate(left = state.shake(index) * size.width * 0.12f) {
+            bubble(look.brush, look.brush.colours.bright(number), number, beat)
+        }
+    }
+}
+
+private fun Modifier.dropsBehind(
+    state: PrizeUiState,
+    board: BubbleBoard,
+    look: StageLook,
+): Modifier = drawBehind { bubblePops(state, board, look) }
