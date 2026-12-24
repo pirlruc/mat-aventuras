@@ -17,9 +17,7 @@ internal fun DebugWinButton(onWin: () -> Unit) {
     Button(
         onClick = onWin,
         modifier =
-            Modifier
-                .testTag(DEBUG_WIN_TAG)
-                .semantics { testTagsAsResourceId = true },
+            Modifier.testTag(DEBUG_WIN_TAG).semantics { testTagsAsResourceId = true },
     ) {
         Text(DEBUG_WIN_TAG)
     }

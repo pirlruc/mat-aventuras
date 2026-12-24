@@ -1,0 +1,30 @@
+appId: pt.mataventuras.app.debug
+---
+# Opens a category, gives one right answer, and leaves the lesson.
+- scrollUntilVisible:
+    element:
+      id: category-${CATEGORY}
+    direction: DOWN
+- tapOn:
+    id: category-${CATEGORY}
+- extendedWaitUntil:
+    visible:
+      id: prompt
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: correct-answer
+    timeout: 10000
+- takeScreenshot: ${CATEGORY}
+- tapOn:
+    id: correct-answer
+- assertVisible:
+    id: lesson-exit
+- tapOn:
+    id: lesson-exit
+- tapOn:
+    id: lesson-leave
+- extendedWaitUntil:
+    visible:
+      id: switch-profile
+    timeout: 20000

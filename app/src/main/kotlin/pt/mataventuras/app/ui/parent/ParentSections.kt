@@ -24,6 +24,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import pt.mataventuras.app.R
@@ -174,6 +176,7 @@ internal fun AskFirst(
 ) {
     AlertDialog(
         onDismissRequest = onCancel,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = { Text(title) },
         text = { Text(text, style = MaterialTheme.typography.bodyLarge) },
         confirmButton = { Button(onClick = onYes, modifier = Modifier.testTag("ask-yes")) { Text(action) } },

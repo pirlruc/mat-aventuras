@@ -13,7 +13,7 @@ KNOWN: dict[str, str] = {
     "androidx.core:core-ktx": "Apache-2.0",
     "androidx.activity:activity-compose": "Apache-2.0",
     "androidx.lifecycle:lifecycle-runtime-ktx": "Apache-2.0",
-    "androidx.navigation:navigation-compose": "Apache-2.0",
+    "androidx.lifecycle:lifecycle-viewmodel-compose": "Apache-2.0",
     "androidx.room:room-runtime": "Apache-2.0",
     "androidx.room:room-ktx": "Apache-2.0",
     "androidx.compose:compose-bom": "Apache-2.0",
@@ -28,6 +28,7 @@ KNOWN: dict[str, str] = {
     "org.godotengine:godot": "MIT",
     "androidx.fragment:fragment-ktx": "Apache-2.0",
     "androidx.security:security-crypto": "Apache-2.0",
+    "net.zetetic:sqlcipher-android": "BSD-3-Clause",
 }
 
 

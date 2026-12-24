@@ -29,6 +29,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -64,7 +66,12 @@ internal fun PrizeScreen(
     PrizeCues(state)
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { session.onEvent(PrizeUiEvent.Pause) }
     BackHandler(enabled = isRunning(state.phase)) { session.onEvent(PrizeUiEvent.Pause) }
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    Surface(
+        Modifier.fillMaxSize().semantics {
+            testTagsAsResourceId = true
+        },
+        color = MaterialTheme.colorScheme.background,
+    ) {
         when (state.phase) {
             PrizePhase.INTRO -> PrizeIntroCard(state, card, calls.onExit, session::onEvent)
             PrizePhase.PAUSED -> PrizePauseCard(state, card, calls.onExit, session::onEvent)

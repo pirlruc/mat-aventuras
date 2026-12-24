@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Local device flows. GitHub Actions skips this. No device skips this.
+# Local device flows. Usage: run-maestro.sh [flow...]
+# GitHub Actions skips this. No device skips this.
 # Maestro stays in the android-maestro image. Do not install it on the host.
 set -euo pipefail
 
@@ -39,11 +40,12 @@ else
     args+=(--network host)
 fi
 
-docker pull "$IMAGE"
-docker run "${args[@]}" \
+docker pull --quiet "$IMAGE"
+mkdir -p "$ROOT/build/maestro"
+docker run "${args[@]}" --user "$(id -u):$(id -g)" -e HOME=/tmp \
     -v "${sdk}/platform-tools:/opt/platform-tools:ro" \
     -e PATH="/opt/platform-tools:/opt/maestro/bin:/opt/java/openjdk/bin:/usr/bin" \
     -v "$ROOT:/workspace" \
     -w /workspace \
     "$IMAGE" \
-    maestro test .maestro
+    maestro test --test-output-dir build/maestro "${@:-.maestro}"

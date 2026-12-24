@@ -1,0 +1,18 @@
+appId: pt.mataventuras.app.debug
+---
+- runFlow:
+    file: sub/new-child.yaml
+    env:
+      AGE: young
+      NAME: Ana
+- runFlow: sub/parent.yaml
+- runFlow:
+    file: sub/touch.yaml
+    env:
+      TARGET: child-delete
+- tapOn:
+    id: ask-yes
+- extendedWaitUntil:
+    notVisible:
+      id: child-delete
+    timeout: 20000

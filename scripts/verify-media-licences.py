@@ -73,18 +73,21 @@ def media_files(root: pathlib.Path) -> dict[str, str]:
     return found
 
 
+def record_problems(rows: list[Row]) -> list[str]:
+    """Return what is wrong in the record itself."""
+    paths = [row.path for row in rows]
+    twice = [f"{path}: recorded twice" for path in sorted(set(paths)) if paths.count(path) > 1]
+    return twice + [problem for row in rows for problem in row_problems(row)]
+
+
 def check(root: pathlib.Path) -> list[str]:
     """Return every mismatch between the record and the packaged files."""
     record = root / RECORD
     if not record.is_file():
         return [f"{RECORD.as_posix()} is missing"]
-    problems: list[str] = []
-    recorded: dict[str, Row] = {}
-    for row in parse_rows(record.read_text(encoding="utf-8")):
-        if row.path in recorded:
-            problems.append(f"{row.path}: recorded twice")
-        recorded[row.path] = row
-        problems.extend(row_problems(row))
+    rows = parse_rows(record.read_text(encoding="utf-8"))
+    problems = record_problems(rows)
+    recorded = {row.path: row for row in rows}
     files = media_files(root)
     for path, digest in files.items():
         if path not in recorded:

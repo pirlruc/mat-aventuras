@@ -12,6 +12,8 @@ PY=".ci-venv/bin/python"
 
 "$PY" scripts/verify-kdoc.py
 "$PY" scripts/verify-licenses.py
+"$PY" scripts/verify-media-licences.py
+"$PY" scripts/check-hardcoded-ui.py
 "$PY" scripts/verify-privacy-manifest.py
 "$PY" scripts/verify-companion-pins.py
 "$PY" scripts/validate-issues.py docs/issues.yml

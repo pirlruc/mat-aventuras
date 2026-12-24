@@ -1,0 +1,25 @@
+appId: pt.mataventuras.app.debug
+---
+# Starts with an empty app and one child of the age in AGE (young or older).
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: age-${AGE}
+    timeout: 30000
+- tapOn:
+    id: age-${AGE}
+- tapOn:
+    id: child-name
+- inputText: ${NAME}
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: profile-start
+    direction: DOWN
+- tapOn:
+    id: profile-start
+- extendedWaitUntil:
+    visible:
+      id: switch-profile
+    timeout: 20000

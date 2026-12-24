@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import pt.mataventuras.app.R
 import pt.mataventuras.app.ui.art.Confetti
@@ -181,6 +182,7 @@ internal fun LeaveDialog(
 ) {
     AlertDialog(
         onDismissRequest = onStay,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = { Text(stringResource(R.string.lesson_leave_ask), style = MaterialTheme.typography.headlineSmall) },
         confirmButton = {
             Button(onClick = onStay, modifier = Modifier.testTag("lesson-stay")) {

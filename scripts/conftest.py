@@ -14,6 +14,8 @@ NAMES = (
     "verify-kdoc.py",
     "verify-privacy-manifest.py",
     "verify-coverage.py",
+    "verify-media-licences.py",
+    "check-hardcoded-ui.py",
 )
 
 

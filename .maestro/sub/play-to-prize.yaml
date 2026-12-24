@@ -1,0 +1,18 @@
+appId: pt.mataventuras.app.debug
+---
+# Answers questions until the prize opens. A question needs from one to sixty touches.
+- repeat:
+    times: 200
+    while:
+      visible:
+        id: prompt
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: correct-answer
+          commands:
+            - tapOn:
+                id: correct-answer
+                retryTapIfNoChange: false
+                waitToSettleTimeoutMs: 200

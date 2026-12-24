@@ -1,60 +1,59 @@
 appId: pt.mataventuras.app.debug
 ---
-- launchApp:
-    clearState: true
-- tapOn: "6 a 8 anos"
-- tapOn: "Como te chamas?"
-- inputText: "Rui"
-- hideKeyboard
-- tapOn: "Vamos começar!"
-- scrollUntilVisible:
-    element: "Painel dos pais"
-    direction: DOWN
+- runFlow:
+    file: sub/new-child.yaml
+    env:
+      AGE: young
+      NAME: Ana
 - runFlow: sub/parent.yaml
-- scrollUntilVisible:
-    element: "5 atividades"
-    direction: DOWN
-- tapOn: "5 atividades"
-- extendedWaitUntil:
-    visible: "Prémio a cada 5 atividades"
-    timeout: 10000
-- scrollUntilVisible:
-    element: "Fechar"
-    direction: UP
-    visibilityPercentage: 50
-    timeout: 15000
-- tapOn: "Fechar"
-- scrollUntilVisible:
-    element: "Números com o Cão Herói"
-    direction: UP
-    visibilityPercentage: 50
-    timeout: 20000
-- tapOn: "Números com o Cão Herói"
-- repeat:
-    times: 8
-    while:
-      notVisible: "(?i).*jogar.*"
-    commands:
-      - scrollUntilVisible:
-          element:
-            id: "correct-answer"
-          direction: DOWN
-          visibilityPercentage: 50
-          timeout: 15000
-      - tapOn:
-          id: "correct-answer"
-- extendedWaitUntil:
-    visible: "(?i).*jogar.*"
-    timeout: 40000
-- tapOn: "(?i).*jogar.*"
-- tapOn:
-    id: "debug-win"
+- runFlow:
+    file: sub/choose.yaml
+    env:
+      TARGET: prize-every-5
+- back
 - extendedWaitUntil:
     visible:
-      text: "Ganhaste!"
+      id: category-young_memory
     timeout: 20000
 - tapOn:
-    text: "Continuar"
+    id: category-young_memory
+- runFlow: sub/play-to-prize.yaml
+- takeScreenshot: prize-card
+# The prize may be a Compose game or a Godot game. Both have a debug button.
+- runFlow:
+    when:
+      visible:
+        id: prize-start
+    commands:
+      - tapOn:
+          id: prize-start
+# Godot draws its own card, so its Play button has no id.
+- runFlow:
+    when:
+      notVisible: debug-win
+    commands:
+      - tapOn:
+          point: 50%,62%
 - extendedWaitUntil:
-    visible: "Sair"
+    visible: debug-win
+    timeout: 60000
+- takeScreenshot: prize-play
+- tapOn: debug-win
+- runFlow:
+    when:
+      visible:
+        id: prize-continue
+    commands:
+      - tapOn:
+          id: prize-continue
+- extendedWaitUntil:
+    visible:
+      id: win-card
+    timeout: 20000
+- takeScreenshot: prize-won
+- tapOn:
+    id: win-continue
+- extendedWaitUntil:
+    visible:
+      id: prompt
     timeout: 20000
