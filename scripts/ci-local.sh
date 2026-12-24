@@ -32,7 +32,7 @@ if [[ -f local.properties ]] || [[ -n "${ANDROID_HOME:-}" ]]; then
         :app:detekt \
         :data:testDebugUnitTest \
         :data:koverVerifyDebug \
-        :app:testDebugUnitTest \
+        :app:verifyRoborazziDebug \
         :app:koverVerifyDebug \
         :app:lintDebug
     # The build must also load the way Android Studio syncs it.

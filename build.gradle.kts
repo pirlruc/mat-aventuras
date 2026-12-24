@@ -1,5 +1,6 @@
 import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
 import kotlinx.kover.gradle.plugin.dsl.KoverProjectExtension
+import org.cyclonedx.gradle.CyclonedxDirectTask
 
 plugins {
     alias(libs.plugins.android.application) apply false
@@ -48,5 +49,12 @@ subprojects {
                 }
             }
         }
+    }
+}
+
+// SC-VULN-001: the bill lists what ships, not the test and build tools.
+allprojects {
+    tasks.withType<CyclonedxDirectTask>().configureEach {
+        includeConfigs.set(listOf("releaseRuntimeClasspath", "runtimeClasspath"))
     }
 }

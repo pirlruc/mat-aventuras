@@ -2024,10 +2024,10 @@ milestones:
               - Child-facing prize, voice, and sudoku copy comes from string resources
 
   - name: Phase 12 — Round 12
-    status: open
+    status: done
     epics:
       - id: MAT-028
-        status: open
+        status: done
         title: Group the skills into five categories and stop repeating questions
         overview:
           problem: >-
@@ -2067,32 +2067,32 @@ milestones:
           - ANDROID-A11Y-001
         tasks:
           - id: MAT-028-T1
-            status: open
+            status: done
             title: Add the categories and the session director
             verification:
               - kotest-property tests cover the four variety rules
           - id: MAT-028-T2
-            status: open
+            status: done
             title: Enlarge the question pools and give each skill more game types
             verification:
               - Every category has at least four game types
               - Shadow and Tangram, Sort and Shapes, and Dots and Order ask different questions
           - id: MAT-028-T3
-            status: open
+            status: done
             title: Key every text by a stable id in all five packs
             verification:
               - A test resolves every id in every pack
               - A check fails on a user-visible literal in a composable
               - Tests and Maestro flows select by id
           - id: MAT-028-T4
-            status: open
+            status: done
             title: Rebuild the entry, home, lesson, reward, and parent screens
             verification:
               - Colours and type come from the theme, in light and dark
               - Roborazzi covers loading, empty, error, dark, and large font
 
       - id: MAT-029
-        status: open
+        status: done
         title: Rebuild the prize games
         overview:
           problem: >-
@@ -2121,24 +2121,24 @@ milestones:
           - SC-LIC-005
         tasks:
           - id: MAT-029-T1
-            status: open
+            status: done
             title: Rebuild the eight Compose prizes on a shared frame
             verification:
               - Every prize is played to the end in a test and on a device
           - id: MAT-029-T2
-            status: open
+            status: done
             title: Redraw the five Godot prizes
             verification:
               - scripts/check-godot.sh passes
               - PrizeDeviceTest passes on a device
           - id: MAT-029-T3
-            status: open
+            status: done
             title: Deal the prizes from a shuffled bag
             verification:
               - A property test finds no repeat inside one bag or across its edge
 
       - id: MAT-030
-        status: open
+        status: done
         title: Build and install from Android Studio
         overview:
           problem: >-
@@ -2171,23 +2171,23 @@ milestones:
           - CI-008
         tasks:
           - id: MAT-030-T1
-            status: open
+            status: done
             title: Move the strict mode out of the wrapper and check the IDE sync
             verification:
               - bash scripts/check-ide-sync.sh :app:assembleDebug
           - id: MAT-030-T2
-            status: open
+            status: done
             title: Take over the Gradle, AGP, KSP, Robolectric, and CycloneDX updates
             verification:
               - Pull request 239 is closed with a comment that names this change
           - id: MAT-030-T3
-            status: open
+            status: done
             title: Make the parent gate tests wait for the gate
             verification:
               - parentDashboardRendersPinGate and parentDashboardWithoutAnActivitySkipsTheSecureFlag wait for parent-loading to go away
 
       - id: MAT-031
-        status: open
+        status: done
         title: Protect the children's records and fix the profile and lesson defects
         overview:
           problem: >-
@@ -2220,18 +2220,18 @@ milestones:
           - KT-SEC-006
         tasks:
           - id: MAT-031-T1
-            status: open
+            status: done
             title: Encrypt the database and migrate the released one
             verification:
               - An instrumented test upgrades a 0.10.0 database on a device
           - id: MAT-031-T2
-            status: open
+            status: done
             title: Fix the export, profile, lesson, and speech defects
             verification:
               - Each defect has a test that failed before the fix
 
       - id: MAT-032
-        status: open
+        status: done
         title: Move to guardrails 1.23.0 and the current shared workflows
         overview:
           problem: >-
@@ -2257,18 +2257,18 @@ milestones:
           - CI-071
         tasks:
           - id: MAT-032-T1
-            status: open
+            status: done
             title: Re-pin guardrails, scaffold, methodologies, and the ops repositories
             verification:
               - python3 scripts/verify-companion-pins.py
           - id: MAT-032-T2
-            status: open
+            status: done
             title: Adopt the shared workflows that replace local code
             verification:
               - Each adopted workflow has a green run
 
       - id: PYDEVOPS-001
-        status: open
+        status: done
         title: Call the pydevops 3.15.0 reusables
         overview:
           problem: >-
@@ -2290,18 +2290,18 @@ milestones:
           - CI-058
         tasks:
           - id: PYDEVOPS-001-T1
-            status: open
+            status: done
             title: Re-pin the pydevops calls to 3.15.0
             verification:
               - The quality job is green on the pull request
           - id: PYDEVOPS-001-T2
-            status: open
+            status: done
             title: Turn on the new gates that apply
             verification:
               - The pull request lists vulture_deptry_gate, hypothesis_profile, and python-mutation.yml, and why each is on or off
 
       - id: MAT-AND113-001
-        status: open
+        status: done
         title: Move the androiddevops reusable workflow pins to 1.13.0
         overview:
           problem: >-
@@ -2321,7 +2321,7 @@ milestones:
           - CI-034
         tasks:
           - id: MAT-AND113-001-T1
-            status: open
+            status: done
             title: Re-pin androiddevops to 1.13.0 and fix what MobSF reports
             verification:
               - The MobSF job log shows semgrep loaded and the job conclusion is success

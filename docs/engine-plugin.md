@@ -18,7 +18,7 @@ cold start on mid-tier tablets**, not cinematic tooling.
 | `INTERNET` | Strip at manifest merge | Harder to guarantee gone |
 | Mid-tier tablets | `gl_compatibility` + ETC2 | Heavier player |
 
-Godot 4.7.1 is pinned in `gradle/libs.versions.toml`. Rendering uses
+Godot 4.7.2 is pinned in `gradle/libs.versions.toml`. Rendering uses
 **gl_compatibility** (OpenGL ES) rather than Vulkan so mid-tier tablets stay
 reliable.
 
@@ -54,7 +54,7 @@ fallback still kills the engine heap. Robolectric ignores `android:process`.
 
 | Piece | Role |
 | --- | --- |
-| `org.godotengine:godot:4.7.1.stable` | Official Android library |
+| `org.godotengine:godot:4.7.2.stable` | Official Android library |
 | `GodotRuntime` | Embed on device; skip on Robolectric |
 | `GodotRewardBinder` | Godot fragment vs native host |
 | `KartPluginActivity` / `RunnerPluginActivity` | Contract Activities |
@@ -67,17 +67,30 @@ Default APK: ages 3–5 → `RunnerPluginActivity` in `:engine2d`, ages 6–8 �
 Robolectric the same Activities attach native Canvas instead of
 `GodotFragment`.
 
-## Input map (kart / off-road)
+## Controls
 
-Normalised X in `[0, 1]` (`EngineInputMap`, copied in `kart.gd`):
+Every prize starts behind a card that says what to do. The game waits until the
+child touches Play, and the time limit starts then.
 
-- full left/right steer from finger X (centre ±0.14 is boost / idle)
-- tap the centre band to boost
+| Prize | Controls |
+| --- | --- |
+| Runner, climb | Buttons for left, right, and jump |
+| Kart | Buttons for left and right, and an orange boost button |
+| Maze | The finger points where to go |
+| Invaders | Drag to move, touch to throw |
 
-2D runner: hold right/left to run; swipe well up to jump. A tap or
-forward drag does not jump.
+`EngineInputMap` in `:domain` holds the same limits for the native fallback. The
+score, the hearts, and the hint are drawn by `hud.gd`. Labels come from the
+language pack through the `MatAventuras` singleton.
 
-HUD copy is pt-PT (`Volta`, `Lugar`, `Arcos`, `Impulso`, `META`).
+## Pictures and sound
+
+`art.gd` reads the sheets in `assets/art/` as bytes, one per frame, after the
+scene is on screen, because the import cache is not in the APK. Until a sheet
+arrives, or if it is missing, a drawn shape stands in. Every layer is drawn again
+when the last sheet is in. The sources and licences are in
+[media licences](media-licences.md). "Remove animations" on the device lowers the
+movement (`Host.calm()`).
 
 ## Godot project
 
@@ -112,8 +125,8 @@ GDScript talks to Android:
 Engine.get_singleton("MatAventuras").completeReward(true)
 ```
 
-The dirt-racer HUD is pt-PT (`Volta`, `Lugar`, `Arcos`, `Impulso`). Prize
-sprites and HUD labels scale from the live window size (`Host.view_size`).
+Prize sprites and labels scale from the live window size (`Host.view_size`).
 Invaders needs all 15 ships down or 5 lives lost; chomp and climb use 3 lives.
 
-Emulator instrumented coverage of Godot init remains MAT-002-T1.
+`PrizeDeviceTest` starts all five prizes on an emulator each month and checks that
+the game is drawn.

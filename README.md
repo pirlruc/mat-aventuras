@@ -2,12 +2,12 @@
 
 [![OpenSSF Baseline](https://www.bestpractices.dev/projects/16162/baseline)](https://www.bestpractices.dev/projects/16162)
 
-Offline Portuguese math and literacy game for Android, for children aged 3 to 8.
+Offline math and literacy game for Android, for children aged 3 to 8.
 
-Counting, shapes, numbers,
-early arithmetic, memory, letters, and a few prize games. Everything the child
-sees and hears is **Portuguese from Portugal**. Profiles, scores, and the
-parent PIN stay on the phone or tablet.
+Counting, shapes, numbers, early arithmetic, logic, memory, letters, and
+thirteen prize games. The child sees and hears **Portuguese from Portugal**.
+A parent can change that to Brazilian Portuguese, English, Spanish, or French.
+Profiles, scores, and the parent PIN stay on the phone or tablet.
 
 The app needs **Android 8.0 or newer**.
 
@@ -15,25 +15,20 @@ The app needs **Android 8.0 or newer**.
 
 ## Age bands
 
-A parent, or the child with a parent nearby, picks one band. Some lessons
-belong to both.
+A parent, or the child with a parent nearby, picks one band. Each band has
+five categories, and each category mixes several games.
 
-| Band | Lessons | Prize games |
+| Band | Categories | Prize games |
 | --- | --- | --- |
-| 3 a 5 anos | Contar, formas, números, somar, lógica, memória, letras, Qual é diferente, Grande e pequeno, Padrões, Cores e formas, Ligar os pontos, Palmas, Sombras | Plataforma, subir letras, labirinto, balões, pesca, pintar, bolhas |
-| 6 a 8 anos | Números, somar, subtrair, multiplicar, dividir, lógica, memória, letras, palavras, Que horas são, Euros e cêntimos, Frações, Até 100, Problemas, Tangram, Sílabas | Those, plus invasores, the kart race, the answer snake, letter breakout, a sum tower, and two number gates |
+| 3 a 5 anos | Números, Formas e cores, Lógica, Memória, Letras e sons | Plataforma, subir letras, labirinto, balões, pesca, pintar, bolhas |
+| 6 a 8 anos | Números e contas, Vezes e dividir, Dia a dia, Lógica e formas, Letras e palavras | Plataforma, subir letras, labirinto, invasores, corrida, cobra, blocos, torre, portas |
 
-Version 0.1.0 gave ages 3–5 number ranges meant for older children. 0.2.0
-keeps that band on small numbers and sums up to 10. 0.3.0 adds the lessons
-and prize games in the table above. 0.3.1 makes those prize games leave the
-loading screen and start. 0.3.2 asks a parent to hold the screen and answer
-a two-digit multiplication before the first PIN, and a prize keeps the time
-limit the parent chose when the screen turns. 0.4.0 lets that parent choose
-a prize every 5, 10, or 15 finished activities. The default is 10.
+A prize opens every 5, 10, or 15 right answers. The parent chooses. What
+changed in each version is in the [changelog](CHANGELOG.md).
 
 ## Install
 
-Install **0.10.0** `app-release.apk` from
+Install **0.11.0** `app-release.apk` from
 [GitHub Releases](https://github.com/pirlruc/mat-aventuras/releases/latest).
 That file is signed. Do not use the 0.1.0 debug APK for daily use.
 Also download `app-release.apk.sha256` and `app-release.cdx.json` (the
@@ -64,7 +59,7 @@ You can turn that permission off again after the install.
 
 ## Parent area
 
-The home screen has **Painel dos pais**. The first visit asks you to hold
+The home screen has **Pais**. The first visit asks you to hold
 the button and answer a two-digit multiplication, then choose a PIN of four
 numbers. Later visits ask for that PIN. Five wrong attempts pause the check
 for a minute. If the tablet restarts during that pause, the pause ends at
@@ -75,7 +70,10 @@ you choose a new PIN. Clearing the app's storage, or uninstalling it,
 deletes the profiles and the PIN.
 
 The parent area shows sessions, points, and badges for the children on this
-device. It does not send them anywhere.
+device. It does not send them anywhere. A parent can also delete a child there.
+
+The children's records are encrypted. If the device loses the key, for example
+after a repair, nobody can read them again, and the parent can start over.
 
 A parent can set how long a prize lasts: 1, 2, or 3 minutes. The default is
 2 minutes. Turning the screen does not start that time again. The same screen
@@ -86,24 +84,32 @@ that count.
 ## Privacy
 
 - No account, no advert, and no internet permission. The only permission is vibration, used by the prize games.
-- The child hears Portuguese from Portugal. Install a Portuguese (Portugal) text-to-speech voice in the device settings if the prompts are silent.
+- The app reads aloud with the voices of the device. Install a text-to-speech voice for the chosen language in the device settings if the prompts are silent.
+- The children's names and results are stored encrypted, with a key that stays in the device.
 - The parent PIN is stored as a hash, never as the four digits.
 - Android backup and device-to-device transfer are off, so a profile is not
   copied to another tablet.
 
 ## Screens
 
-The first screen asks for an age band, a name, and a mascot.
+The first screen asks for an age band, a name, and a friend.
 
 ![Ecrã de entrada](docs/branding/screen-entry.png)
 
-The home screen lists the lessons for that band.
+The home screen shows the five categories of that band.
 
 ![Ecrã inicial](docs/branding/screen-home.png)
 
+A question reads itself aloud, and the answers are large cards.
+
+![Uma pergunta](docs/branding/screen-lesson.png)
+
 ## Build from source
 
-You need JDK 17 or newer and an Android SDK.
+Open the folder in Android Studio and press **Run**. A debug build installs
+beside the released app.
+
+On the command line you need JDK 17 or newer and an Android SDK.
 
 ```bash
 echo "sdk.dir=/path/to/Android/Sdk" > local.properties
@@ -127,8 +133,8 @@ uninstalling.
 
 Open a [GitHub issue](https://github.com/pirlruc/mat-aventuras/issues) for a
 bug or an idea. Propose a code change as a pull request. The app, comments,
-and docs are in English. What the child sees and hears stays Portuguese from
-Portugal.
+and docs are in English. A text the child sees or hears goes in all five
+language packs.
 
 - [Architecture](docs/architecture.md)
 - [Maintainers](docs/MAINTAINERS.md)
@@ -138,4 +144,5 @@ Portugal.
 
 GNU General Public License version 3 only. See [LICENSE](LICENSE) and
 <https://www.gnu.org/licenses/gpl-3.0.txt>.
-[NOTICE](NOTICE) reserves commercial text-and-data-mining.
+[NOTICE](NOTICE) reserves commercial text-and-data-mining. The pictures and
+sounds of the prize games are listed in [media licences](docs/media-licences.md).

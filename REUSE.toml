@@ -6,6 +6,7 @@ path = [
     "docs/branding/app-icon.png",
     "docs/branding/screen-entry.png",
     "docs/branding/screen-home.png",
+    "docs/branding/screen-lesson.png",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Mat Aventuras contributors"
