@@ -24,3 +24,11 @@ internal class CardLook(
     val brush: PrizeBrush,
     val target: Dp,
 )
+
+/** One button of a card. */
+internal class CardButton(
+    val tag: String,
+    val text: Int,
+    val icon: Int,
+    val onTap: () -> Unit,
+)

@@ -42,14 +42,6 @@ import pt.mataventuras.domain.prize.PrizePhase
 import pt.mataventuras.domain.prize.PrizeUiEvent
 import pt.mataventuras.domain.prize.PrizeUiState
 
-/** One button of a card. */
-internal class CardButton(
-    val tag: String,
-    val text: Int,
-    val icon: Int,
-    val onTap: () -> Unit,
-)
-
 /** The card that explains the game. */
 @Composable
 internal fun PrizeIntroCard(
