@@ -282,6 +282,42 @@ class EncryptedStoreTest {
         assertTrue("the fuse reached every step: $step", step > 12)
     }
 
+    /** Both files present, as after a death between publishing the copy and deleting the plaintext. */
+    private fun stopAfterPublishing() {
+        installReleasedDatabase()
+        val kept = File(context.cacheDir, "kept")
+        kept.mkdirs()
+        val names = listOf("mat_aventuras.db", "mat_aventuras.db-wal")
+        names.forEach { File(directory, it).copyTo(File(kept, it), overwrite = true) }
+        process().also { assertEquals(StoreState.Ready, it.open()) }.database.close()
+        names.forEach { File(kept, it).copyTo(File(directory, it)) }
+    }
+
+    @Test
+    fun aLostKeyBesideThePlaintextRebuildsTheCopy() {
+        stopAfterPublishing()
+        keys.delete()
+        assertReleasedRows(process())
+        assertNothingReadable()
+    }
+
+    @Test
+    fun aDamagedCopyBesideThePlaintextIsRebuilt() {
+        for (damage in listOf<(ByteArray) -> ByteArray>(
+            { it.copyOf(100) },
+            { it.copyOf(0) },
+            { bytes -> ByteArray(bytes.size) { it.toByte() } },
+            { bytes -> bytes.also { for (index in bytes.size / 2 until bytes.size / 2 + 64) bytes[index] = 0 } },
+        )) {
+            close()
+            clean()
+            stopAfterPublishing()
+            files.encrypted.writeBytes(damage(files.encrypted.readBytes()))
+            assertReleasedRows(process())
+            assertNothingReadable()
+        }
+    }
+
     @Test
     fun aDeletedKeystoreAliasIsKeyLossAndLeavesTheFileAlone() {
         installReleasedDatabase()
