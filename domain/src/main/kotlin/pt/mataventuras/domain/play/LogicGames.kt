@@ -142,11 +142,8 @@ internal object LogicGames {
         val answer = if (times) code[0].second * code[1].second else code.sumOf { it.second }
         val sign = Face.Text(if (times) "×" else "+")
         val shown =
-            code.flatMapIndexed {
-                i,
-                (picture, _),
-                ->
-                listOfNotNull(sign.takeIf { i > 0 }, Face.Picture(picture))
+            code.flatMapIndexed { index, entry ->
+                listOfNotNull(sign.takeIf { index > 0 }, Face.Picture(entry.first))
             }
         return Exercise(
             skill = skill,
