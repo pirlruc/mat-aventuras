@@ -36,7 +36,12 @@ class SpokenLines : Speaker {
     }
 }
 
-internal fun container(): AppContainer = ApplicationProvider.getApplicationContext<MatAventurasApp>().container
+/** The parts of the app, after its start-up work. That work reads the PIN once and would take a planted failure. */
+internal fun container(): AppContainer {
+    val app = ApplicationProvider.getApplicationContext<MatAventurasApp>()
+    runBlocking { app.startUp.children.forEach { it.join() } }
+    return app.container
+}
 
 /** A stored child. */
 internal fun child(

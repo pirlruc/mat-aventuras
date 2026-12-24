@@ -69,12 +69,12 @@ Append new epics/tasks to `docs/issues.yml` in a pull request. Never
 
 | Area | Purpose |
 | --- | --- |
-| Product code | Playable pt-PT math game |
+| Product code | Math game for children in five languages, with prize games in Compose and Godot |
 | Process | github-issue-adr + pinned guardrails |
-| CI | JVM coverage gate; optional Android assemble; grype; actionlint |
+| CI | Android build with coverage, lint, and reference pictures; CodeQL; MobSF; monthly device tests |
 | Companion pins | `docs/companion-pins.yml` gitlink SHA/tag match |
 | Agent instructions | Generated `AGENTS.md` / `SKILLS.md` from the scaffold sync |
-| Shared CI | Token-backed commondevops callers, pydevops python-quality, and token-free in-repo jobs for Dependabot |
+| Shared CI | Token-backed commondevops callers, the pydevops gates for the scripts, and token-free in-repo jobs for Dependabot |
 
 ## Non-negotiable constraints
 

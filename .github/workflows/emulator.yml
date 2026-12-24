@@ -20,6 +20,8 @@ jobs:
       api_level: "36"
       target: google_apis
       arch: x86_64
+      # Without this the runner draws no Godot scene. The script says why.
+      pre_emulator_script: bash scripts/runner-emulator-gpu.sh
       script: ./gradlew --no-daemon :data:connectedDebugAndroidTest :app:connectedDebugAndroidTest
       maestro_flows: ${{ github.event_name == 'schedule' && '.maestro' || '' }}
     secrets:

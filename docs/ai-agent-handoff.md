@@ -159,6 +159,13 @@ python3 .github/scaffold/scripts/issues-sync.py --repo pirlruc/mat-aventuras --y
 - GitHub-hosted runners get HTTP 429 from `repo1.maven.org`. Gradle resolves
   through `maven-central.storage-download.googleapis.com` first, and
   Robolectric's own fetcher uses that same mirror.
+- Sync the issues (`issues-sync.py`) right after a merge that marks tasks as done.
+  `scaffold-verify` on `main` waits about six minutes for them and then fails.
+- The app reads the PIN once when it starts. A test gets the app parts from `container()`
+  in `Stage.kt`, which waits for that work. Do not read them from the application.
+- The emulator on a runner needs `-gpu swangle`, or no Godot scene is drawn.
+  `scripts/runner-emulator-gpu.sh` sets it until androiddevops #150 offers an input.
+  Use the same mode locally. `GuestAngle` is no way out: emulator 37.3.10 crashes with it.
 - `python-scripts.yml` has no guardrails token, so the Python gates read
   `config/python.thresholds.yml`. `scripts/check-threshold-drift.sh` compares it with
   the org profile.
