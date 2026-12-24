@@ -16,8 +16,8 @@ android {
         applicationId = "pt.mataventuras.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 13
-        versionName = "0.11.0"
+        versionCode = 14
+        versionName = "0.11.1"
         buildConfigField("boolean", "PREMIUM_UNLOCKED", premiumUnlocked)
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true

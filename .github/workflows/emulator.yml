@@ -22,7 +22,9 @@ jobs:
       arch: x86_64
       # Without this the runner draws no Godot scene. The script says why.
       pre_emulator_script: bash scripts/runner-emulator-gpu.sh
-      script: ./gradlew --no-daemon :data:connectedDebugAndroidTest :app:connectedDebugAndroidTest
+      # The connected tests run the debug build. The last part starts the Godot
+      # prizes of the shrunk release build, where a missing keep rule shows.
+      script: ./gradlew --no-daemon :data:connectedDebugAndroidTest :app:connectedDebugAndroidTest :app:assembleRelease && bash scripts/check-release-prizes.sh
       maestro_flows: ${{ github.event_name == 'schedule' && '.maestro' || '' }}
     secrets:
       checkout_token: ${{ secrets.GITHUB_TOKEN }}

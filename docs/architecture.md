@@ -2,7 +2,7 @@
 
 Technical guide for the native Android educational math game.
 Methodology: [github-issue-adr @ 1.19.0](https://github.com/pirlruc/methodologies/tree/1.19.0/github-issue-adr).
-Decision record: Epics **MAT-001**, **MAT-003**, and **MAT-028** to **MAT-032** in `docs/issues.yml` (no ADR markdown files).
+Decision record: Epics **MAT-001**, **MAT-003**, and **MAT-028** to **MAT-033** in `docs/issues.yml` (no ADR markdown files).
 Guardrails pin: `docs/guardrails/` → [pirlruc/guardrails](https://github.com/pirlruc/guardrails) @ `1.23.0`.
 Scaffold pin: `.github/scaffold/` → [pirlruc/github-scaffold](https://github.com/pirlruc/github-scaffold) @ `1.23.0`.
 

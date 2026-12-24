@@ -3,7 +3,7 @@
 Living log for agents picking up work on this repository.
 
 **Last updated:** 2026-12-24
-**Last agent focus:** Round 12, version 0.11.0 (versionCode 13). Five categories, a question director, new screens, new prize games, five languages, encrypted records, and a project that builds from Android Studio. Do not move an existing tag. A `workflow_dispatch` of `release.yml` must use `--ref` set to an existing tag, because `main` cannot deploy to the `release` environment.
+**Last agent focus:** Round 12, version 0.11.1 (versionCode 14). 0.11.1 starts the Godot prizes again, which closed at once in the published 0.10.0 and 0.11.0. Five categories, a question director, new screens, new prize games, five languages, encrypted records, and a project that builds from Android Studio. Do not move an existing tag. A `workflow_dispatch` of `release.yml` must use `--ref` set to an existing tag, because `main` cannot deploy to the `release` environment.
 
 ---
 
@@ -50,7 +50,7 @@ Held back on purpose:
 ## Delivery status
 
 Epics MAT-001 to MAT-027 and MAT-DOC-001 are done; `docs/issues.yml` has each
-one. Round 12 is MAT-028 to MAT-032, PYDEVOPS-001, and MAT-AND113-001.
+one. Round 12 is MAT-028 to MAT-032, PYDEVOPS-001, and MAT-AND113-001. MAT-033 followed it as 0.11.1.
 MAT-PRO-001 stays open: T4 and T6 (billing) are deferred. Do not add billing,
 adverts, or the INTERNET permission.
 
@@ -67,6 +67,7 @@ bash scripts/strict-gradlew.sh <tasks>  # Gradle with deprecations as errors
 bash scripts/check-ide-sync.sh          # loads the project the way Android Studio does
 bash scripts/check-godot.sh             # parses and plays each Godot prize
 bash scripts/run-maestro.sh [flow...]   # device flows, in the pinned image
+bash scripts/check-release-prizes.sh    # starts each Godot prize of the release build on an emulator
 ./gradlew :app:recordRoborazziDebug     # draws the reference pictures again
 python3 .github/scaffold/scripts/issues-sync.py --repo pirlruc/mat-aventuras --yaml docs/issues.yml --dry-run
 ```
@@ -163,6 +164,10 @@ python3 .github/scaffold/scripts/issues-sync.py --repo pirlruc/mat-aventuras --y
   `scaffold-verify` on `main` waits about six minutes for them and then fails.
 - The app reads the PIN once when it starts. A test gets the app parts from `container()`
   in `Stage.kt`, which waits for that work. Do not read them from the application.
+- R8 cannot see what the Godot engine and the scenes call. The device tests run the
+  debug build, so a missing keep rule shows only in the release build. After a change
+  of Godot, R8, or the plugin, build `:app:assembleRelease` and run
+  `scripts/check-release-prizes.sh`. Run it again on the published APK of a release.
 - The emulator on a runner needs `-gpu swangle`, or no Godot scene is drawn.
   `scripts/runner-emulator-gpu.sh` sets it until androiddevops #150 offers an input.
   Use the same mode locally. `GuestAngle` is no way out: emulator 37.3.10 crashes with it.
@@ -292,4 +297,4 @@ python3 .github/scaffold/scripts/issues-sync.py --repo pirlruc/mat-aventuras --y
 3. Move to a newer Compose when the Android 37.1 SDK platform is installed.
 4. Watch CodeQL for Kotlin 2.5.
 
-*Last updated: 2026-12-24 (round 12, version 0.11.0).*
+*Last updated: 2026-12-24 (round 12, version 0.11.1).*
