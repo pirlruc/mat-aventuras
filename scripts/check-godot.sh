@@ -167,9 +167,9 @@ EOF
 log="${work}/limit.log"
 SMOKE_SCENE=runner SMOKE_YOUNG=1 SMOKE_LIMIT=2 timeout 90 "${BIN}" --headless \
     --path "${work}/smoke" --max-fps 30 >"${log}" 2>&1 || {
-    cat "${log}"
-    exit 1
-}
+        cat "${log}"
+        exit 1
+    }
 fail_on_errors "${log}"
 grep -q 'SMOKE DONE' "${log}" || {
     cat "${log}"
@@ -182,9 +182,9 @@ for scene in runner kart climb chomp invaders; do
         log="${work}/${scene}-${young}.log"
         SMOKE_SCENE="${scene}" SMOKE_YOUNG="${young}" timeout 90 "${BIN}" --headless \
             --path "${work}/smoke" --fixed-fps 30 >"${log}" 2>&1 || {
-            cat "${log}"
-            exit 1
-        }
+                cat "${log}"
+                exit 1
+            }
         fail_on_errors "${log}"
         if ! grep -q 'SMOKE DONE' "${log}"; then
             cat "${log}"
