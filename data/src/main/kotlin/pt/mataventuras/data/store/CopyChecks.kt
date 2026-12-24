@@ -10,6 +10,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 internal object CopyChecks {
     const val COPY: String = "encrypted"
 
+    private const val QUOTE: String = "\""
+
     /** Moves every committed row into the main file, then leaves WAL mode. */
     fun settle(source: SupportSQLiteDatabase) {
         check(source.single("PRAGMA wal_checkpoint(TRUNCATE)") == "0") { "the write-ahead log is busy" }
@@ -28,10 +30,18 @@ internal object CopyChecks {
     /** Schema, version, and every row of every table, compared both ways. */
     fun copyMatches(source: SupportSQLiteDatabase): Boolean =
         source.single("PRAGMA $COPY.user_version") == source.version.toString() &&
-            sameRows(source, "SELECT type, name, tbl_name, sql FROM %s.sqlite_master") &&
+            sameRows(source) { "SELECT type, name, tbl_name, sql FROM $it.sqlite_master" } &&
             source
                 .strings("SELECT name FROM main.sqlite_master WHERE type = 'table'")
-                .all { table -> sameRows(source, "SELECT * FROM %s.\"${table.replace("\"", "\"\"")}\"") }
+                .all { table -> sameTable(source, table) }
+
+    private fun sameTable(
+        database: SupportSQLiteDatabase,
+        table: String,
+    ): Boolean {
+        val name = table.replace(QUOTE, QUOTE + QUOTE)
+        return sameRows(database) { schema -> """SELECT * FROM $schema."$name" """ }
+    }
 
     /** The reopened copy passes both integrity checks and kept [version]. */
     fun isSound(
@@ -45,10 +55,10 @@ internal object CopyChecks {
     // Equal counts plus an empty difference in each direction.
     private fun sameRows(
         database: SupportSQLiteDatabase,
-        select: String,
+        select: (String) -> String,
     ): Boolean {
-        val here = select.format("main")
-        val there = select.format(COPY)
+        val here = select("main")
+        val there = select(COPY)
         return database.count(here) == database.count(there) &&
             database.count("$here EXCEPT $there") == 0L &&
             database.count("$there EXCEPT $here") == 0L
