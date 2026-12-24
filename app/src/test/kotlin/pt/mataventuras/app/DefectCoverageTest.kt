@@ -257,6 +257,9 @@ class DefectCoverageTest {
                 ParentDashboard(app.container, null, onSpeak = {}, onBack = {})
             }
         }
+        compose.waitUntil(8_000) {
+            compose.onAllNodesWithTag("parent-loading").fetchSemanticsNodes().isEmpty()
+        }
         compose.onNodeWithText(VoiceScripts.PARENT_DASHBOARD).assertIsDisplayed()
     }
 
