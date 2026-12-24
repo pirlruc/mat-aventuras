@@ -142,11 +142,10 @@ private const val LINE = 1.25f
 @Composable
 fun MatAventurasTheme(
     age: AgeBand,
-    dark: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
     MaterialTheme(
-        colorScheme = if (dark) DarkColours else LightColours,
+        colorScheme = if (isSystemInDarkTheme()) DarkColours else LightColours,
         typography = typographyFor(age),
         shapes = SoftShapes,
         content = content,

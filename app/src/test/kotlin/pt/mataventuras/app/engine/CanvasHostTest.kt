@@ -6,7 +6,9 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.percentOffset
 import androidx.compose.ui.test.performTouchInput
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -77,13 +79,22 @@ class CanvasHostTest {
         }
         compose.mainClock.advanceTimeBy(100)
         assertTrue(compose.onRoot().captureToImage().width > 0)
-        compose.onNodeWithTag("runner-course").performTouchInput {
+        val course = compose.onNodeWithTag("runner-course")
+        course.performTouchInput {
             down(center)
-            down(1, centerRight)
             moveBy(Offset(8f, -70f))
-            up()
-            up(1)
         }
+        assertTrue(loop.jumping)
+        course.performTouchInput { up() }
+        for ((place, side) in listOf(0.9f to 1f, 0.1f to -1f)) {
+            course.performTouchInput { down(percentOffset(place, 0.5f)) }
+            assertEquals(side, loop.moveX)
+            course.performTouchInput { up() }
+            assertEquals("a lifted finger stops the runner", 0f, loop.moveX)
+        }
+        course.performTouchInput { down(percentOffset(0.9f, 0.5f)) }
+        course.performTouchInput { cancel() }
+        assertEquals("a lost finger stops the runner", 0f, loop.moveX)
         back()
         assertEquals(listOf(false), results)
     }
@@ -98,5 +109,15 @@ class CanvasHostTest {
         val done = resources.kartHud(state.copy(offTrack = true, finished = true, laps = state.lapsTarget), 480f)
         assertEquals(3, setOf(plain, off, boost).size)
         assertTrue("$done", "${state.lapsTarget} de ${state.lapsTarget}" in done)
+    }
+
+    @Test
+    fun aRunGivesItsResultOnce() {
+        val results = mutableListOf<Boolean>()
+        val run = PrizeRun(going = { false }, tick = {}, won = { true }, onDone = { results += it })
+        run.leave()
+        runBlocking { run.play() }
+        assertEquals(listOf(false), results)
+        assertTrue(run.done)
     }
 }

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -19,7 +20,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -40,6 +40,7 @@ import pt.mataventuras.app.ui.art.AVATAR_PICTURES
 import pt.mataventuras.app.ui.art.CATEGORY_PICTURES
 import pt.mataventuras.app.ui.lesson.PrizePath
 import pt.mataventuras.app.ui.parts.RoundButton
+import pt.mataventuras.app.ui.parts.SayOnce
 import pt.mataventuras.app.ui.text.CATEGORY_NAMES
 import pt.mataventuras.domain.model.ChildProfile
 import pt.mataventuras.domain.play.PlayCategory
@@ -55,7 +56,7 @@ internal fun HomeScreen(
 ) {
     val hello = stringResource(R.string.home_hello, profile.name)
     val ask = stringResource(R.string.home_ask)
-    LaunchedEffect(profile.id) { speaker.say("$hello $ask") }
+    SayOnce(speaker, "$hello $ask", profile.id)
     BoxWithConstraints(modifier.fillMaxSize()) {
         val wide = maxWidth > maxHeight
         val tiles = tileHeight(maxHeight, if (wide) 2 else 3)
@@ -70,14 +71,14 @@ internal fun HomeScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     row.forEach { category ->
                         val name = stringResource(CATEGORY_NAMES.getValue(category))
-                        CategoryTile(category, name, Modifier.weight(1f).heightIn(min = tiles)) {
+                        CategoryTile(category, name, tiles) {
                             speaker.say(name)
                             actions.onCategory(category)
                         }
                     }
                 }
             }
-            HomeLinks(speaker, actions)
+            HomeLinks(actions)
         }
     }
 }
@@ -128,17 +129,22 @@ private fun HomeBar(
 }
 
 @Composable
-private fun CategoryTile(
+private fun RowScope.CategoryTile(
     category: PlayCategory,
     name: String,
-    modifier: Modifier = Modifier,
+    height: Dp,
     onOpen: () -> Unit,
 ) {
     val colours = MaterialTheme.colorScheme
     val fills = listOf(colours.primaryContainer, colours.tertiaryContainer, colours.secondaryContainer)
     Surface(
         onClick = onOpen,
-        modifier = modifier.semantics { role = Role.Button }.testTag("category-${category.name.lowercase()}"),
+        modifier =
+            Modifier
+                .weight(1f)
+                .heightIn(min = height)
+                .semantics { role = Role.Button }
+                .testTag("category-${category.name.lowercase()}"),
         shape = MaterialTheme.shapes.large,
         color = fills[category.ordinal % fills.size],
         contentColor = colours.onSurface,
@@ -160,29 +166,23 @@ private fun CategoryTile(
 }
 
 @Composable
-private fun HomeLinks(
-    speaker: Speaker,
-    actions: HomeActions,
-) {
+private fun HomeLinks(actions: HomeActions) {
     val rewards = stringResource(R.string.home_rewards)
     val parents = stringResource(R.string.home_parents)
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp)) {
-        LinkButton(R.drawable.ic_rewards, rewards, Modifier.weight(1f).testTag("rewards-open")) {
-            speaker.say(rewards)
-            actions.onRewards()
-        }
-        LinkButton(R.drawable.ic_parents, parents, Modifier.weight(1f).testTag("parent-open")) { actions.onParents() }
+        LinkButton(R.drawable.ic_rewards, rewards, "rewards-open", actions.onRewards)
+        LinkButton(R.drawable.ic_parents, parents, "parent-open", actions.onParents)
     }
 }
 
 @Composable
-private fun LinkButton(
+private fun RowScope.LinkButton(
     icon: Int,
     text: String,
-    modifier: Modifier = Modifier,
+    tag: String,
     onClick: () -> Unit,
 ) {
-    FilledTonalButton(onClick, modifier.heightIn(min = 56.dp)) {
+    FilledTonalButton(onClick, Modifier.weight(1f).heightIn(min = 56.dp).testTag(tag)) {
         Icon(painterResource(icon), contentDescription = null, Modifier.size(26.dp))
         Text(
             text,

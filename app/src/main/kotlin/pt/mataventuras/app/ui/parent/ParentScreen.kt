@@ -26,12 +26,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.LocalDate
 import pt.mataventuras.app.R
 import pt.mataventuras.app.di.AppContainer
 import pt.mataventuras.app.ui.parts.PAGE_WIDTH
 import pt.mataventuras.app.ui.parts.PageBar
 import pt.mataventuras.app.ui.parts.Section
+import pt.mataventuras.app.ui.store.SqlCipherNotice
 import pt.mataventuras.domain.entitlement.PremiumFeature
 import pt.mataventuras.domain.entitlement.Season
 import pt.mataventuras.domain.model.ChildProfile
@@ -45,7 +47,6 @@ internal fun ParentScreen(
     container: AppContainer,
     child: ChildProfile?,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier,
     challenge: AdultChallenge? = null,
 ) {
     val gate = remember { ParentGateState(container.pinRepository, PinGate(container.pinPolicy)) }
@@ -53,9 +54,9 @@ internal fun ParentScreen(
     HideFromScreenshots()
     LaunchedEffect(gate) { gate.load() }
     if (gate.step == GateStep.OPEN) {
-        ParentPage(container, child?.id ?: 0L, onBack, modifier)
+        ParentPage(container, child?.id ?: 0L, onBack)
     } else {
-        ParentGate(gate, sum, onBack, modifier)
+        ParentGate(gate, sum, onBack)
     }
 }
 
@@ -74,15 +75,12 @@ private fun ParentPage(
     container: AppContainer,
     firstId: Long,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
-    val children by produceState<List<ChildProfile>?>(null) {
-        container.repository.observeProfiles().collect { value = it }
-    }
+    val children by container.children.collectAsStateWithLifecycle(null)
     var chosen by remember { mutableLongStateOf(firstId) }
     val known = children ?: return
     val child = known.firstOrNull { it.id == chosen } ?: known.firstOrNull()
-    Box(modifier.fillMaxSize().testTag("parent-page").verticalScroll(rememberScrollState()), Alignment.TopCenter) {
+    Box(Modifier.fillMaxSize().testTag("parent-page").verticalScroll(rememberScrollState()), Alignment.TopCenter) {
         Column(Modifier.widthIn(max = PAGE_WIDTH).fillMaxWidth().padding(16.dp), Arrangement.spacedBy(16.dp)) {
             PageBar(stringResource(R.string.parent_title), stringResource(R.string.back), onBack)
             if (child == null) {
@@ -98,6 +96,7 @@ private fun ParentPage(
             }
             if (child != null) DeleteSection(container, child)
             Text(stringResource(R.string.privacy), style = MaterialTheme.typography.bodySmall)
+            SqlCipherNotice()
         }
     }
 }

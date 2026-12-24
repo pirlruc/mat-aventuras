@@ -5,9 +5,11 @@ import android.os.Build
 import android.os.SystemClock
 import android.provider.Settings
 import androidx.room.Room
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.map
 import pt.mataventuras.app.engine.GodotRuntime
 import pt.mataventuras.app.entitlement.BuildConfigEntitlements
 import pt.mataventuras.app.entitlement.FamilySettings
@@ -20,6 +22,8 @@ import pt.mataventuras.data.repository.LocalRepository
 import pt.mataventuras.data.session.LastProfileStore
 import pt.mataventuras.data.store.RecordStore
 import pt.mataventuras.domain.entitlement.Entitlements
+import pt.mataventuras.domain.model.ChildProfile
+import pt.mataventuras.domain.model.LeaderboardEntry
 import pt.mataventuras.domain.parent.ParentAnalytics
 import pt.mataventuras.domain.parent.PinPolicy
 import pt.mataventuras.domain.progress.LeaderboardCalculator
@@ -67,11 +71,17 @@ class AppContainer(
             allowPlaintextFallback = GodotRuntime.isRobolectricFingerprint(processFingerprint()),
         )
 
+    /** Every child on this device. */
+    val children: Flow<List<ChildProfile>> = repository.observeProfiles()
+
     /** Points and unlocks. */
     val rewards = RewardsEngine()
 
     /** Local ranking. */
     val leaderboard = LeaderboardCalculator()
+
+    /** The children in the order of their points. */
+    val ranking: Flow<List<LeaderboardEntry>> = children.map { leaderboard.rank(it, repository.allSessions()) }
 
     /** Parental summary. */
     val analytics = ParentAnalytics()

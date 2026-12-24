@@ -4,6 +4,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import pt.mataventuras.app.di.pinIterationsFor
+import pt.mataventuras.app.di.roomAllowsMainThread
 import pt.mataventuras.app.engine.OffroadRacerLoop
 import pt.mataventuras.app.engine.Platformer2dLoop
 import pt.mataventuras.app.engine.kartHoldControls
@@ -11,6 +13,7 @@ import pt.mataventuras.app.engine.kartKeepsTicking
 import pt.mataventuras.app.engine.noteRunnerJump
 import pt.mataventuras.app.engine.runnerHoldControls
 import pt.mataventuras.app.engine.runnerKeepsTicking
+import pt.mataventuras.domain.parent.PinPolicy
 
 class HostDecisionsTest {
     @Test
@@ -46,5 +49,14 @@ class HostDecisionsTest {
             control.onPress()
             control.onRelease()
         }
+    }
+
+    @Test
+    fun onlyTestsGetAFastPinAndAPlainDatabase() {
+        val phone = "google/panther/panther:16/user/release-keys"
+        assertEquals(PinPolicy.ITERATIONS, pinIterationsFor(phone))
+        assertFalse(roomAllowsMainThread(phone))
+        assertTrue(pinIterationsFor("robolectric") < PinPolicy.ITERATIONS)
+        assertTrue(roomAllowsMainThread("robolectric"))
     }
 }

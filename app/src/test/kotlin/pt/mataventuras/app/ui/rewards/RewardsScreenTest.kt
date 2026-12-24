@@ -58,7 +58,8 @@ class RewardsScreenTest {
             .onFirst()
             .performScrollTo()
             .performClick()
-        assertEquals(2, spoken.lines.toSet().size)
+        assertEquals("Prémios", spoken.lines.first())
+        assertEquals(3, spoken.lines.toSet().size)
         assertEquals(AvatarCode.RUNNER.name, avatar())
     }
 }

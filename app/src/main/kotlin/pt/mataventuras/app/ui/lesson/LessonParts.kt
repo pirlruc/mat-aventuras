@@ -54,10 +54,9 @@ import pt.mataventuras.domain.text.Phrase
 internal fun LessonBar(
     completed: Int,
     every: Int,
-    modifier: Modifier = Modifier,
     onLeave: () -> Unit,
 ) {
-    Row(modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
         RoundButton(R.drawable.ic_close, stringResource(R.string.lesson_exit), onLeave, Modifier.testTag("lesson-exit"))
         PrizePath(completed, every, Modifier.weight(1f))
     }
@@ -106,9 +105,8 @@ internal fun PromptBubble(
     prompt: Phrase,
     mascot: Mascot,
     onListen: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
-    Row(modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
         Image(painterResource(MASCOT_PICTURES.getValue(mascot)), contentDescription = null, Modifier.size(64.dp))
         Surface(
             modifier = Modifier.weight(1f),

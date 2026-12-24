@@ -22,7 +22,5 @@ internal class PrizeResults {
     }
 
     /** The child has seen the win card. */
-    fun seen() {
-        won = false
-    }
+    val onSeen: () -> Unit = { won = false }
 }

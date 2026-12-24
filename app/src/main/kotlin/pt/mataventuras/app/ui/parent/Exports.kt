@@ -27,7 +27,6 @@ import java.io.OutputStream
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import pt.mataventuras.app.R
 import pt.mataventuras.app.di.AppContainer
 import pt.mataventuras.app.ui.lesson.board.faceName
@@ -56,11 +55,9 @@ internal fun ClassSection(
 ) {
     val scope = rememberCoroutineScope()
     val resources = LocalResources.current
-    val csv = rememberExport(CSV) { stream -> stream.write(classroomCsv(classOf(container, children)).toByteArray()) }
-    val pdf =
-        rememberExport(PDF) { stream ->
-            PdfPages.write(classLines(resources, classOf(container, children)), stream)
-        }
+    val files = remember(resources, children) { ClassFiles(resources, container, children) }
+    val csv = rememberExport(CSV, files.csv)
+    val pdf = rememberExport(PDF, files.pdf)
     var asked by remember { mutableStateOf<ManagedActivityResultLauncher<String, Uri?>?>(null) }
     val title = stringResource(R.string.parent_classroom)
     Section(title) {
@@ -124,16 +121,21 @@ private fun export(
     }
 }
 
-private suspend fun classOf(
-    container: AppContainer,
-    children: List<ChildProfile>,
-): List<ClassroomChild> =
-    withContext(Dispatchers.IO) {
+/** The two files of a class. Both read the sessions when they are written. */
+private class ClassFiles(
+    private val resources: Resources,
+    private val container: AppContainer,
+    private val children: List<ChildProfile>,
+) {
+    val csv: suspend (OutputStream) -> Unit = { it.write(classroomCsv(list()).toByteArray()) }
+    val pdf: suspend (OutputStream) -> Unit = { PdfPages.write(classLines(resources, list()), it) }
+
+    private suspend fun list(): List<ClassroomChild> =
         children.map { child ->
             val sessions = container.repository.sessionsFor(child.id)
             ClassroomChild(child.name, masteryGrid(container.analytics.summarise(child.id, sessions)))
         }
-    }
+}
 
 /** One line for each child and skill. */
 internal fun classLines(

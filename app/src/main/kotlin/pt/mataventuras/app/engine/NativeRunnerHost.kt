@@ -1,12 +1,9 @@
 package pt.mataventuras.app.engine
 
 import android.widget.TextView
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -14,12 +11,10 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -83,25 +78,17 @@ internal object NativeRunnerHost {
         onDone: (Boolean) -> Unit,
     ) {
         var state by remember { mutableStateOf(loop.state) }
-        var done by remember { mutableStateOf(false) }
         val tiles = remember { ArrayList<PlatformerRect>(64) }
-        LaunchedEffect(Unit) {
-            var frames = 0
-            while (runnerKeepsTicking(loop.state.finished, loop.state.alive, frames, frameLimit)) {
-                withFrameNanos {
+        PrizeClock {
+            PrizeRun(
+                going = { runnerKeepsTicking(loop.state.finished, loop.state.alive, it, frameLimit) },
+                tick = {
                     loop.tick()
                     state = loop.state
-                }
-                frames += 1
-            }
-            if (!done) {
-                done = true
-                onDone(loop.state.finished)
-            }
-        }
-        BackHandler(enabled = !done) {
-            done = true
-            onDone(false)
+                },
+                won = { loop.state.finished },
+                onDone = onDone,
+            )
         }
         Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
             Canvas(
@@ -110,33 +97,17 @@ internal object NativeRunnerHost {
                         .fillMaxSize()
                         .testTag("runner-course")
                         .pointerInput(Unit) {
-                            awaitEachGesture {
-                                val down = awaitFirstDown()
-                                var lastX = down.position.x
-                                var lastY = down.position.y
-                                var flickX = 0f
-                                var flickY = 0f
-                                val width = size.width.coerceAtLeast(1).toFloat()
-                                loop.moveX = EngineInputMap.runFromNormalizedX(down.position.x / width)
-                                while (true) {
-                                    val event = awaitPointerEvent()
-                                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                                    if (!change.pressed) {
-                                        change.consume()
-                                        return@awaitEachGesture
-                                    }
-                                    val dx = change.position.x - lastX
-                                    val dy = change.position.y - lastY
-                                    lastX = change.position.x
-                                    lastY = change.position.y
-                                    flickX += dx
-                                    flickY += dy
-                                    loop.moveX = EngineInputMap.runFromNormalizedX(change.position.x / width)
-                                    noteRunnerJump(loop, flickX, flickY)
-                                    change.consume()
-                                }
-                                loop.moveX = 0f
+                            val run = { at: Offset ->
+                                loop.moveX = EngineInputMap.runFromNormalizedX(at.x / size.width.coerceAtLeast(1))
                             }
+                            followFinger(
+                                onDown = run,
+                                onMove = { start, now ->
+                                    run(now)
+                                    noteRunnerJump(loop, now.x - start.x, now.y - start.y)
+                                },
+                                onUp = { loop.moveX = 0f },
+                            )
                         },
             ) {
                 paintRunnerCourse(tiles, state, mascot, level)

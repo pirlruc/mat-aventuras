@@ -21,7 +21,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import pt.mataventuras.app.R
 import pt.mataventuras.app.di.AppContainer
@@ -46,14 +47,13 @@ import pt.mataventuras.app.ui.art.BADGE_PICTURES
 import pt.mataventuras.app.ui.art.MASCOT_PICTURES
 import pt.mataventuras.app.ui.parts.PAGE_WIDTH
 import pt.mataventuras.app.ui.parts.PageBar
+import pt.mataventuras.app.ui.parts.SayOnce
 import pt.mataventuras.app.ui.parts.Section
 import pt.mataventuras.app.ui.text.AVATAR_NAMES
 import pt.mataventuras.app.ui.text.BADGE_HOW
 import pt.mataventuras.app.ui.text.BADGE_NAMES
 import pt.mataventuras.domain.model.ChildProfile
 import pt.mataventuras.domain.model.LeaderboardEntry
-import pt.mataventuras.domain.model.UnlockedAvatar
-import pt.mataventuras.domain.model.UnlockedBadge
 import pt.mataventuras.domain.progress.AvatarCode
 import pt.mataventuras.domain.progress.BadgeCode
 
@@ -76,24 +76,15 @@ internal fun RewardsScreen(
     modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
-    val badges by produceState(emptyList<UnlockedBadge>(), profile.id) {
-        container.repository.awards
-            .observeBadges(profile.id)
-            .collect { value = it }
-    }
-    val avatars by produceState(emptyList<UnlockedAvatar>(), profile.id) {
-        container.repository.awards
-            .observeAvatars(profile.id)
-            .collect { value = it }
-    }
-    val table by produceState(emptyList<LeaderboardEntry>()) {
-        container.repository.observeProfiles().collect {
-            value = container.leaderboard.rank(it, container.repository.allSessions())
-        }
-    }
+    val awards = container.repository.awards
+    val badges by remember(profile.id) { awards.observeBadges(profile.id) }.collectAsStateWithLifecycle(emptyList())
+    val avatars by remember(profile.id) { awards.observeAvatars(profile.id) }.collectAsStateWithLifecycle(emptyList())
+    val table by container.ranking.collectAsStateWithLifecycle(emptyList())
+    val title = stringResource(R.string.home_rewards)
+    SayOnce(speaker, title, profile.id)
     Box(modifier.fillMaxSize().verticalScroll(rememberScrollState()), Alignment.TopCenter) {
         Column(Modifier.widthIn(max = PAGE_WIDTH).padding(16.dp), Arrangement.spacedBy(16.dp)) {
-            PageBar(stringResource(R.string.home_rewards), stringResource(R.string.back), onBack)
+            PageBar(title, stringResource(R.string.back), onBack)
             Section(stringResource(R.string.rewards_badges)) {
                 Shelf(
                     BadgeCode.entries.map { badge ->

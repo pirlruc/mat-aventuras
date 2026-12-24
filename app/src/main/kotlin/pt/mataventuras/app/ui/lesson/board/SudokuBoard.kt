@@ -61,14 +61,15 @@ private fun SudokuCell(
             boxOf(cell, play.size) % 2 == 0 -> colours.surface
             else -> colours.surfaceVariant
         }
+    val choose = { view.onFocus(cell) }
     Surface(
-        onClick = { view.onFocus(cell) },
+        onClick = choose,
         modifier =
             Modifier.fillMaxSize().testTag("sudoku-cell").clearAndSetSemantics {
                 contentDescription = name
                 selected = focused
                 onClick {
-                    view.onFocus(cell)
+                    choose()
                     true
                 }
             },

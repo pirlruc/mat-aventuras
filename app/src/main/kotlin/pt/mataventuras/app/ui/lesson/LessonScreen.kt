@@ -29,10 +29,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
-import kotlinx.coroutines.delay
-import pt.mataventuras.app.R
 import pt.mataventuras.app.speech.Speaker
-import pt.mataventuras.app.ui.lesson.board.BoardView
 import pt.mataventuras.app.ui.lesson.board.ChoiceBoard
 import pt.mataventuras.app.ui.lesson.board.OrderBoard
 import pt.mataventuras.app.ui.lesson.board.PairsBoard
@@ -40,13 +37,11 @@ import pt.mataventuras.app.ui.lesson.board.SceneView
 import pt.mataventuras.app.ui.lesson.board.SortBoard
 import pt.mataventuras.app.ui.lesson.board.SoupBoard
 import pt.mataventuras.app.ui.lesson.board.SudokuBoard
-import pt.mataventuras.app.ui.text.phrase
 import pt.mataventuras.domain.model.ChildProfile
 import pt.mataventuras.domain.play.Face
 import pt.mataventuras.domain.play.Play
 import pt.mataventuras.domain.play.PlayLanguage
 import pt.mataventuras.domain.play.Scene
-import pt.mataventuras.domain.play.TapResult
 
 /** One question after another. [quiet] is true while the win card covers the lesson. */
 @Composable
@@ -60,10 +55,10 @@ internal fun LessonScreen(
 ) {
     var leaving by rememberSaveable { mutableStateOf(false) }
     val resources = LocalResources.current
-    val listen = { speaker.say(resources.phrase(state.exercise.spoken)) }
+    val voice = remember(state, speaker, resources) { LessonVoice(state, speaker, resources) }
     BackHandler { leaving = true }
-    ReadAloud(state, speaker, quiet)
-    AnswerEffects(state, speaker)
+    ReadAloud(voice, state.number, quiet || state.prize != PrizeStep.NONE)
+    AnswerEffects(voice, state.cue)
     val onPrize by rememberUpdatedState(actions.onPrize)
     LaunchedEffect(state.prize) {
         if (state.prize != PrizeStep.DUE) return@LaunchedEffect
@@ -72,7 +67,7 @@ internal fun LessonScreen(
     }
     Column(modifier.fillMaxSize().padding(horizontal = 12.dp), Arrangement.spacedBy(8.dp)) {
         LessonBar(state.completed, profile.pace.every) { leaving = true }
-        PromptBubble(state.exercise.prompt, profile.favouriteMascot, listen)
+        PromptBubble(state.exercise.prompt, profile.favouriteMascot, voice.listen)
         Box(Modifier.weight(1f).fillMaxWidth()) {
             LessonBody(state, resources.playLanguage())
             CueBanner(state.cue, state.number, Modifier.align(Alignment.BottomCenter))
@@ -81,17 +76,15 @@ internal fun LessonScreen(
     if (leaving) LeaveDialog(onStay = { leaving = false }, onLeave = actions.onLeave)
 }
 
-/** Says each question once, and again when the child comes back to the app. */
+/** Says question [number] once, and again when the child comes back to the app. */
 @Composable
 private fun ReadAloud(
-    state: LessonState,
-    speaker: Speaker,
-    quiet: Boolean,
+    voice: LessonVoice,
+    number: Int,
+    silent: Boolean,
 ) {
-    val resources = LocalResources.current
-    val silent = quiet || state.prize != PrizeStep.NONE
-    LifecycleStartEffect(state.number, silent) {
-        if (!silent) speaker.queue(resources.phrase(state.exercise.spoken))
+    LifecycleStartEffect(voice, number, silent) {
+        if (!silent) voice.read()
         onStopOrDispose { }
     }
 }
@@ -99,28 +92,16 @@ private fun ReadAloud(
 /** Chime, voice, and the pause before the lesson goes on. */
 @Composable
 private fun AnswerEffects(
-    state: LessonState,
-    speaker: Speaker,
+    voice: LessonVoice,
+    cue: Cue?,
 ) {
-    val resources = LocalResources.current
     val view = LocalView.current
     val chime = remember { AnswerCuePlayer.device() }
     DisposableEffect(chime) { onDispose { chime.release() } }
-    LaunchedEffect(state.cue) {
-        val cue = state.cue ?: return@LaunchedEffect
-        chime.play(cue.result != TapResult.MISS) { view.performHapticFeedback(it) }
-        if (cue.result == TapResult.STEP) return@LaunchedEffect
-        speaker.say(resources.getString(cueLine(cue, state.number)))
-        delay(if (cue.result == TapResult.SOLVED) RIGHT_MS else WRONG_MS)
-        state.advance()
+    LaunchedEffect(voice, cue) {
+        voice.react { right -> chime.play(right) { view.performHapticFeedback(it) } }
     }
 }
-
-/** Praise changes from question to question. */
-internal fun cueLine(
-    cue: Cue,
-    number: Int,
-): Int = if (cue.result == TapResult.SOLVED) PRAISE[number % PRAISE.size] else R.string.lesson_wrong
 
 /** The picture and the answers, side by side on a wide screen. It scrolls when letters are very large. */
 @Composable
@@ -172,7 +153,7 @@ private fun PlayBoard(
     state: LessonState,
     area: DpSize,
 ) {
-    val view = BoardView(state.board, state.next, state.hint, state::tap, state::trace, state::focus)
+    val view = state.view
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         when (val play = state.exercise.play) {
             is Play.Choice -> ChoiceBoard(play, view, area)
@@ -185,9 +166,6 @@ private fun PlayBoard(
     }
 }
 
-private val PRAISE = listOf(R.string.lesson_right, R.string.lesson_right_2, R.string.lesson_right_3)
 private val SPACE = 8.dp
 private val LEAST_SCENE = 96.dp
 private val LEAST_PLAY = 220.dp
-private const val RIGHT_MS = 1_300L
-private const val WRONG_MS = 1_000L

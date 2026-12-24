@@ -3,6 +3,7 @@ package pt.mataventuras.app
 import android.app.Activity
 import android.content.Intent
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -58,6 +59,7 @@ class MainActivityTest {
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val activity = controller.get()
         activity.onEngineResult(Activity.RESULT_CANCELED, null)
+        activity.onEngineResult(Activity.RESULT_CANCELED, Intent())
         activity.finish()
         activity.onEngineResult(Activity.RESULT_OK, finished)
         controller.pause().stop().destroy()
@@ -74,6 +76,9 @@ class MainActivityTest {
         runBlocking {
             val child = child()
             val repository = container().repository
+            container().lastProfile.clear()
+            RewardRecorder.apply(container(), finished = true)
+            assertEquals(0, repository.getProfile(child.id)?.points)
             container().lastProfile.save(child.id)
             repository.addPoints(child.id, 40)
             RewardRecorder.apply(container(), finished = false)
@@ -85,4 +90,12 @@ class MainActivityTest {
             RewardRecorder.apply(container(), finished = true)
             assertNull(repository.getProfile(child.id))
         }
+
+    @Test
+    fun aFinishedPrizeShowsTheWinCard() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        controller.get().onEngineResult(Activity.RESULT_OK, finished)
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("win-card").fetchSemanticsNodes().isNotEmpty() }
+        controller.pause().stop().destroy()
+    }
 }

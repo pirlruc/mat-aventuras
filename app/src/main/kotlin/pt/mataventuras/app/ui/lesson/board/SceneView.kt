@@ -122,7 +122,7 @@ private fun GridScene(
 
 /** Width over height that suits [faces]: long words need wide cells. */
 internal fun faceRatio(faces: List<Face>): Float {
-    val longest = faces.maxOfOrNull { if (it is Face.Text) it.value.length else 1 } ?: 1
+    val longest = faces.filterIsInstance<Face.Text>().maxOfOrNull { it.value.length } ?: 1
     return (longest * 0.42f).coerceIn(1f, 5f)
 }
 

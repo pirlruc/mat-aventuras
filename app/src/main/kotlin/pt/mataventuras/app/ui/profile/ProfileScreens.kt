@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -27,7 +28,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -51,6 +51,7 @@ import pt.mataventuras.app.ui.art.MASCOT_PICTURES
 import pt.mataventuras.app.ui.parts.PAGE_WIDTH
 import pt.mataventuras.app.ui.parts.PageBar
 import pt.mataventuras.app.ui.parts.RoundButton
+import pt.mataventuras.app.ui.parts.SayOnce
 import pt.mataventuras.app.ui.parts.WideButton
 import pt.mataventuras.app.ui.text.MASCOT_NAMES
 import pt.mataventuras.domain.model.AgeBand
@@ -70,7 +71,7 @@ internal fun ProfilesScreen(
     modifier: Modifier = Modifier,
 ) {
     val title = stringResource(R.string.profiles_title)
-    LaunchedEffect(Unit) { speaker.say(title) }
+    SayOnce(speaker, title, child = 0)
     Page(modifier) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(title, Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium)
@@ -87,7 +88,7 @@ internal fun ProfilesScreen(
         ) {
             children.forEach { child ->
                 val avatar = AvatarCode.entries.firstOrNull { it.name == child.avatarId } ?: AvatarCode.STARTER
-                ChildCard(child.name, Modifier.testTag("profile-card"), { onPick(child) }) {
+                ChildCard(child.name, "profile-card", { onPick(child) }) {
                     // The friend tells two children with the same avatar apart.
                     Box(contentAlignment = Alignment.BottomEnd) {
                         Image(painterResource(AVATAR_PICTURES.getValue(avatar)), null, Modifier.size(88.dp))
@@ -99,7 +100,7 @@ internal fun ProfilesScreen(
                     }
                 }
             }
-            ChildCard(stringResource(R.string.profiles_add), Modifier.testTag("profile-new"), onNew) {
+            ChildCard(stringResource(R.string.profiles_add), "profile-new", onNew) {
                 Icon(
                     painterResource(R.drawable.ic_plus),
                     contentDescription = null,
@@ -115,13 +116,13 @@ internal fun ProfilesScreen(
 @Composable
 private fun ChildCard(
     name: String,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit = {},
+    tag: String,
+    onClick: () -> Unit,
     picture: @Composable () -> Unit,
 ) {
     Surface(
         onClick = onClick,
-        modifier = modifier.size(width = 156.dp, height = 176.dp),
+        modifier = Modifier.testTag(tag).size(width = 156.dp, height = 176.dp),
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = 3.dp,
@@ -155,7 +156,7 @@ internal fun NewProfileScreen(
     var name by rememberSaveable { mutableStateOf("") }
     var mascot by rememberSaveable { mutableStateOf(Mascot.SPEEDY_HEDGEHOG) }
     val title = stringResource(R.string.new_title)
-    LaunchedEffect(Unit) { speaker.say(title) }
+    SayOnce(speaker, title, child = 0)
     Page(modifier) {
         if (onBack == null) {
             Text(title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
@@ -163,7 +164,7 @@ internal fun NewProfileScreen(
             PageBar(title, stringResource(R.string.back), onBack)
         }
         Row(Modifier.selectableGroup(), Arrangement.spacedBy(14.dp)) {
-            AgeBand.entries.forEach { band -> AgeCard(band, age, Modifier.weight(1f)) { age = it } }
+            AgeBand.entries.forEach { band -> AgeCard(band, age) { age = it } }
         }
         val chosen = age
         if (chosen != null) {
@@ -178,10 +179,11 @@ internal fun NewProfileScreen(
                 singleLine = true,
                 shape = MaterialTheme.shapes.medium,
             )
+            val friend = stringResource(MASCOT_NAMES.getValue(mascot))
             FriendPicker(mascot, speaker) { mascot = it }
             WideButton(
                 stringResource(R.string.new_start),
-                { onStart(NewChild(name, chosen, mascot)) },
+                { onStart(NewChild(name, chosen, mascot, friend)) },
                 Modifier.testTag("profile-start"),
             )
         }
@@ -190,10 +192,9 @@ internal fun NewProfileScreen(
 }
 
 @Composable
-private fun AgeCard(
+private fun RowScope.AgeCard(
     band: AgeBand,
     chosen: AgeBand?,
-    modifier: Modifier = Modifier,
     onChoose: (AgeBand) -> Unit,
 ) {
     val young = band == AgeBand.THREE_TO_FIVE
@@ -202,7 +203,8 @@ private fun AgeCard(
     val colours = MaterialTheme.colorScheme
     Surface(
         modifier =
-            modifier
+            Modifier
+                .weight(1f)
                 .selectable(picked, role = Role.RadioButton) { onChoose(band) }
                 .testTag(if (young) "age-young" else "age-older"),
         shape = MaterialTheme.shapes.large,

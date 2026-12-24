@@ -291,4 +291,18 @@ class BoardsTest {
         assertEquals(setOf(0, 1, 2, 3), board.done)
         assertEquals(TapResult.NONE, play.tap(board, 0).result)
     }
+
+    @Test
+    fun theFirstLetterTouchedTwiceIsForgotten() {
+        val play = soup()
+        compose.setContent { MatAventurasTheme(AgeBand.SIX_TO_EIGHT) { SoupBoard(play, view(play), area) } }
+        repeat(2) { compose.onNodeWithTag("correct-answer").performClick() }
+        compose.onNodeWithTag("soup-end").performClick()
+        compose.onNodeWithTag("soup-end").performClick()
+        assertEquals(emptyList<List<Int>>(), traces)
+        debugAnswerTags = false
+        board = play.trace(board, listOf(0, 1, 2)).board
+        compose.waitForIdle()
+        compose.onAllNodesWithTag("soup-end").assertCountEquals(0)
+    }
 }

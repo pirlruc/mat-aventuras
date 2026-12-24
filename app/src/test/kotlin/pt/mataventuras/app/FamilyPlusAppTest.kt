@@ -171,6 +171,11 @@ class FamilyPlusAppTest {
         silent.onInit(TextToSpeech.SUCCESS)
         silent.say("Olá")
         silent.release()
+        listOf(TextToSpeech.LANG_MISSING_DATA, TextToSpeech.LANG_NOT_SUPPORTED).forEach { result ->
+            val mute = SpeechEngine(context, voiceLookup = { setOf(local) }, languageResult = { result })
+            mute.onInit(TextToSpeech.SUCCESS)
+            mute.release()
+        }
         val aloud =
             SpeechEngine(
                 context,

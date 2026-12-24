@@ -1,9 +1,11 @@
 package pt.mataventuras.app.ui.parent
 
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -107,4 +109,29 @@ class ParentGateStateTest {
                 assertFalse(gate.choosing)
             }
         }
+
+    @Test
+    fun aPinSavedMeanwhileIsNotReplaced() =
+        runBlocking {
+            val gate = state()
+            gate.load()
+            gate.adultPassed()
+            state().run {
+                load()
+                adultPassed()
+                submit("1234", "1234")
+            }
+            gate.submit("4321", "4321")
+            assertEquals(GateStep.PIN, gate.step)
+            gate.submit("1234", "1234")
+            assertEquals(GateStep.OPEN, gate.step)
+        }
+
+    @Test
+    fun leavingThePageWhileItReadsIsNotABadRecord() {
+        container.pinRepository.failNextRead(CancellationException("left"))
+        val gate = state()
+        assertThrows(CancellationException::class.java) { runBlocking { gate.load() } }
+        assertEquals(GateStep.LOADING, gate.step)
+    }
 }

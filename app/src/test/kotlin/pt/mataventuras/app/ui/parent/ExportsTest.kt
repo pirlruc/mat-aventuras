@@ -32,6 +32,7 @@ import pt.mataventuras.domain.model.AgeBand
 import pt.mataventuras.domain.model.LearningModule
 import pt.mataventuras.domain.model.LearningSession
 import pt.mataventuras.domain.parent.ClassroomChild
+import pt.mataventuras.domain.parent.masteryGrid
 import pt.mataventuras.domain.play.PlayLanguage
 import pt.mataventuras.domain.play.Worksheets
 
@@ -127,6 +128,9 @@ class ExportsTest {
         val resources = RuntimeEnvironment.getApplication().resources
         val lines = classLines(resources, listOf(ClassroomChild("Rui", emptyList())))
         assertTrue("Rui" in lines)
+        val played = listOf(LearningSession(0, 1, LearningModule.COUNTING, 9, 1, 1_000, 1))
+        val cells = masteryGrid(container().analytics.summarise(1, played))
+        assertTrue(classLines(resources, listOf(ClassroomChild("Ana", cells))).any { it.endsWith("(9 / 1)") })
         assertTrue(lines.any { it.startsWith("    ") })
     }
 

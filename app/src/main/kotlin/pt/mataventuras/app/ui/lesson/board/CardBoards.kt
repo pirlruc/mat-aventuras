@@ -84,7 +84,7 @@ internal fun PairsBoard(
                 AnswerCard(play.cards[index], { view.onTap(index) }, tag.alpha(FOUND), CardLook.RIGHT)
             in view.board.open -> AnswerCard(play.cards[index], { view.onTap(index) }, tag, CardLook.FOCUS)
             else ->
-                CardBack(stringResource(R.string.lesson_cell, index.row(plan), index.column(plan)), tag) {
+                CardBack(stringResource(R.string.lesson_cell, index.row(plan), index.column(plan)), view.tagOf(index)) {
                     view.onTap(index)
                 }
         }
@@ -98,12 +98,12 @@ private fun Int.column(plan: CellPlan): Int = this % plan.columns + 1
 @Composable
 private fun CardBack(
     name: String,
-    modifier: Modifier = Modifier,
+    tag: String,
     onTap: () -> Unit,
 ) {
     Surface(
         onClick = onTap,
-        modifier = modifier.semantics { contentDescription = name },
+        modifier = Modifier.testTag(tag).semantics { contentDescription = name },
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.primary,
         contentColor = MaterialTheme.colorScheme.onPrimary,

@@ -225,4 +225,13 @@ class LessonStateTest {
     fun theBarIsFullAtThePrizeAndEmptyAfterTheNextAnswer() {
         assertEquals(listOf(0, 1, 4, 5, 1), listOf(0, 1, 4, 5, 6).map { prizeSteps(it, 5) })
     }
+
+    @Test
+    fun goingOnWithoutAnAnswerKeepsTheQuestion() {
+        val lesson = lesson(child())
+        val question = lesson.exercise
+        lesson.advance()
+        assertEquals(question, lesson.exercise)
+        assertEquals(1, lesson.number)
+    }
 }

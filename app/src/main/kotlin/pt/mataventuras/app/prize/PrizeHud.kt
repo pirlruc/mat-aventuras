@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -165,7 +166,7 @@ internal fun PrizeAskBar(
                 if (hasPicture(ask)) {
                     Canvas(Modifier.weight(1f).height(target - 12.dp)) { askPicture(look.brush, ask) }
                 } else {
-                    AskWords(context.prizeAskShown(ask), Modifier.weight(1f))
+                    AskWords(context.prizeAskShown(ask))
                 }
             }
         }
@@ -181,13 +182,10 @@ internal fun PrizeAskBar(
 
 /** A sum is short, so it is big. A sentence is smaller. */
 @Composable
-private fun AskWords(
-    words: String,
-    modifier: Modifier = Modifier,
-) {
+private fun RowScope.AskWords(words: String) {
     Text(
         words,
-        modifier = modifier.clearAndSetSemantics { },
+        modifier = Modifier.weight(1f).clearAndSetSemantics { },
         fontSize = if (words.length < 14) 30.sp else 19.sp,
         lineHeight = if (words.length < 14) 34.sp else 23.sp,
         fontWeight = FontWeight.Bold,

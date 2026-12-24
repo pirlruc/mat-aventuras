@@ -59,11 +59,10 @@ internal fun ParentGate(
     state: ParentGateState,
     challenge: AdultChallenge,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier,
     holdMs: Long = ADULT_HOLD_MS,
 ) {
     val scope = rememberCoroutineScope()
-    GatePage(onBack, modifier) {
+    GatePage(onBack) {
         when (state.step) {
             GateStep.LOADING, GateStep.OPEN -> Loading()
             GateStep.HOLD ->
@@ -88,10 +87,9 @@ internal fun ParentGate(
 @Composable
 private fun GatePage(
     onBack: () -> Unit,
-    modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Box(modifier.fillMaxSize().verticalScroll(rememberScrollState()), Alignment.TopCenter) {
+    Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), Alignment.TopCenter) {
         Column(
             Modifier.widthIn(max = 480.dp).fillMaxWidth().padding(16.dp),
             Arrangement.spacedBy(16.dp),
@@ -150,7 +148,7 @@ private fun DigitField(
     label: Int,
     value: String,
     tag: String,
-    secret: Boolean = false,
+    secret: Boolean,
     onChange: (String) -> Unit,
 ) {
     OutlinedTextField(
@@ -193,7 +191,7 @@ internal fun AdultCheck(
             Modifier.testTag("adult-challenge"),
             style = MaterialTheme.typography.titleLarge,
         )
-        DigitField(R.string.parent_answer, answer, "adult-answer") { answer = it }
+        DigitField(R.string.parent_answer, answer, "adult-answer", secret = false) { answer = it }
         WideButton(
             stringResource(action),
             { if (answer == challenge.product.toString()) onPassed() else answer = "" },

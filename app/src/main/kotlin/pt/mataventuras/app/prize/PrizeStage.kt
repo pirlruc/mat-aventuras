@@ -24,17 +24,15 @@ internal fun PrizeStage(
     state: PrizeUiState,
     look: StageLook,
     onMove: (PrizeMove) -> Unit,
-) {
-    when (val board = state.board) {
-        is BalloonBoard -> BalloonStage(state, board, look, onMove)
-        is FishBoard -> FishStage(state, board, look, onMove)
-        is ColourBoard -> ColourStage(state, board, look, onMove)
-        is BubbleBoard -> BubbleStage(state, board, look, onMove)
-        is SnakeBoard -> SnakeStage(state, board, look, onMove)
-        is BreakoutBoard -> BreakoutStage(state, board, look, onMove)
-        is TowerBoard -> TowerStage(state, board, look)
-        is RunnerBoard -> RunnerStage(state, board, look, onMove)
-    }
+) = when (val board = state.board) {
+    is BalloonBoard -> BalloonStage(state, board, look, onMove)
+    is FishBoard -> FishStage(state, board, look, onMove)
+    is ColourBoard -> ColourStage(state, board, look, onMove)
+    is BubbleBoard -> BubbleStage(state, board, look, onMove)
+    is SnakeBoard -> SnakeStage(state, board, look, onMove)
+    is BreakoutBoard -> BreakoutStage(state, board, look, onMove)
+    is TowerBoard -> TowerStage(state, board, look)
+    is RunnerBoard -> RunnerStage(state, board, look, onMove)
 }
 
 /** The buttons under the field. Some games have none. */
@@ -43,14 +41,12 @@ internal fun PrizeControls(
     state: PrizeUiState,
     look: StageLook,
     onMove: (PrizeMove) -> Unit,
-) {
-    when (val board = state.board) {
-        is ColourBoard -> ColourPots(board, look, onMove)
-        is SnakeBoard -> SnakeArrows(onMove)
-        is BreakoutBoard -> PaddleArrows(onMove)
-        is TowerBoard -> TowerAnswers(board, onMove)
-        is BalloonBoard, is FishBoard, is BubbleBoard, is RunnerBoard -> Unit
-    }
+) = when (val board = state.board) {
+    is ColourBoard -> ColourPots(board, look, onMove)
+    is SnakeBoard -> SnakeArrows(onMove)
+    is BreakoutBoard -> PaddleArrows(onMove)
+    is TowerBoard -> TowerAnswers(board, onMove)
+    else -> Unit
 }
 
 /** The scenery of [prize] without its things, for the cards. */
@@ -110,7 +106,7 @@ internal fun DrawScope.askPicture(
 ) {
     val middle = Offset(size.width / 2, size.height / 2)
     val tall = size.height
-    when (ask) {
+    return when (ask) {
         is PrizeAsk.Balloon ->
             inside(middle, Size(tall * 0.72f, tall * 0.97f)) {
                 balloon(brush, brush.colours.stoneDark, ask.number, BalloonFace.NUMBER_AND_DOTS)
@@ -119,7 +115,7 @@ internal fun DrawScope.askPicture(
             inside(middle, Size(tall * 1.2f, tall)) { fish(brush.colours, brush.colours.stoneDark, ask.mark, 0f) }
         is PrizeAsk.Paint -> inside(middle, Size(tall, tall)) { pot(brush.colours, ask.colour, false) }
         is PrizeAsk.Count -> countRow(brush, ask)
-        is PrizeAsk.Answer, is PrizeAsk.Blocks -> Unit
+        else -> Unit
     }
 }
 

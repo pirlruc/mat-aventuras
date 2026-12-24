@@ -26,8 +26,10 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
+import pt.mataventuras.app.R
 import pt.mataventuras.app.debugInstantWin
 import pt.mataventuras.app.engine.EngineLauncher
+import pt.mataventuras.app.ui.prizeGoal
 import pt.mataventuras.domain.prize.ComposePrize
 import pt.mataventuras.domain.prize.PrizePhase
 import pt.mataventuras.domain.prize.PrizeSession
@@ -149,5 +151,40 @@ class PrizeActivityTest {
         reader.setEnabled(true)
         reader.setTouchExplorationEnabled(true)
         assertTrue(calmGame(context))
+    }
+
+    @Test
+    fun aGameThatWasPausedGoesOn() {
+        val control = open(limitSeconds = 0)
+        val host = control.get()
+        play(host)
+        control.pause()
+        compose.waitForIdle()
+        assertEquals(PrizePhase.PAUSED, session(host).state.value.phase)
+        control.resume()
+        compose.onNodeWithTag("prize-resume").performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
+        assertTrue(isRunning(session(host).state.value.phase))
+    }
+
+    @Test
+    fun aGameWithoutASeedAlsoStarts() {
+        val intent = ComposePrizeActivity.intent(context, ComposePrize.BALLOONS)
+        val host = Robolectric.buildActivity(ComposePrizeActivity::class.java, intent).setup().get()
+        play(host)
+        assertTrue(isRunning(session(host).state.value.phase))
+    }
+
+    @Test
+    fun anUnknownGameStillHasAGoal() {
+        assertEquals(context.getString(R.string.prize_goal_fallback), context.prizeGoal("chess"))
+        assertEquals(context.getString(R.string.prize_goal_snake), context.prizeGoal("snake"))
+    }
+
+    @Test
+    fun aTurnWithoutALimitAddsNone() {
+        val control = open(limitSeconds = 0)
+        control.recreate()
+        assertFalse(control.get().intent.hasExtra(PrizeLimit.EXTRA_DEADLINE))
     }
 }

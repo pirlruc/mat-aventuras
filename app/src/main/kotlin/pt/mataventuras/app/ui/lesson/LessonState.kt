@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import pt.mataventuras.app.ui.lesson.board.BoardView
 import pt.mataventuras.domain.model.PrizePace
 import pt.mataventuras.domain.play.Exercise
 import pt.mataventuras.domain.play.Play
@@ -73,6 +74,12 @@ internal class LessonState(
     /** A right tap, or null once the question is solved. */
     val next: Int? get() = if (cue?.result == TapResult.SOLVED) null else exercise.play.nextTap(board)
 
+    /** What a board draws and where its taps go. */
+    val view: BoardView get() = BoardView(board, next, hint, toTap, toTrace, toFocus)
+
+    private val toTap: (Int) -> Unit = ::tap
+    private val toTrace: (List<Int>) -> Unit = ::trace
+    private val toFocus: (Int) -> Unit = ::focus
     private var misses by mutableIntStateOf(0)
     private var solved = 0
     private var helped = 0

@@ -196,4 +196,19 @@ class ParentScreenTest {
         listOf("world-sea", "lang-en", "class-csv").forEach { compose.onNodeWithTag(it).assertDoesNotExist() }
         assertFalse(backs > 0)
     }
+
+    @Test
+    fun aLockedSeasonIsNotNamed() {
+        container.entitlements = Entitlements { it == PremiumFeature.THEMED_WORLDS }
+        unlock(child())
+        compose.onNodeWithTag("world-sea").assertExists()
+        assertFalse(hasText("Prémio da época"))
+    }
+
+    @Test
+    fun withoutChildrenThePageStillHasTheFamilyChoices() {
+        unlock(null)
+        compose.onNodeWithTag("child-delete").assertDoesNotExist()
+        compose.onNodeWithTag("lang-en").assertExists()
+    }
 }
