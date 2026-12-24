@@ -163,7 +163,7 @@ internal fun Context.prizeLine(
         PrizePhase.COUNTDOWN, PrizePhase.PAUSED -> ""
         PrizePhase.PLAYING -> if (state.cue.outcome == PrizeOutcome.MISS) missLine(state) else prizeAsk(state.board.ask)
         PrizePhase.ROUND_CLEAR -> getString(R.string.prize_round_clear)
-        PrizePhase.WON -> getString(R.string.prize_win_title)
+        PrizePhase.WON -> getString(R.string.prize_won)
     }
 
 private fun Context.missLine(state: PrizeUiState): String =

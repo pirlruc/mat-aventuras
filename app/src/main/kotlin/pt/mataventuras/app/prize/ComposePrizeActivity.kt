@@ -76,10 +76,7 @@ class ComposePrizeActivity : ComponentActivity() {
      */
     private fun callbacks(speech: SpeechEngine): PrizeCallbacks =
         PrizeCallbacks(
-            speak = {
-                speech.stop()
-                speech.speak(it)
-            },
+            speak = speech::say,
             onPlay = { PrizeLimit.arm(this) },
             onWon = {
                 PrizeLimit.cancel(this)

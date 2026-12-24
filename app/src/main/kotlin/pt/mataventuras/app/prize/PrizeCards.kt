@@ -90,8 +90,8 @@ internal fun PrizeWinCard(
     PrizeCard(
         state = state,
         look = look,
-        words = stringResource(R.string.prize_win_title),
-        main = CardButton("prize-continue", R.string.prize_win_continue, R.drawable.prize_ic_star, onFinished),
+        words = stringResource(R.string.prize_won),
+        main = CardButton("prize-continue", R.string.continue_label, R.drawable.prize_ic_star, onFinished),
         other = null,
     )
 }

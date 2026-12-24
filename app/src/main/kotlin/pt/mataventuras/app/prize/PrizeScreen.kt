@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import pt.mataventuras.app.ui.animatorDurationScale
+import pt.mataventuras.app.ui.art.animatorDurationScale
 import pt.mataventuras.app.ui.lesson.AnswerCuePlayer
 import pt.mataventuras.domain.model.AgeBand
 import pt.mataventuras.domain.prize.ComposePrize
@@ -131,7 +131,7 @@ private fun PrizeCues(state: PrizeUiState) {
     DisposableEffect(player) { onDispose { player.release() } }
     LaunchedEffect(state.cue.serial) {
         if (state.cue.serial > 0) {
-            player.play(state.cue.outcome != PrizeOutcome.MISS, gentle = true) { view.performHapticFeedback(it) }
+            player.play(state.cue.outcome != PrizeOutcome.MISS) { view.performHapticFeedback(it) }
         }
     }
 }
