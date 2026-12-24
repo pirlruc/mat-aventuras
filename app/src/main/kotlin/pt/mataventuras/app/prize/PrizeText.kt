@@ -117,8 +117,7 @@ internal fun Context.prizeAskShown(ask: PrizeAsk): String =
     if (ask is PrizeAsk.Answer) getString(R.string.prize_sum_open, sumShown(ask.sum)) else prizeAsk(ask)
 
 /** [sum] with its signs. */
-internal fun Context.sumShown(sum: PrizeSum): String =
-    getString(SUMS.getValue(sum.sign).first, sum.left, sum.right)
+internal fun Context.sumShown(sum: PrizeSum): String = getString(SUMS.getValue(sum.sign).first, sum.left, sum.right)
 
 /** The name of a paint. */
 internal fun Context.paintName(colour: PaintColour): String = getString(COLOURS.getValue(colour))

@@ -1,10 +1,10 @@
 package pt.mataventuras.app.prize
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.material3.MaterialTheme
 import pt.mataventuras.domain.prize.ComposePrize
 import pt.mataventuras.domain.prize.PaintColour
 

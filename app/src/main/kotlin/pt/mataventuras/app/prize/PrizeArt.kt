@@ -10,7 +10,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
@@ -19,14 +18,6 @@ import kotlin.math.cos
 import kotlin.math.sin
 import pt.mataventuras.domain.prize.FishMark
 import pt.mataventuras.domain.prize.PrizeUiState
-
-/**
- * What every drawing needs: the colours and a way to write numbers.
- */
-internal class PrizeBrush(
-    val colours: PrizePalette,
-    val measurer: TextMeasurer,
-)
 
 /** The clock of the scenery in seconds. It stands still in the calm game. */
 internal val PrizeUiState.sceneSeconds: Float get() = if (calm) 0f else clockMs / 1_000f
@@ -183,7 +174,11 @@ internal fun DrawScope.shape(
     width: Float,
 ) {
     drawPath(path, colour)
-    drawPath(path, line, style = Stroke(width, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+    drawPath(
+        path,
+        line,
+        style = Stroke(width, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round),
+    )
 }
 
 /** The outline of [mark]. */
@@ -305,3 +300,19 @@ internal fun Rect.at(
     x: Float,
     y: Float,
 ): Offset = Offset(left + width * x, top + height * y)
+
+/** Runs [draw] in a box of [box] pixels around [centre]. */
+internal fun DrawScope.inside(
+    centre: Offset,
+    box: Size,
+    draw: DrawScope.() -> Unit,
+) {
+    val left = centre.x - box.width / 2
+    val top = centre.y - box.height / 2
+    drawContext.transform.translate(left, top)
+    val whole = drawContext.size
+    drawContext.size = box
+    draw()
+    drawContext.size = whole
+    drawContext.transform.translate(-left, -top)
+}
