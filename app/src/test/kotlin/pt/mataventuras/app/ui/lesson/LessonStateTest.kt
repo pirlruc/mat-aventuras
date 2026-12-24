@@ -23,8 +23,10 @@ import pt.mataventuras.app.ui.lesson
 import pt.mataventuras.app.ui.lessonWith
 import pt.mataventuras.domain.model.AgeBand
 import pt.mataventuras.domain.model.LearningModule
+import pt.mataventuras.domain.model.PrizePace
 import pt.mataventuras.domain.play.GameType
 import pt.mataventuras.domain.play.Play
+import pt.mataventuras.domain.play.PlayCategory
 import pt.mataventuras.domain.play.TapResult
 
 @RunWith(RobolectricTestRunner::class)
@@ -145,6 +147,30 @@ class LessonStateTest {
         assertEquals(number + 1, state.number)
         settle()
         assertTrue(runBlocking { repository.awards.badgeCodes(child.id) }.isNotEmpty())
+    }
+
+    @Test
+    fun everyGameCanBeTheLastOneBeforeThePrize() {
+        val left = GameType.entries.toMutableSet()
+        AgeBand.entries.forEach { age ->
+            val child = child(age = age).copy(pace = PrizePace(completed = PrizePace().every - 1))
+            PlayCategory.forAge(age).flatMap { category -> (1..60).map { lesson(child, category, it) } }.forEach {
+                if (left.remove(it.exercise.game)) it.assertLeadsToAPrize()
+            }
+        }
+        assertEquals("every game was played", emptySet<GameType>(), left)
+    }
+
+    private fun LessonState.assertLeadsToAPrize() {
+        val game = exercise.game.name
+        solve()
+        advance()
+        assertEquals(game, PrizeStep.DUE, prize)
+        assertNull(game, view.next)
+        openPrize()
+        assertNull(game, view.next)
+        prizeBack()
+        assertNotNull(game, view.next)
     }
 
     @Test

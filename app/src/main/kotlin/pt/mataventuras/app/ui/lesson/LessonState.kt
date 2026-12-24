@@ -72,7 +72,7 @@ internal class LessonState(
     val hint: Boolean get() = misses >= HINT_AFTER
 
     /** A right tap, or null once the question is solved. */
-    val next: Int? get() = if (cue?.result == TapResult.SOLVED) null else exercise.play.nextTap(board)
+    val next: Int? get() = if (finished) null else exercise.play.nextTap(board)
 
     /** What a board draws and where its taps go. */
     val view: BoardView get() = BoardView(board, next, hint, toTap, toTrace, toFocus)
@@ -81,6 +81,9 @@ internal class LessonState(
     private val toTrace: (List<Int>) -> Unit = ::trace
     private val toFocus: (Int) -> Unit = ::focus
     private var misses by mutableIntStateOf(0)
+
+    /** The question is solved. It stays so while the prize is due or open, because the board has no step left. */
+    private var finished by mutableStateOf(false)
     private var solved = 0
     private var helped = 0
     private var serial = 0
@@ -93,7 +96,7 @@ internal class LessonState(
 
     /** The child chose which sudoku cell to fill. */
     fun focus(cell: Int) {
-        if (next != null) board = (exercise.play as Play.Sudoku).focus(board, cell)
+        if (!finished) board = (exercise.play as Play.Sudoku).focus(board, cell)
     }
 
     /** Clears a wrong answer from the screen, or goes on after a right one. */
@@ -122,7 +125,7 @@ internal class LessonState(
     suspend fun close() = ledger.close()
 
     private fun play(move: () -> Tapped) {
-        if (next == null || prize != PrizeStep.NONE) return
+        if (finished) return
         val tapped = move()
         board = tapped.board
         if (tapped.result == TapResult.NONE) return
@@ -134,6 +137,7 @@ internal class LessonState(
     }
 
     private fun solve() {
+        finished = true
         solved += 1
         if (misses > 0) helped += 1
         completed = rewards.nextCompleted(completed, true)
@@ -148,6 +152,7 @@ internal class LessonState(
     private fun deal() {
         exercise = director.next(SessionDirector.levelFor(solved, helped))
         board = exercise.play.start()
+        finished = false
         misses = 0
         number += 1
     }
