@@ -20,11 +20,8 @@ jobs:
       api_level: "36"
       target: google_apis
       arch: x86_64
-      # The emulator of the runner draws without a GPU, and its own OpenGL layer
-      # cannot link the shaders of Godot. With ANGLE in the guest it can.
-      pre_emulator_script: |
-        mkdir -p "${HOME}/.android"
-        printf 'GuestAngle = on\n' > "${HOME}/.android/advancedFeatures.ini"
+      # Without this the runner draws no Godot scene. The script says why.
+      pre_emulator_script: bash scripts/runner-emulator-gpu.sh
       script: ./gradlew --no-daemon :data:connectedDebugAndroidTest :app:connectedDebugAndroidTest
       maestro_flows: ${{ github.event_name == 'schedule' && '.maestro' || '' }}
     secrets:
