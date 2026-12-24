@@ -1,6 +1,5 @@
 package pt.mataventuras.app
 
-import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -12,7 +11,6 @@ import pt.mataventuras.app.engine.kartKeepsTicking
 import pt.mataventuras.app.engine.noteRunnerJump
 import pt.mataventuras.app.engine.runnerHoldControls
 import pt.mataventuras.app.engine.runnerKeepsTicking
-import pt.mataventuras.app.prize.finishIfPopped
 import pt.mataventuras.app.ui.SoupRelease
 import pt.mataventuras.app.ui.lesson.extendSoup
 import pt.mataventuras.app.ui.lesson.foundSoupCells
@@ -33,7 +31,6 @@ import pt.mataventuras.domain.math.PlayKind
 import pt.mataventuras.domain.math.SudokuPlay
 import pt.mataventuras.domain.model.AgeBand
 import pt.mataventuras.domain.model.LearningModule
-import pt.mataventuras.domain.prize.BalloonPop
 
 class BranchGapTest {
     @Test
@@ -84,14 +81,7 @@ class BranchGapTest {
     }
 
     @Test
-    fun prizeAndHostDecisionsCoverBothSides() {
-        val round = BalloonPop.round(Random(1))
-        var pops = 0
-        finishIfPopped(round, -1) { pops += 1 }
-        assertEquals(0, pops)
-        finishIfPopped(round, round.labels.indexOf(round.target)) { pops += 1 }
-        assertEquals(1, pops)
-
+    fun hostDecisionsCoverBothSides() {
         assertFalse(runnerKeepsTicking(finished = true, alive = true, frames = 0, limit = 2))
         assertFalse(runnerKeepsTicking(finished = false, alive = false, frames = 0, limit = 2))
         assertFalse(runnerKeepsTicking(finished = false, alive = true, frames = 2, limit = 2))

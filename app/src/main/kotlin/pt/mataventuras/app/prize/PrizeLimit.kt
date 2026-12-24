@@ -22,8 +22,16 @@ internal object PrizeLimit {
     private val hosts = HashMap<Int, WeakReference<Activity>>()
 
     /**
-     * Arms [activity] from its `prize_limit` extra. A second call keeps the
-     * deadline already stored on the intent.
+     * Goes on with a limit that already started, after the screen turned. A game
+     * that is still on its intro card has no deadline, and its limit waits for [arm].
+     */
+    fun resume(activity: Activity) {
+        if (activity.intent.getLongExtra(EXTRA_DEADLINE, 0L) > 0L) arm(activity)
+    }
+
+    /**
+     * Arms [activity] from its `prize_limit` extra. Call it when the play starts.
+     * A second call keeps the deadline already stored on the intent.
      */
     fun arm(activity: Activity) {
         val seconds = activity.intent.getStringExtra(EnginePluginContract.EXTRA_PRIZE_LIMIT)?.toIntOrNull() ?: 0
