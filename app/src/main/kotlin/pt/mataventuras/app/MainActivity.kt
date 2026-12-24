@@ -7,11 +7,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
@@ -20,15 +15,12 @@ import pt.mataventuras.app.di.AppContainer
 import pt.mataventuras.app.engine.EngineLauncher
 import pt.mataventuras.app.prize.PrizeLaunch
 import pt.mataventuras.app.speech.SpeechEngine
-import pt.mataventuras.app.ui.LocalPrizeClosed
-import pt.mataventuras.app.ui.RewardReturn
-import pt.mataventuras.app.ui.beginReward
 import pt.mataventuras.app.ui.lesson.RewardRecorder
 import pt.mataventuras.app.ui.navigation.NavGraph
+import pt.mataventuras.app.ui.navigation.PrizeResults
 import pt.mataventuras.app.ui.store.StoreGate
 import pt.mataventuras.domain.entitlement.FamilyGate
-import pt.mataventuras.domain.model.AgeBand
-import pt.mataventuras.domain.model.Mascot
+import pt.mataventuras.domain.model.ChildProfile
 
 /**
  * Compose host. Reward engines launch as separate Activities.
@@ -42,8 +34,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private lateinit var speech: SpeechEngine
-    private var celebrateWin by mutableStateOf(false)
-    private var prizeClosed by mutableIntStateOf(0)
+    private val prizes = PrizeResults()
 
     private val engineLauncher =
         registerForActivityResult(
@@ -56,22 +47,16 @@ class MainActivity : ComponentActivity() {
         val app = application as MatAventurasApp
         speech = SpeechEngine(this)
         setContent {
-            CompositionLocalProvider(LocalPrizeClosed provides prizeClosed) {
-                StoreGate(app.container.store, app.container.database) {
-                    NavGraph(
-                        container = app.container,
-                        onSpeak = { speech.speak(it) },
-                        onReward = { ageGroup, mascot, name, limit ->
-                            beginReward(speech::stop) {
-                                engineLauncher.launch(
-                                    rewardIntent(this, app.container, ageGroup, mascot, name, limit),
-                                )
-                            }
-                        },
-                        celebrate = celebrateWin,
-                        onDismissWin = { celebrateWin = false },
-                    )
-                }
+            StoreGate(app.container.store, app.container.database) {
+                NavGraph(
+                    container = app.container,
+                    speaker = speech,
+                    onPrize = { child ->
+                        speech.stop()
+                        engineLauncher.launch(rewardIntent(this, app.container, child))
+                    },
+                    prizes = prizes,
+                )
             }
         }
     }
@@ -90,9 +75,9 @@ class MainActivity : ComponentActivity() {
             EngineLauncher.relaunchIntent(this, data)?.let { engineLauncher.launch(it) }
             return
         }
-        val finished = RewardReturn.onResult(resultCode, data, speech::speak)
-        if (finished) celebrateWin = true
-        prizeClosed += 1
+        val finished = EngineLauncher.isFinished(resultCode, finishedExtra(data))
+        speech.say(getString(if (finished) R.string.prize_won_say else R.string.prize_back_say))
+        prizes.close(finished)
         val app = application as MatAventurasApp
         lifecycleScope.launch(Dispatchers.IO) {
             // A result can arrive in a recreated process, before the records are open.
@@ -118,10 +103,7 @@ class MainActivity : ComponentActivity() {
 internal fun rewardIntent(
     context: Context,
     container: AppContainer,
-    age: AgeBand,
-    mascot: Mascot,
-    name: String,
-    limit: Int,
+    child: ChildProfile,
 ): Intent {
     val today = LocalDate.now()
     val family =
@@ -133,10 +115,14 @@ internal fun rewardIntent(
         )
     return PrizeLaunch.intentForReward(
         context,
-        age,
-        mascot,
-        name,
-        container.rewards.prizeLimitSeconds(limit),
+        child.ageGroup,
+        child.favouriteMascot,
+        child.name,
+        container.rewards.prizeLimitSeconds(child.pace.limitSeconds),
         family,
     )
 }
+
+/** Whether the prize says it was finished. A missing intent means it was not. */
+internal fun finishedExtra(data: Intent?): Boolean =
+    data?.getBooleanExtra(EngineLauncher.RESULT_FINISHED, false) ?: false

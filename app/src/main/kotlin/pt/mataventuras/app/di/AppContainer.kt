@@ -20,7 +20,6 @@ import pt.mataventuras.data.repository.LocalRepository
 import pt.mataventuras.data.session.LastProfileStore
 import pt.mataventuras.data.store.RecordStore
 import pt.mataventuras.domain.entitlement.Entitlements
-import pt.mataventuras.domain.math.ExerciseGenerator
 import pt.mataventuras.domain.parent.ParentAnalytics
 import pt.mataventuras.domain.parent.PinPolicy
 import pt.mataventuras.domain.progress.LeaderboardCalculator
@@ -33,21 +32,7 @@ import pt.mataventuras.domain.progress.RewardsEngine
 class AppContainer(
     context: Context,
     val pinPolicy: PinPolicy = pinPolicyForProcess(context),
-    generator: ExerciseGenerator = ExerciseGenerator(),
 ) {
-    private var exerciseGenerator: ExerciseGenerator = generator
-
-    /** Lesson generator. Tests replace it with [useGenerator]. */
-    val generator: ExerciseGenerator
-        get() = exerciseGenerator
-
-    /**
-     * Swaps the lesson generator. Production never calls this.
-     */
-    internal fun useGenerator(next: ExerciseGenerator) {
-        exerciseGenerator = next
-    }
-
     /** Last opened child, for the entry-screen continue shortcut. */
     val lastProfile = LastProfileStore(context.applicationContext)
 

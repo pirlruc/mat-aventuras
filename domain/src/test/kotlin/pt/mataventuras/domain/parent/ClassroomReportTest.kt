@@ -13,7 +13,7 @@ class ClassroomReportTest {
             ClassroomChild(
                 "Rui, \"R\"",
                 listOf(
-                    MasteryCell(LearningModule.ADDITION, "Somas", MasteryBand.FROM_80, 4, 1),
+                    MasteryCell(LearningModule.ADDITION, EssentialTopic.ADDITION, MasteryBand.FROM_80, 4, 1),
                 ),
             )
         val csv = classroomCsv(listOf(empty, played))
@@ -44,7 +44,7 @@ class ClassroomReportTest {
 
     @Test
     fun hitsAndMissesStayNumbers() {
-        val cell = MasteryCell(LearningModule.ORDER, "Números", MasteryBand.BELOW_50, 0, 12)
+        val cell = MasteryCell(LearningModule.ORDER, EssentialTopic.NATURAL_NUMBERS, MasteryBand.BELOW_50, 0, 12)
         assertTrue(classroomCsv(listOf(ClassroomChild("Ana", listOf(cell)))).endsWith("Ana,ORDER,BELOW_50,0,12"))
     }
 }

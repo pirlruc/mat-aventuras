@@ -1,6 +1,6 @@
 name: android-codeql
 
-# Own workflow name so androiddevops 1.12.0 locks android-codeql-<ref>.
+# Own workflow name, so each androiddevops caller has its own concurrency group.
 
 on:
   push:
@@ -24,24 +24,14 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Detect code changes
+      # The filters live once, in scripts/detect_changes.py (CI-044).
+      - name: Detect changes
         id: set
         env:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.base_ref }}
-        run: |
-          set -euo pipefail
-          code=true
-          if [[ "${EVENT}" == "pull_request" ]]; then
-            code=false
-            git fetch --depth=1 origin "${BASE}"
-            names="$(git diff --name-only "origin/${BASE}...HEAD")"
-            pattern='^(app|data|domain|gradle|scripts)/|^(build|settings)\.gradle\.kts$|^gradle\.properties$|^libs/'
-            if grep -Eq "${pattern}" <<<"${names}"; then
-              code=true
-            fi
-          fi
-          echo "code=${code}" >> "${GITHUB_OUTPUT}"
+          BEFORE: ${{ github.event.before }}
+        run: python3 scripts/detect_changes.py
 
   codeql:
     needs: changes
@@ -51,11 +41,21 @@ jobs:
       # The reusable upload job requests actions: read even when upload is never.
       actions: read
       security-events: write
-    uses: pirlruc/androiddevops/.github/workflows/android-codeql.yml@ba380335ef20e4e8546e1b3112157c1c47cc09b9 # 1.12.2
+    uses: pirlruc/androiddevops/.github/workflows/android-codeql.yml@e0ef65fcbcc7eb0aa18e573cdb1fa0b4ff71fbb8 # 1.16.0
     with:
-      scripts_ref: ba380335ef20e4e8546e1b3112157c1c47cc09b9 # 1.12.2
+      scripts_ref: e0ef65fcbcc7eb0aa18e573cdb1fa0b4ff71fbb8 # 1.16.0
       upload: never
       build_command: >-
         ./gradlew --no-daemon --rerun-tasks :domain:compileKotlin :data:compileDebugKotlin :app:compileDebugKotlin
     secrets:
       checkout_token: ${{ secrets.GITHUB_TOKEN }}
+
+  # CI-044: one job that always runs and fails when a job above did not end in
+  # success or skipped. A skipped path-filtered job alone cannot be required.
+  codeql-gate:
+    if: always()
+    needs: [changes, codeql]
+    permissions: {}
+    uses: pirlruc/commondevops/.github/workflows/common-required-jobs.yml@f7932e71ccde0323e83423dc58a2633d8d1a6341 # v6.33.0
+    with:
+      results: ${{ toJSON(needs) }}

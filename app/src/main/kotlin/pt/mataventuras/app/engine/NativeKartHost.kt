@@ -1,5 +1,6 @@
 package pt.mataventuras.app.engine
 
+import android.content.res.Resources
 import android.view.MotionEvent
 import android.widget.TextView
 import androidx.activity.compose.BackHandler
@@ -28,14 +29,15 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import pt.mataventuras.app.ui.packLine
-import pt.mataventuras.domain.engine.KartHud
+import pt.mataventuras.app.R
 import pt.mataventuras.domain.engine.OffroadCircuit
+import pt.mataventuras.domain.engine.OffroadState
+import pt.mataventuras.domain.engine.RivalPack
 import pt.mataventuras.domain.model.Mascot
-import pt.mataventuras.domain.voice.VoiceScripts
 
 /**
  * Attaches the native Compose Canvas off-road racer to an isolated Activity.
@@ -55,7 +57,7 @@ internal object NativeKartHost {
         val loop = OffroadRacerLoop(circuit = circuit)
         if (!showUi) {
             activity.setContentView(
-                TextView(activity).apply { text = activity.packLine(VoiceScripts.STEER_HINT) },
+                TextView(activity).apply { text = activity.getString(R.string.voice_steer) },
             )
             return loop
         }
@@ -126,15 +128,8 @@ internal object NativeKartHost {
             ) {
                 paintKartCourse(spans, state, circuit, mascot)
             }
-            val hud = KartHud.raceOverlay(state, circuit.length)
             Text(
-                text =
-                    listOf(
-                        KartHud.CONTROL_HINT,
-                        KartHud.META_HINT,
-                        hud.first,
-                        hud.second,
-                    ).joinToString("\n"),
+                text = LocalResources.current.kartHud(state, circuit.length),
                 color = Color.White,
                 fontSize = 22.sp,
                 modifier =
@@ -149,27 +144,46 @@ internal object NativeKartHost {
             )
         }
     }
+}
 
-    /**
-     * Overlay lines for tests and HUD helpers.
-     */
-    fun hudLines(loop: OffroadRacerLoop): Pair<String, String> = KartHud.raceOverlay(loop.state, loop.circuit.length)
+/** Lap, place, and gates of the race, with a warning when there is one. */
+internal fun Resources.kartHud(
+    state: OffroadState,
+    circuitLength: Float,
+): String {
+    val extra =
+        when {
+            state.offTrack && !state.finished -> getString(R.string.godot_off_track)
+            state.boostTimer > 0f -> getString(R.string.godot_boost)
+            else -> null
+        }
+    return getString(
+        R.string.godot_kart_hud,
+        getString(R.string.godot_boost),
+        (state.laps + 1).coerceAtMost(state.lapsTarget),
+        state.lapsTarget,
+        RivalPack.place(state, circuitLength),
+        RivalPack.fieldSize(state),
+        state.gates,
+        state.gatesTarget,
+        extra?.let { " · $it" }.orEmpty(),
+    )
 }
 
 internal fun kartHoldControls(loop: OffroadRacerLoop): List<HoldControl> =
     listOf(
         HoldControl(
-            "Esquerda",
+            R.string.prize_steer_left,
             { loop.handleTouch(0f, MotionEvent.ACTION_DOWN) },
             { loop.handleTouch(0f, MotionEvent.ACTION_UP) },
         ),
         HoldControl(
-            "Impulso",
+            R.string.godot_boost,
             { loop.handleTouch(0.5f, MotionEvent.ACTION_DOWN) },
             { loop.handleTouch(0.5f, MotionEvent.ACTION_UP) },
         ),
         HoldControl(
-            "Direita",
+            R.string.prize_steer_right,
             { loop.handleTouch(1f, MotionEvent.ACTION_DOWN) },
             { loop.handleTouch(1f, MotionEvent.ACTION_UP) },
         ),
@@ -183,7 +197,7 @@ internal fun kartKeepsTicking(
 
 internal fun DrawScope.paintKartCourse(
     spans: MutableList<OffroadSpan>,
-    state: pt.mataventuras.domain.engine.OffroadState,
+    state: OffroadState,
     circuit: OffroadCircuit,
     mascot: Mascot,
 ) {

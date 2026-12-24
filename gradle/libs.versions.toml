@@ -22,8 +22,10 @@ fragment = "1.9.1"
 godot = "4.7.2.stable"
 cyclonedx = "3.6.1"
 sqlcipher = "4.22.0"
+kotest = "6.2.7"
 
 [libraries]
+kotest-property = { group = "io.kotest", name = "kotest-property", version.ref = "kotest" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }
 androidx-lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle" }

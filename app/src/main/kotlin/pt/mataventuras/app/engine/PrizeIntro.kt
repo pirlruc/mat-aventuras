@@ -56,7 +56,7 @@ internal object PrizeIntro {
         val card = card(activity, scene, onDebugWin)
         card.addOnAttachStateChangeListener(releaseWhenDetached(activity))
         decor.addView(card)
-        speech.speak(activity.prizeIntro(scene))
+        speech.say(activity.prizeIntro(scene))
     }
 
     private fun releaseWhenDetached(activity: Activity): View.OnAttachStateChangeListener =

@@ -7,10 +7,11 @@ and the job fails only when a denied license appears.
 
 from __future__ import annotations
 
-import json
 import pathlib
 import re
 import sys
+
+from license_bill import KNOWN, bill_rows
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "gradle" / "libs.versions.toml"
@@ -45,30 +46,6 @@ def load_deny() -> set[str]:
 
 DENY: set[str] = load_deny()
 
-# Known SPDX identifiers for catalog artifacts (offline, no Maven fetch).
-KNOWN: dict[str, str] = {
-    "org.jetbrains.kotlin:kotlin-stdlib": "Apache-2.0",
-    "org.jetbrains.kotlinx:kotlinx-coroutines-android": "Apache-2.0",
-    "androidx.core:core-ktx": "Apache-2.0",
-    "androidx.activity:activity-compose": "Apache-2.0",
-    "androidx.lifecycle:lifecycle-runtime-ktx": "Apache-2.0",
-    "androidx.navigation:navigation-compose": "Apache-2.0",
-    "androidx.room:room-runtime": "Apache-2.0",
-    "androidx.room:room-ktx": "Apache-2.0",
-    "androidx.compose:compose-bom": "Apache-2.0",
-    "androidx.compose.ui:ui": "Apache-2.0",
-    "androidx.compose.material3:material3": "Apache-2.0",
-    "com.google.android.material:material": "Apache-2.0",
-    "junit:junit": "EPL-1.0",
-    "dev.detekt:detekt-gradle-plugin": "Apache-2.0",
-    "io.gitlab.arturbosch.detekt:detekt-gradle-plugin": "Apache-2.0",
-    "org.jlleitschuh.gradle:ktlint-gradle": "MIT",
-    "org.jetbrains.kotlinx:kover-gradle-plugin": "Apache-2.0",
-    "org.godotengine:godot": "MIT",
-    "androidx.fragment:fragment-ktx": "Apache-2.0",
-    "androidx.security:security-crypto": "Apache-2.0",
-}
-
 
 def modules() -> list[str]:
     """Return sorted Maven coordinates declared in the version catalog."""
@@ -84,43 +61,34 @@ def modules() -> list[str]:
     return sorted(set(modules))
 
 
-def bill_rows(path: pathlib.Path) -> list[tuple[str, str]]:
-    """Return component name and SPDX id pairs from a CycloneDX JSON bill."""
-    document = json.loads(path.read_text(encoding="utf-8"))
-    rows: list[tuple[str, str]] = []
-    for component in document.get("components", []):
-        name = str(component.get("bom-ref") or component.get("name") or "unknown")
-        licenses = component.get("licenses") or []
-        if not licenses:
-            rows.append((name, "UNKNOWN"))
-            continue
-        for entry in licenses:
-            license_node = entry.get("license") or entry.get("expression") or {}
-            if isinstance(license_node, str):
-                rows.append((name, license_node))
-                continue
-            rows.append((name, str(license_node.get("id") or license_node.get("name") or "UNKNOWN")))
-    return rows
+def scanned() -> list[tuple[str, str]]:
+    """Return the bill rows, or the catalog rows when no bill was built."""
+    if BILL.is_file():
+        print(f"SC-LIC-002 license scan ({BILL}):")
+        return bill_rows(BILL)
+    print("SC-LIC-001 license scan (version catalog):")
+    return [(module, KNOWN.get(module, "UNKNOWN")) for module in modules()]
+
+
+def violations(module: str, license_id: str) -> list[str]:
+    """Return why one component fails the deny or the allow list."""
+    found: list[str] = []
+    if license_id in DENY:
+        found.append(f"{module} uses denied license {license_id}")
+    if ALLOW and license_id not in ALLOW and license_id != "UNKNOWN":
+        found.append(f"{module} uses {license_id} which is outside the allow list")
+    return found
 
 
 def main() -> int:
     """Return 0 when no component uses a denied license."""
     denied: list[str] = []
-    if BILL.is_file():
-        print(f"SC-LIC-002 license scan ({BILL.relative_to(ROOT)}):")
-        pairs = bill_rows(BILL)
-    else:
-        print("SC-LIC-001 license scan (version catalog):")
-        pairs = [(module, KNOWN.get(module, "UNKNOWN")) for module in modules()]
-    for module, license_id in pairs:
+    for module, license_id in scanned():
         print(f"  {module}: {license_id}")
-        if license_id in DENY:
-            denied.append(f"{module} uses denied license {license_id}")
-        if ALLOW and license_id not in ALLOW and license_id != "UNKNOWN":
-            denied.append(f"{module} uses {license_id} which is outside the allow list")
+        denied.extend(violations(module, license_id))
+    for item in denied:
+        print(item, file=sys.stderr)
     if denied:
-        for item in denied:
-            print(item, file=sys.stderr)
         return 1
     print("no denied licenses")
     return 0

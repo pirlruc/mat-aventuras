@@ -33,6 +33,8 @@ if [[ -f local.properties ]] || [[ -n "${ANDROID_HOME:-}" ]]; then
         :app:testDebugUnitTest \
         :app:koverVerifyDebug \
         :app:lintDebug
+    # The build must also load the way Android Studio syncs it.
+    bash scripts/check-ide-sync.sh
 fi
 
 "$PY" scripts/verify-coverage.py

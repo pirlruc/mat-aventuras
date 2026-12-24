@@ -1,7 +1,5 @@
 package pt.mataventuras.domain.parent
 
-import pt.mataventuras.domain.voice.VoiceScripts
-
 /**
  * Why the PIN screen stays up. The app maps each value to strings.xml.
  */
@@ -29,11 +27,10 @@ sealed class PinGateResult {
     /** Gate opens. */
     data object Unlocked : PinGateResult()
 
-    /** Stay on the PIN screen. [speak] is pt-PT, or null when nothing is spoken. */
+    /** Stay on the PIN screen. */
     data class Stay(
         val notice: PinNotice,
         val remaining: Int = 0,
-        val speak: String? = null,
     ) : PinGateResult()
 }
 
@@ -67,9 +64,8 @@ class PinGate(
         val ui =
             when (result) {
                 PinResult.Correct -> PinGateResult.Unlocked
-                is PinResult.Incorrect ->
-                    PinGateResult.Stay(PinNotice.WRONG, result.remaining, VoiceScripts.WRONG_PIN)
-                is PinResult.Locked -> PinGateResult.Stay(PinNotice.LOCKED, speak = VoiceScripts.PIN_LOCKED)
+                is PinResult.Incorrect -> PinGateResult.Stay(PinNotice.WRONG, result.remaining)
+                is PinResult.Locked -> PinGateResult.Stay(PinNotice.LOCKED)
                 PinResult.InvalidFormat -> PinGateResult.Stay(PinNotice.FORMAT)
             }
         return ui to next

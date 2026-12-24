@@ -14,10 +14,6 @@ data class AdultChallenge(
     val product: Int
         get() = left * right
 
-    /** Stable id. Screens resolve `adult_prompt` instead of showing this value. */
-    val prompt: String
-        get() = "id:adult|$left|$right"
-
     companion object {
         /**
          * [left] is 10..99 and [right] is 2..9, so the product is not a sum a

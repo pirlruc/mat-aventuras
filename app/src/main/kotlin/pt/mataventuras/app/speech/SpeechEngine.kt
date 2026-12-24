@@ -5,9 +5,6 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.Voice
 import java.util.Locale
 import pt.mataventuras.app.entitlement.FamilySettings
-import pt.mataventuras.app.ui.languageSupported
-import pt.mataventuras.app.ui.packLine
-import pt.mataventuras.app.ui.shouldSpeak
 
 /**
  * On-device read-aloud for the selected language pack. A network voice is never used.
@@ -16,7 +13,8 @@ class SpeechEngine(
     context: Context,
     private val voiceLookup: (() -> Set<Voice>?)? = null,
     private val languageResult: ((TextToSpeech) -> Int)? = null,
-) : TextToSpeech.OnInitListener {
+) : TextToSpeech.OnInitListener,
+    Speaker {
     private val lines = context.applicationContext
     private var tts = TextToSpeech(lines, this)
     private var utterance = 0
@@ -37,7 +35,7 @@ class SpeechEngine(
         val queued = pending
         pending = null
         if (!ready) return
-        if (queued != null) speak(queued)
+        if (queued != null) say(queued)
     }
 
     /**
@@ -47,19 +45,18 @@ class SpeechEngine(
         ready = true
     }
 
-    /**
-     * Speaks [text] when an offline voice for the pack is ready.
-     */
-    fun speak(text: String) {
+    override fun say(text: String) = send(text, TextToSpeech.QUEUE_FLUSH)
+
+    override fun queue(text: String) = send(text, TextToSpeech.QUEUE_ADD)
+
+    /** A line sent before the voice is ready waits. Only the newest one does. */
+    private fun send(
+        text: String,
+        mode: Int,
+    ) {
         refreshLanguage()
-        val spoken = lines.packLine(text)
-        if (released) return
-        if (!ready) {
-            if (spoken.isNotBlank()) pending = spoken
-            return
-        }
-        if (!shouldSpeak(ready, spoken)) return
-        tts.speak(spoken, TextToSpeech.QUEUE_ADD, null, "mat-${utterance++}")
+        if (released || text.isBlank()) return
+        if (ready) tts.speak(text, mode, null, "mat-${utterance++}") else pending = text
     }
 
     /**
@@ -76,10 +73,8 @@ class SpeechEngine(
         tts = TextToSpeech(lines, this)
     }
 
-    /**
-     * Stops playback without shutting the engine down.
-     */
-    fun stop() {
+    override fun stop() {
+        pending = null
         if (released) return
         tts.stop()
     }
@@ -95,6 +90,10 @@ class SpeechEngine(
         tts.shutdown()
     }
 }
+
+/** True when the voice engine has the language on the device. */
+internal fun languageSupported(result: Int): Boolean =
+    result != TextToSpeech.LANG_MISSING_DATA && result != TextToSpeech.LANG_NOT_SUPPORTED
 
 /**
  * Voices from [read], or null when the engine cannot list them.

@@ -48,6 +48,14 @@ updates:
     multi-ecosystem-group: all-dependencies
     cooldown:
       default-days: 7
+  # The hash-locked gate tools of python-quality.yml. No git registry: a pip
+  # graph update fails with it attached.
+  - package-ecosystem: pip
+    directory: /.github/dependencies/python-gates
+    patterns: ["*"]
+    multi-ecosystem-group: all-dependencies
+    cooldown:
+      default-days: 7
   - package-ecosystem: docker
     directory: /.devcontainer
     patterns: ["*"]

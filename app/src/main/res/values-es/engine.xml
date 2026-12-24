@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="godot_exit">Salir</string>
+    <string name="godot_jump">Saltar</string>
+    <string name="godot_boost">Impulso</string>
+    <string name="godot_play">Jugar</string>
+    <string name="godot_won">¡Ganaste!</string>
+    <string name="godot_game_over">Fin del juego</string>
+    <string name="godot_off_track">¡Vuelve a la pista!</string>
+    <string name="godot_grew">¡Creciste!</string>
+    <string name="godot_powered">¡Transformado!</string>
+    <string name="godot_star">¡Estrella!</string>
+    <string name="godot_kart_hud" formatted="false">Flechas para girar · %s para acelerar\nPasa bajo la META\nVuelta %d de %d\nPuesto %d de %d\nArcos %d/%d%s</string>
+    <string name="godot_invaders_play" formatted="false">Desliza para mover · toca para lanzar\nNaves %d/%d\n%s</string>
+    <string name="godot_invaders_won" formatted="false">¡Ganaste!\nNaves %d/%d</string>
+    <string name="godot_climb_play" formatted="false">Flechas para andar. Salta para subir.\nLetras %d/5 · %s%s</string>
+    <string name="godot_climb_won">¡Ganaste!\nLetras 5/5</string>
+    <string name="godot_chomp_play" formatted="false">Pon el dedo donde quieras ir\nFaltan %d · %s%s</string>
+    <string name="godot_chomp_won">¡Ganaste!\nFaltan 0</string>
+    <string name="godot_runner_play" formatted="false">Flechas para andar. Salta.\nMonedas %d/%d%s</string>
+    <string name="voice_lets_play">¡Vamos a jugar un premio!</string>
+    <string name="voice_steer">Usa las flechas para girar y el botón naranja para acelerar. ¡Pasa bajo la META y adelanta a los otros!</string>
+    <string name="voice_jump">Usa las flechas para andar y el botón verde para saltar. ¡Recoge las monedas!</string>
+    <string name="voice_invaders">Tienes 5 vidas. Desliza para mover y toca para lanzar. ¡Acierta a todas las naves!</string>
+    <string name="voice_chomp">Tienes 3 vidas. Pon el dedo donde quieras ir y recoge todas las bolitas. ¡La estrella te da poderes!</string>
+    <string name="voice_climb">Tienes 3 vidas. Anda y salta para recoger las letras. Evita las pelotas. ¡La manzana te hace crecer!</string>
+    <string name="module_counting">Contar</string>
+    <string name="module_shapes">Formas</string>
+    <string name="module_numbers">Números</string>
+    <string name="module_addition">Sumar</string>
+    <string name="module_subtraction">Restar</string>
+    <string name="module_multiplication">Multiplicar</string>
+    <string name="module_division">Dividir</string>
+    <string name="module_logic">Lógica</string>
+    <string name="module_memory">Memoria</string>
+    <string name="module_letters">Letras</string>
+    <string name="module_words">Palabras</string>
+    <string name="module_odd_one">Cuál es diferente</string>
+    <string name="module_size">Grande y pequeño</string>
+    <string name="module_patterns">Patrones</string>
+    <string name="module_clock">Qué hora es</string>
+    <string name="module_money">Euros y céntimos</string>
+    <string name="module_sort">Colores y formas</string>
+    <string name="module_dots">Unir los puntos</string>
+    <string name="module_claps">Palmas</string>
+    <string name="module_shadow">Sombras</string>
+    <string name="module_fraction">Fracciones</string>
+    <string name="module_order">Hasta 100</string>
+    <string name="module_word_problem">Problemas</string>
+    <string name="module_tangram">Tangram</string>
+    <string name="module_spell">Sílabas</string>
+    <string name="prize_goal_runner">Corre y recoge las monedas.</string>
+    <string name="prize_goal_runner_gate">Entra por la puerta con la cuenta correcta.</string>
+    <string name="prize_goal_climb">Sube y recoge las letras.</string>
+    <string name="prize_goal_chomp">Recoge todas las bolitas.</string>
+    <string name="prize_goal_invaders">Acierta a todas las naves.</string>
+    <string name="prize_goal_kart">Pasa bajo la meta.</string>
+    <string name="prize_goal_balloons">Revienta los globos.</string>
+    <string name="prize_goal_fishing">Atrapa los peces.</string>
+    <string name="prize_goal_colouring">Pinta el dibujo.</string>
+    <string name="prize_goal_bubbles">Revienta las burbujas al ritmo.</string>
+    <string name="prize_goal_snake">Atrapa la respuesta correcta.</string>
+    <string name="prize_goal_breakout">Rompe los ladrillos.</string>
+    <string name="prize_goal_tower">Apila las piezas.</string>
+    <string name="prize_goal_fallback">Juega hasta el final.</string>
+    <string name="prize_controls_runner">Flechas para andar. Salta hacia arriba.</string>
+    <string name="prize_controls_runner_gate">Toca la puerta correcta.</string>
+    <string name="prize_controls_climb">Flechas para andar. Salta para subir.</string>
+    <string name="prize_controls_chomp">Pon el dedo donde quieras ir.</string>
+    <string name="prize_controls_invaders">Desliza para mover y toca para lanzar.</string>
+    <string name="prize_controls_kart">Flechas para girar. Botón naranja para acelerar.</string>
+    <string name="prize_controls_balloons">Toca un globo.</string>
+    <string name="prize_controls_fishing">Toca el pez.</string>
+    <string name="prize_controls_colouring">Toca un color y luego el dibujo.</string>
+    <string name="prize_controls_bubbles">Toca las burbujas.</string>
+    <string name="prize_controls_snake">Desliza para girar.</string>
+    <string name="prize_controls_breakout">Desliza para mover la barra.</string>
+    <string name="prize_controls_tower">Toca para soltar la pieza.</string>
+    <string name="prize_controls_fallback">Toca Jugar.</string>
+    <string name="prize_loading">Preparando el premio…</string>
+    <string name="prize_retry">Intentar otra vez</string>
+    <string name="prize_back">Volver</string>
+    <string name="prize_play">Jugar</string>
+    <string name="prize_timeout">El premio tardó.</string>
+</resources>

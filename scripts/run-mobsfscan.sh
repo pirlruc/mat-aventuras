@@ -1,51 +1,24 @@
 #!/usr/bin/env bash
-# Local/CI runner for MobSF's source scanner (mobsfscan).
-# Kotlin/Android SAST without Docker — same gate finsilo uses for mobile hardening.
+# Local run of the MobSF source scan of .github/workflows/android-mobsf.yml.
+# The lock and both checks come from the androiddevops commit this repository pins.
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-VERSION="1.0.0"
-LOCK_SHA="fb6651b3cd3246975df605e7000c4992d6b6a184"
-VENV="${TMPDIR:-/tmp}/mat-aventuras-mobsfscan-${VERSION}"
-OUT="${MOBSF_SARIF:-$ROOT/app/build/reports/mobsfscan.sarif}"
-mkdir -p "$(dirname "$OUT")"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "${ROOT}"
 
-install_mobsfscan() {
-    if python3 -m venv "$VENV" >/dev/null 2>&1; then
-        curl -fsSL \
-            -o "${VENV}/requirements-mobsfscan.txt" \
-            "https://raw.githubusercontent.com/pirlruc/androiddevops/${LOCK_SHA}/scripts/requirements-mobsfscan.txt"
-        "$VENV/bin/pip" install --disable-pip-version-check --require-hashes --no-deps \
-            -r "${VENV}/requirements-mobsfscan.txt"
-        echo "$VENV/bin/mobsfscan"
-        return
-    fi
-    echo "error: python3-venv is required so mobsfscan can be hash-pinned" >&2
-    exit 1
-}
+DEVOPS="$(bash scripts/fetch-ops.sh androiddevops)"
+VENV="${ROOT}/.ci-tools/mobsf-venv"
+OUT="${ROOT}/app/build/reports"
+mkdir -p "${OUT}"
 
-if [[ -x "$VENV/bin/mobsfscan" ]]; then
-    MOBSF="$VENV/bin/mobsfscan"
-elif command -v mobsfscan >/dev/null 2>&1; then
-    MOBSF="$(command -v mobsfscan)"
-else
-    MOBSF="$(install_mobsfscan)"
-fi
-if [[ ! -x "$MOBSF" ]]; then
-    echo "error: mobsfscan not installed at $MOBSF" >&2
-    exit 1
-fi
-cd "$ROOT"
-"$MOBSF" \
-    --type android \
-    --sarif \
-    -o "$OUT" \
-    --no-fail \
-    "$ROOT/app/src/main" \
-    "$ROOT/domain/src/main" \
-    "$ROOT/data/src/main"
-if [[ ! -s "$OUT" ]]; then
-    echo "error: mobsfscan wrote no SARIF (fail closed)" >&2
-    exit 1
-fi
-echo "Wrote $OUT"
-python3 "$ROOT/scripts/fail-on-sarif-severity.py" --min-severity high "$OUT"
+UV_PROJECT_ENVIRONMENT="${VENV}" uv sync --quiet --frozen --no-install-project \
+    --only-group mobsfscan --project "${DEVOPS}/scripts" --python 3.12
+# mobsfscan finds semgrep on PATH. Without it the scan passes with only the
+# rules that need no engine (CI-035).
+export PATH="${VENV}/bin:${PATH}"
+semgrep --version
+paths=(app/src/main domain/src/main data/src/main)
+mobsfscan --type android --json -o "${OUT}/mobsf.json" --no-fail "${paths[@]}"
+python3 "${DEVOPS}/scripts/check-mobsfscan-engine.py" "${OUT}/mobsf.json"
+mobsfscan --type android --sarif -o "${OUT}/mobsfscan.sarif" --no-fail "${paths[@]}"
+python3 "${DEVOPS}/scripts/fail-on-sarif-severity.py" --min-severity high \
+    "${OUT}/mobsfscan.sarif"

@@ -34,7 +34,7 @@ import org.robolectric.Shadows.shadowOf
 import pt.mataventuras.app.engine.EngineLauncher
 import pt.mataventuras.app.prize.ComposePrizeActivity
 import pt.mataventuras.app.prize.PrizeLimit
-import pt.mataventuras.app.prize.finishTower
+import pt.mataventuras.app.prize.startPlay
 import pt.mataventuras.app.ui.debugAnswerTag
 import pt.mataventuras.app.ui.lesson.ClockFace
 import pt.mataventuras.app.ui.lesson.LessonScreen
@@ -65,7 +65,6 @@ import pt.mataventuras.domain.parent.AdultChallenge
 import pt.mataventuras.domain.parent.PinGateResult
 import pt.mataventuras.domain.parent.PinNotice
 import pt.mataventuras.domain.prize.ComposePrize
-import pt.mataventuras.domain.prize.TowerDefence
 import pt.mataventuras.domain.voice.VoiceScripts
 import pt.mataventuras.plugin.RunnerPluginActivity
 
@@ -147,14 +146,6 @@ class DefectCoverageTest {
     }
 
     @Test
-    fun aWrongTowerIndexDoesNotFinish() {
-        val round = TowerDefence.round(Random(1))
-        var finished = false
-        finishTower(round, -1) { finished = true }
-        assertFalse(finished)
-    }
-
-    @Test
     fun clockFaceAndSizeMarkDrawWithoutTheAnswerWord() {
         assertEquals(3, clockHour("3:00"))
         assertEquals(12, clockHour("nope"))
@@ -183,6 +174,8 @@ class DefectCoverageTest {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val intent = ComposePrizeActivity.intent(context, ComposePrize.BALLOONS, limitSeconds = 30)
         val host = Robolectric.buildActivity(ComposePrizeActivity::class.java, intent).setup()
+        assertFalse(host.get().intent.hasExtra(PrizeLimit.EXTRA_DEADLINE))
+        startPlay(host.get())
         val deadline = host.get().intent.getLongExtra(PrizeLimit.EXTRA_DEADLINE, 0L)
         assertTrue(deadline > 0L)
         host.recreate()
@@ -199,6 +192,9 @@ class DefectCoverageTest {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val composeIntent = ComposePrizeActivity.intent(context, ComposePrize.BALLOONS, seed = 1L, limitSeconds = 1)
         val composeHost = Robolectric.buildActivity(ComposePrizeActivity::class.java, composeIntent).setup()
+        shadowOf(Looper.getMainLooper()).idleFor(1200, TimeUnit.MILLISECONDS)
+        assertFalse(composeHost.get().isFinishing)
+        startPlay(composeHost.get())
         shadowOf(Looper.getMainLooper()).idleFor(1200, TimeUnit.MILLISECONDS)
         assertTrue(composeHost.get().isFinishing || composeHost.get().isDestroyed)
 

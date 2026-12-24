@@ -35,7 +35,8 @@ import pt.mataventuras.app.engine.NativeKartHost
 import pt.mataventuras.app.engine.NativeRunnerHost
 import pt.mataventuras.app.engine.OffroadRacerLoop
 import pt.mataventuras.app.engine.Platformer2dLoop
-import pt.mataventuras.app.prize.BalloonPopScreen
+import pt.mataventuras.app.prize.PrizeCallbacks
+import pt.mataventuras.app.prize.PrizeScreen
 import pt.mataventuras.app.ui.home.HomeScreen
 import pt.mataventuras.app.ui.lesson.LessonScreen
 import pt.mataventuras.app.ui.lesson.paintCountDots
@@ -57,6 +58,8 @@ import pt.mataventuras.domain.model.ChildProfile
 import pt.mataventuras.domain.model.GeometricShape
 import pt.mataventuras.domain.model.LearningModule
 import pt.mataventuras.domain.model.Mascot
+import pt.mataventuras.domain.prize.ComposePrize
+import pt.mataventuras.domain.prize.PrizeSession
 import pt.mataventuras.domain.voice.VoiceScripts
 
 @RunWith(RobolectricTestRunner::class)
@@ -453,7 +456,11 @@ class GapCoverageTest {
                                     .AdultChallenge(12, 3),
                             adultHoldMs = 0,
                         )
-                    else -> BalloonPopScreen(kotlin.random.Random(1)) {}
+                    else ->
+                        PrizeScreen(
+                            PrizeSession(ComposePrize.BALLOONS, kotlin.random.Random(1)),
+                            PrizeCallbacks(),
+                        )
                 }
             }
         }

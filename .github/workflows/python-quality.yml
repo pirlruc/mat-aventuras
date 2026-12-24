@@ -1,16 +1,13 @@
-# pydevops python-quality. Pin is the peeled commit of annotated tag 3.10.1
-# (CI-018 / CI-034): uses: and devops_ref are the same SHA.
-# The reusable workflow does not accept a checkout token. When pydevops is
-# private again, this repository still needs Actions access so uses: can read
-# the workflow file. Fork pull requests are skipped: they have no secret.
-#
-# 3.10.1 runs the quality report as a module so a green gate finishes the job. This repo is
-# not an installable package, so installable_app is false.
-# This repo has Actions read on ci-lint and ci-python, so the job runs.
-# Fork pull requests are skipped.
-# A pull request or push runs the scan only when a Python file or a Python
-# tool config changes. python-gate still runs, so a skipped scan does not
-# leave a required check pending.
+# pydevops python-scripts, the reusable for flat scripts with no package
+# (PDO-SCRIPTS-001). python-quality.yml needs an installable uv project; this
+# repository has none. python-scripts holds each module to the coverage,
+# complexity, and maintainability floors and runs vulture and deptry. The pin is
+# the peeled commit of annotated tag 4.1.0; uses: and devops_ref are the same SHA
+# (CI-018 / CI-034). It reads no secret, so fork pull requests run it too.
+# The workflow and gate names are unchanged: python-gate is a required check.
+# A pull request or push runs the gates only when a file they read changes.
+# python-gate still runs, so a skipped run leaves no required check pending.
+# pip-audit and the mutation score run on the schedule in shared-ci.yml.
 name: python-quality
 
 on:
@@ -36,61 +33,37 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Detect Python changes
+      # The filters live once, in scripts/detect_changes.py (CI-044).
+      - name: Detect changes
         id: set
         env:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.base_ref }}
           BEFORE: ${{ github.event.before }}
-        run: |
-          set -euo pipefail
-          python=true
-          names=""
-          if [[ "${EVENT}" == "pull_request" ]]; then
-            python=false
-            git fetch --depth=1 origin "${BASE}"
-            names="$(git diff --name-only "origin/${BASE}...HEAD")"
-          elif [[ "${EVENT}" == "push" && "${BEFORE}" != 0000000000000000000000000000000000000000 ]]; then
-            python=false
-            names="$(git diff --name-only "${BEFORE}" HEAD)"
-          fi
-          if [[ "${python}" == "false" ]]; then
-            pattern='(^|/)[^/]+\.py$|(^|/)pyproject\.toml$|(^|/)requirements[^/]*\.txt$|(^|/)uv\.lock$|^\.bandit$|^\.python-version$|(^|/)(ruff\.toml|\.ruff\.toml|mypy\.ini|\.mypy\.ini|pytest\.ini|tox\.ini)$|^\.github/workflows/python-quality\.yml$'
-            if grep -Eq "${pattern}" <<<"${names}"; then
-              python=true
-            fi
-          fi
-          echo "python=${python}" >> "${GITHUB_OUTPUT}"
+        run: python3 scripts/detect_changes.py
 
   python-quality:
     needs: changes
-    if: needs.changes.outputs.python == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-    # Union of the job permissions in pydevops python-quality 3.10.1.
-    # contents: read checks out the repo. actions: write uploads artifacts.
-    # pull-requests: write posts the quality summary. The reusable dropped
-    # contents: write and security-events: write, so the caller does not grant them.
+    if: needs.changes.outputs.python == 'true'
     permissions:
       contents: read
-      actions: write
-      packages: read
-      pull-requests: write
-    uses: pirlruc/pydevops/.github/workflows/python-quality.yml@1ebe447374d2fb655ee35eff578117be0c110865 # 3.10.1
+    uses: pirlruc/pydevops/.github/workflows/python-scripts.yml@c062711dfefb96233b34f7ed4cd115f080213a96 # 4.1.0
     with:
-      strictness_level: Medium
-      docstring_format: Google
-      enable_dast: false
-      installable_app: false
-      working_directory: .
-      python_version: "3.13"
       devops_repository: pirlruc/pydevops
-      devops_ref: 1ebe447374d2fb655ee35eff578117be0c110865 # 3.10.1
-      app_install_command: >-
-        UV_PROJECT_ENVIRONMENT="${RUNNER_TEMP}/mat-venv" uv sync --all-groups --all-extras
-        && echo "${RUNNER_TEMP}/mat-venv/bin" >> "$GITHUB_PATH"
+      devops_ref: c062711dfefb96233b34f7ed4cd115f080213a96 # 4.1.0
+      python_version: "3.13"
+      locks: |
+        .github/dependencies/python-gates/tools.txt
+        requirements-ci.txt
+      # The vendored methodologies link linter keeps its own header and floors.
+      exclude: scripts/lint-doc-links.py
 
   python-gate:
     needs: [changes, python-quality]
-    if: always()
+    # CI-071: every result is named, so this job always runs and the step decides.
+    if: >-
+      always()
+      && contains(fromJSON('["success","skipped","failure","cancelled"]'), needs.python-quality.result)
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

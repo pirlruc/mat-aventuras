@@ -7,29 +7,30 @@
 
 guardrails:
   path: docs/guardrails
-  tag: "1.17.1"
-  sha: "8508e93691aa3c4f769ecc215ddc83ecf26e70b2"
+  tag: "1.23.0"
+  sha: "dbf920f7bdf22f763221895a05be995aa1bb6bc5"
 
 scaffold:
   path: .github/scaffold
-  tag: "1.14.3"
-  sha: "1fca8a3b79c10d38d5b39747d2363070a07503da"
+  tag: "1.23.0"
+  sha: "6147210a9d803e4d94833f325843cd50dc27fa9b"
 
 methodologies:
-  tag: "1.12.2"
+  tag: "1.19.0"
+  sha: "9f93dc94e5a2338e51556567500867d57d1344ee"
 
 androiddevops:
-  tag: "1.12.2"
-  sha: "ba380335ef20e4e8546e1b3112157c1c47cc09b9"
+  tag: "1.16.0"
+  sha: "e0ef65fcbcc7eb0aa18e573cdb1fa0b4ff71fbb8"
 
 commondevops:
-  tag: "v6.12.0"
-  sha: "ff65e7efbb7eea67bd659f886db0adb399f3a3f5"
+  tag: "v6.33.0"
+  sha: "f7932e71ccde0323e83423dc58a2633d8d1a6341"
 
 pydevops:
-  tag: "3.10.1"
-  sha: "1ebe447374d2fb655ee35eff578117be0c110865"
+  tag: "4.1.0"
+  sha: "c062711dfefb96233b34f7ed4cd115f080213a96"
 
 android_maestro:
   image: ghcr.io/pirlruc/android-maestro
-  digest: "sha256:aba49b8d5f8d87c291a6e6c59b9163d071ade024f85de61e87be1c9869b030da"
+  digest: "sha256:abf8d834ad340f53637cc17f26465ed9e9428b4a9c072773a3762e14bf194d83"

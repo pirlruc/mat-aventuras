@@ -6,8 +6,8 @@ import org.junit.Test
 class ChildNameTest {
     @Test
     fun dropsControlsCapsLengthAndKeepsAccents() {
-        assertEquals(ChildName.PLACEHOLDER, ChildName.sanitize("  \n\t "))
-        assertEquals(ChildName.PLACEHOLDER, ChildName.sanitize("\u0000"))
+        assertEquals("Friend", ChildName.sanitize("  \n\t ", "Friend"))
+        assertEquals("", ChildName.sanitize("\u0000"))
         assertEquals("Ana", ChildName.sanitize(" Ana\u0007 "))
         assertEquals("Ana", ChildName.sanitize("Ana\u202E"))
         assertEquals("Ana", ChildName.sanitize("A\u200Bna"))
