@@ -94,19 +94,15 @@ internal fun Resources.faceName(face: Face): String =
         is Face.Text -> face.value
         is Face.Label -> phrase(Phrase(face.id))
         is Face.Picture -> pictureName(face)
-        is Face.Dots ->
-            if (face.count ==
-                1
-            ) {
-                getString(R.string.face_dots_one)
-            } else {
-                getString(R.string.face_dots, face.count)
-            }
+        is Face.Dots -> dotsName(face.count)
         is Face.Swatch -> getString(PAINT_NAMES.getValue(face.paint))
         is Face.Shape -> shapeName(face)
         is Face.Clock -> getString(R.string.face_clock, shortHand(face.minutes), longHand(face.minutes))
         is Face.Pie -> getString(R.string.face_pie, face.filled, face.parts)
     }
+
+private fun Resources.dotsName(count: Int): String =
+    if (count == 1) getString(R.string.face_dots_one) else getString(R.string.face_dots, count)
 
 private fun Resources.pictureName(face: Face.Picture): String =
     if (face.size == 1f) face.emoji else getString(R.string.face_size, face.emoji, (face.size * 10).toInt())
