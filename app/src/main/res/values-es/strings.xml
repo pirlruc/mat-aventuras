@@ -72,10 +72,10 @@
     <string name="parent_accuracy">Precisión</string>
     <string name="parent_right_wrong">Bien / mal</string>
     <string name="parent_time">Tiempo</string>
-    <string name="parent_skill_line" formatted="false">%1$s: %2$d %%, %3$d bien, %4$s</string>
+    <string name="parent_skill_line" formatted="false">%1$s: %2$d\u00A0%%, %3$d bien, %4$s</string>
     <string name="parent_duration">%1$d min %2$d s</string>
     <string name="parent_needs_work">Para practicar más</string>
-    <string name="parent_needs_none" formatted="false">Nada por debajo del 70 % con respuestas suficientes.</string>
+    <string name="parent_needs_none" formatted="false">Nada por debajo del 70\u00A0% con respuestas suficientes.</string>
     <string name="parent_mastery">Mapa de dominio</string>
     <string name="parent_worksheet">Imprimir ficha</string>
     <string name="worksheet_title">Ficha de ejercicios</string>

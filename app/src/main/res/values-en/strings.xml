@@ -44,8 +44,8 @@
     <string name="rewards_rank">Place %1$d</string>
     <string name="parent_title">Parents’ area</string>
     <string name="parent_loading">Opening the parents’ area</string>
-    <string name="parent_hold">Hold here to continue</string>
-    <string name="parent_hold_reset">Hold here to reset the PIN</string>
+    <string name="parent_hold">Press and hold to continue</string>
+    <string name="parent_hold_reset">Press and hold to reset the PIN</string>
     <string name="parent_hold_done">Done. Now solve the sum.</string>
     <string name="parent_sum">What is %1$d × %2$d?</string>
     <string name="parent_answer">Answer</string>

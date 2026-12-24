@@ -55,6 +55,20 @@ class PhrasesTest {
         assertEquals("the default pack is european portuguese", base, packs.getValue("values-pt-rPT"))
     }
 
+    /** An ordinary space would let the mark start a line of its own. */
+    @Test
+    fun frenchKeepsItsMarksWithTheWord() {
+        val loose = packs.getValue("values-fr").filterValues { Regex(" [?!:;%]( |$|%)").containsMatchIn(it) }
+        assertEquals(emptyMap<String, String>(), loose)
+    }
+
+    /** The lessons of this pack pay in reais. */
+    @Test
+    fun theMoneySkillNamesTheMoneyOfThePack() {
+        assertTrue(PlayLanguage.PT_BR.price(100).startsWith("R$"))
+        assertTrue(packs.getValue("values-pt-rBR").getValue("module_money").startsWith("Reais"))
+    }
+
     @Test
     fun everyTranslationTakesTheSameArguments() {
         val slot = Regex("%(\\d+\\$)?[sd]")

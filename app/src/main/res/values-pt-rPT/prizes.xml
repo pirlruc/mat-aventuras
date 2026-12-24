@@ -6,7 +6,7 @@
     <string name="prize_card_colouring">Escolhe a tinta que eu disser. Depois toca na parte que brilha.</string>
     <string name="prize_card_bubbles">Rebenta as bolhas por ordem. Se tocares quando brilham, ganhas mais estrelas.</string>
     <string name="prize_card_snake">Faz a conta e leva a cobra até à maçã com a resposta. Usa as setas.</string>
-    <string name="prize_card_breakout">Mexe a barra para apanhar a bola. Parte só os blocos que eu pedir.</string>
+    <string name="prize_card_breakout">Move a barra para apanhar a bola. Parte só os blocos que eu pedir.</string>
     <string name="prize_card_tower">Os visitantes do espaço descem devagar. Faz a conta para os mandares para casa.</string>
     <string name="prize_card_runner">Faz a conta e toca na porta com a resposta. A raposa corre até lá.</string>
     <!-- The frame around every game. -->
@@ -42,8 +42,8 @@
     <string name="prize_ask_paint_body">Pinta o corpo de %1$s.</string>
     <string name="prize_ask_paint_tail">Pinta a cauda de %1$s.</string>
     <string name="prize_ask_paint_fin">Pinta a barbatana de %1$s.</string>
-    <string name="prize_ask_paint_wing">Pinta a asa que brilha de %1$s.</string>
-    <string name="prize_ask_paint_petal">Pinta a pétala que brilha de %1$s.</string>
+    <string name="prize_ask_paint_wing">Pinta de %1$s a asa que brilha.</string>
+    <string name="prize_ask_paint_petal">Pinta de %1$s a pétala que brilha.</string>
     <string name="prize_ask_paint_centre">Pinta o meio da flor de %1$s.</string>
     <string name="prize_colour_red">vermelho</string>
     <string name="prize_colour_blue">azul</string>

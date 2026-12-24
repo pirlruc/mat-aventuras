@@ -44,19 +44,19 @@
     <string name="rewards_rank">%1$dº lugar</string>
     <string name="parent_title">Área dos pais</string>
     <string name="parent_loading">A abrir a área dos pais</string>
-    <string name="parent_hold">Segura aqui para continuar</string>
-    <string name="parent_hold_reset">Segura aqui para repor o PIN</string>
+    <string name="parent_hold">Mantém premido para continuar</string>
+    <string name="parent_hold_reset">Mantém premido para repor o PIN</string>
     <string name="parent_hold_done">Já está. Agora resolve a conta.</string>
     <string name="parent_sum">Quanto é %1$d × %2$d?</string>
     <string name="parent_answer">Resposta</string>
     <string name="pin_label">PIN</string>
     <string name="pin_confirm">Confirma o PIN</string>
     <string name="pin_enter_ask">Introduz o PIN dos pais.</string>
-    <string name="pin_set_ask">Escolhe um PIN de quatro números.</string>
+    <string name="pin_set_ask">Escolhe um PIN de quatro dígitos.</string>
     <string name="pin_save">Guardar PIN</string>
     <string name="pin_enter">Entrar</string>
     <string name="pin_mismatch">Os dois PIN são diferentes.</string>
-    <string name="pin_four_digits">O PIN tem quatro números.</string>
+    <string name="pin_four_digits">O PIN tem quatro dígitos.</string>
     <string name="pin_locked">Demasiadas tentativas. Espera um minuto.</string>
     <string name="pin_wrong_remaining">PIN incorreto. Tentativas restantes: %1$d.</string>
     <string name="pin_missing">Não foi possível abrir. Tenta outra vez.</string>
@@ -72,10 +72,10 @@
     <string name="parent_accuracy">Precisão</string>
     <string name="parent_right_wrong">Certas / erradas</string>
     <string name="parent_time">Tempo</string>
-    <string name="parent_skill_line" formatted="false">%1$s: %2$d %%, %3$d certas, %4$s</string>
+    <string name="parent_skill_line" formatted="false">%1$s: %2$d\u00A0%%, %3$d certas, %4$s</string>
     <string name="parent_duration">%1$d min %2$d s</string>
     <string name="parent_needs_work">A praticar mais</string>
-    <string name="parent_needs_none" formatted="false">Nada abaixo de 70 % com respostas suficientes.</string>
+    <string name="parent_needs_none" formatted="false">Nada abaixo de 70\u00A0% com respostas suficientes.</string>
     <string name="parent_mastery">Mapa de domínio</string>
     <string name="parent_worksheet">Imprimir ficha</string>
     <string name="worksheet_title">Ficha de exercícios</string>

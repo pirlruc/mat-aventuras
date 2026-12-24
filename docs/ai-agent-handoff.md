@@ -3,7 +3,7 @@
 Living log for agents picking up work on this repository.
 
 **Last updated:** 2026-12-24
-**Last agent focus:** Round 12, version 0.11.1 (versionCode 14). 0.11.1 starts the Godot prizes again, which closed at once in the published 0.10.0 and 0.11.0. Five categories, a question director, new screens, new prize games, five languages, encrypted records, and a project that builds from Android Studio. Do not move an existing tag. A `workflow_dispatch` of `release.yml` must use `--ref` set to an existing tag, because `main` cannot deploy to the `release` environment.
+**Last agent focus:** Round 12, version 0.11.2 (versionCode 15). 0.11.2 corrects texts. 0.11.1 starts the Godot prizes again, which closed at once in the published 0.10.0 and 0.11.0. Five categories, a question director, new screens, new prize games, five languages, encrypted records, and a project that builds from Android Studio. Do not move an existing tag. A `workflow_dispatch` of `release.yml` must use `--ref` set to an existing tag, because `main` cannot deploy to the `release` environment.
 
 ---
 
@@ -297,4 +297,4 @@ python3 .github/scaffold/scripts/issues-sync.py --repo pirlruc/mat-aventuras --y
 3. Move to a newer Compose when the Android 37.1 SDK platform is installed.
 4. Watch CodeQL for Kotlin 2.5.
 
-*Last updated: 2026-12-24 (round 12, version 0.11.1).*
+*Last updated: 2026-12-24 (round 12, version 0.11.2).*

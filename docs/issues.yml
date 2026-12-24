@@ -2090,6 +2090,12 @@ milestones:
             verification:
               - Colours and type come from the theme, in light and dark
               - Roborazzi covers loading, empty, error, dark, and large font
+          - id: MAT-028-T5
+            status: done
+            title: Read and correct the texts of the five packs
+            verification:
+              - PhrasesTest checks the French spacing and the money of the Brazilian pack
+              - No text describes a prize in a way that the prize no longer works
 
       - id: MAT-029
         status: done

@@ -7,8 +7,8 @@
     <string name="play_count_ask">How many are there?</string>
     <string name="play_count_match">Where are there %1$s dots?</string>
     <string name="play_count_match_one">Where is there 1 dot?</string>
-    <string name="play_count_more">Where are there more dots?</string>
-    <string name="play_count_fewer">Where are there fewer dots?</string>
+    <string name="play_count_more">Which one has the most dots?</string>
+    <string name="play_count_fewer">Which one has the fewest dots?</string>
     <string name="play_number_find">Tap the number %1$s.</string>
     <string name="play_number_find_all">Find every number %1$s.</string>
     <string name="play_number_after">Which number comes after %1$s?</string>
@@ -99,11 +99,11 @@
     <string name="play_story_sub_coins">Marta has %1$s coins and spends %2$s. How many are left?</string>
     <string name="play_story_sub_cakes">There are %1$s cakes on the table. The friends eat %2$s. How many are left?</string>
     <string name="play_story_sub_cards">Tiago has %1$s cards and gives %2$s to his brother. How many are left?</string>
-    <string name="play_story_sub_bus">There are %1$s people on the bus and %2$s get off. How many stay?</string>
+    <string name="play_story_sub_bus">There are %1$s people on the bus and %2$s get off. How many are left?</string>
     <string name="play_story_mul_bags">There are %1$s bags with %2$s oranges each. How many oranges are there?</string>
     <string name="play_story_mul_frog">A frog makes %1$s jumps of %2$s metres. How many metres does it jump?</string>
     <string name="play_story_mul_tables">There are %1$s tables with %2$s chairs each. How many chairs are there?</string>
-    <string name="play_story_div_cookies">There are %1$s cookies for %2$s friends. How many does each one get?</string>
+    <string name="play_story_div_cookies">There are %1$s biscuits for %2$s friends. How many does each one get?</string>
     <string name="play_story_div_teams">There are %1$s children in teams of %2$s. How many teams are there?</string>
     <string name="play_story_div_frog">A frog travels %1$s metres in jumps of %2$s metres. How many jumps does it make?</string>
     <string name="play_letter_find">Tap the letter %1$s.</string>
@@ -111,7 +111,7 @@
     <string name="play_letter_first">Which letter does it start with?</string>
     <string name="play_letter_first_say">Which letter does %1$s start with?</string>
     <string name="play_letter_hole">Which letter is missing?</string>
-    <string name="play_letter_hole_say">Which letter is missing in %1$s?</string>
+    <string name="play_letter_hole_say">Which letter is missing from %1$s?</string>
     <string name="play_letter_after">Which letter comes after %1$s?</string>
     <string name="play_word_name">What word is this?</string>
     <string name="play_word_where">Read the word. Where is the picture?</string>
@@ -126,7 +126,7 @@
     <string name="category_young_memory">Memory</string>
     <string name="category_young_letters">Letters and sounds</string>
     <string name="category_older_numbers">Numbers and sums</string>
-    <string name="category_older_times">Times and share</string>
+    <string name="category_older_times">Multiply and divide</string>
     <string name="category_older_life">Everyday life</string>
     <string name="category_older_logic">Logic and shapes</string>
     <string name="category_older_words">Letters and words</string>
@@ -145,7 +145,7 @@
     <string name="badge_quick_calculator_how">Get 20 sums right.</string>
     <string name="badge_star_of_the_day">Star of the day</string>
     <string name="badge_star_of_the_day_how">Get at least 5 questions right with no mistakes.</string>
-    <string name="badge_marathoner">Marathoner</string>
+    <string name="badge_marathoner">Marathon runner</string>
     <string name="badge_marathoner_how">Play for 30 minutes in all.</string>
     <string name="avatar_starter">Explorer</string>
     <string name="avatar_runner">Runner</string>
