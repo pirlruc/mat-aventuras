@@ -19,28 +19,55 @@ dev = [
 
 [tool.uv]
 package = false
-# "7 days" needs uv >= 0.9.17. pydevops python-quality installs uv 0.6.9,
-# which only accepts a timestamp. This is the cutoff already in uv.lock.
-exclude-newer = "2026-09-23T00:49:53.710163131Z" # nosemgrep: uv-missing-dependency-cooldown
+# A rolling wait, not a date: python-scripts.yml installs the gate tools with
+# this setting, and a fixed date refuses every tool that is newer than it.
+exclude-newer = "7 days"
+
+# Gates of python-scripts.yml (pydevops). The scripts are flat files with their
+# tests beside them. scripts/lint-doc-links.py is the vendored methodologies copy
+# (its header names the revision), so it is not held to the authored floors.
+[tool.ruff]
+line-length = 100
+src = ["scripts"]
+target-version = "py312"
+extend-exclude = ["docs/guardrails", ".github/scaffold", "scripts/lint-doc-links.py"]
+
+[tool.ruff.lint]
+select = ["D", "E4", "E7", "E9", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+# PY-RUN-005: this repository runs mypy --strict, and no second type checker.
+[tool.mypy]
+strict = true
+files = ["scripts"]
+mypy_path = ["scripts"]
+exclude = ["lint-doc-links\\.py$"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["scripts"]
+pythonpath = ["scripts"]
 
-[tool.mypy]
-exclude = ["\\.venv", "docs/guardrails", "\\.github/scaffold"]
+[tool.coverage.run]
+branch = true
+source = ["scripts"]
+omit = ["scripts/test_*.py", "scripts/conftest.py", "scripts/lint-doc-links.py"]
 
-[tool.interrogate]
-exclude = ["docs/guardrails", ".github/scaffold", ".devops", "build"]
-
-[tool.pylint.main]
-ignore-paths = ["^docs/guardrails/", "^\\.github/scaffold/", "^\\.devops/", "^build/"]
-# scripts/ is inserted on sys.path before the doc_links import so the CLI can
-# run as a file. Pylint needs the same root to resolve those imports.
-source-roots = ["scripts"]
-
-[tool.pylint."messages control"]
-# The CLI inserts scripts/ on sys.path immediately before the import.
-disable = ["import-outside-toplevel"]
+[tool.coverage.report]
+exclude_also = ['if __name__ == "__main__":']
 
 [tool.pydoclint]
-exclude = "docs/guardrails|\\.github/scaffold|\\.devops|build"
+style = "google"
+arg-type-hints-in-docstring = false
+check-return-types = false
+
+[tool.deptry]
+# deptry leaves a tests/ folder out by default. The tests sit beside the
+# scripts here, so they are named instead.
+extend_exclude = [".*test_[^/]*\\.py", ".*conftest\\.py", ".*lint-doc-links\\.py"]
+known_first_party = ["detect_changes", "conftest"]
+
+[tool.deptry.per_rule_ignores]
+# The gate tools are installed from the hash-locked requirements, not imported.
+DEP002 = ["pytest-cov", "types-defusedxml", "types-pyyaml"]

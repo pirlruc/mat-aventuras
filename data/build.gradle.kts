@@ -45,17 +45,6 @@ kotlin {
     }
 }
 
-androidComponents {
-    beforeVariants { variant ->
-        if (variant.buildType == "release") {
-            (variant as com.android.build.api.variant.HasHostTestsBuilder)
-                .hostTests
-                .getValue(com.android.build.api.variant.HostTestBuilder.UNIT_TEST_TYPE)
-                .enable = false
-        }
-    }
-}
-
 detekt {
     buildUponDefaultConfig = true
     config.setFrom(rootProject.file("config/detekt.yml"))
@@ -79,6 +68,7 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.tink.android)
+    implementation(libs.sqlcipher.android)
     implementation(libs.kotlinx.coroutines.android)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
@@ -90,6 +80,7 @@ dependencies {
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.kotlinx.coroutines.android)
+    androidTestImplementation(libs.androidx.room.testing)
 }
 
 kover {
@@ -97,6 +88,9 @@ kover {
         filters {
             excludes {
                 classes("pt.mataventuras.data.BuildConfig")
+                // SQLCipher JNI calls: Robolectric cannot load libsqlcipher.so.
+                // Instrumented tests cover them on a schedule (KT-TEST-002).
+                classes("pt.mataventuras.data.cipher.*")
                 classes("pt.mataventuras.data.local.*_Impl")
                 classes("pt.mataventuras.data.local.*_Impl\$*")
             }

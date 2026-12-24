@@ -1,13 +1,13 @@
 # Architecture — Mat Aventuras
 
 Technical guide for the native Android educational math game.
-Methodology: [github-issue-adr @ 1.12.2](https://github.com/pirlruc/methodologies/tree/1.12.2/github-issue-adr).
-Decision record: Epics **MAT-001** and **MAT-003** in `docs/issues.yml` (no ADR markdown files).
-Guardrails pin: `docs/guardrails/` → [pirlruc/guardrails](https://github.com/pirlruc/guardrails) @ `1.17.1`.
-Scaffold pin: `.github/scaffold/` → [pirlruc/github-scaffold](https://github.com/pirlruc/github-scaffold) @ `1.14.3`.
+Methodology: [github-issue-adr @ 1.19.0](https://github.com/pirlruc/methodologies/tree/1.19.0/github-issue-adr).
+Decision record: Epics **MAT-001**, **MAT-003**, and **MAT-028** to **MAT-032** in `docs/issues.yml` (no ADR markdown files).
+Guardrails pin: `docs/guardrails/` → [pirlruc/guardrails](https://github.com/pirlruc/guardrails) @ `1.23.0`.
+Scaffold pin: `.github/scaffold/` → [pirlruc/github-scaffold](https://github.com/pirlruc/github-scaffold) @ `1.23.0`.
 
 Language split: **code, comments, KDoc, and this documentation are English**.
-**User-visible UI copy and TTS default to Portuguese from Portugal (pt-PT).** English, Spanish, French, and Brazilian Portuguese packs translate the same string ids. Arithmetic prompts built in the domain stay Portuguese.
+**User-visible UI copy and TTS default to Portuguese from Portugal (pt-PT).** English, Spanish, French, and Brazilian Portuguese packs translate the same string ids. The domain names a text by its id, so a question is in the chosen language as well.
 
 ## Decision (Y-statement)
 
@@ -88,20 +88,20 @@ but it is a worse fit for APK size, heap, and a local-only privacy policy.
 `local.properties` are missing, so a JDK-only runner can still gate `:domain`.
 When the Android SDK is present (local or CI), `scripts/verify-coverage.py`
 also gates `:data` and `:app` at the org 95% line and branch defaults.
-`:app` Kover skips `@Composable` functions and Compose/Activity generated
-lambdas (compiler restart-group branches). Screen rules live in `UiLogic`
-and stay inside the 95% gate. There is no coverage deviation.
+Composable functions count in both. What a screen decides lives outside the
+composable (`LessonState`, `ParentGateState`, `PrizeViewModel`). There is no
+coverage deviation.
 
 ## Parent mastery and worksheets
 
 The parent dashboard, still behind the PIN gate, reads the on-device
 `ParentAnalytics` summary. It does not add a store. Each module row is
-labelled with the Portuguese Aprendizagens Essenciais 1.º ciclo topic that
+labelled with the Aprendizagens Essenciais 1.º ciclo topic that
 module already teaches. The cell colour and its text name the mastery band:
 below 50, 50–79, or 80 or above. A profile with no sessions shows an empty
 state.
 
-`Worksheets.build` draws one exercise per module from the existing generators.
+`Worksheets.build` draws one question per skill from the same games as the lessons.
 The same seed repeats the same list. The app writes that list with
 `android.graphics.pdf.PdfDocument` and the parent saves it through
 `ACTION_CREATE_DOCUMENT`. No storage permission is added.
@@ -120,7 +120,7 @@ prize variant comes from the device date (`SeasonalCalendar`) and is
 stable for that date. The Godot runner reads the theme extra. Bundled
 string packs are `pt-PT` (default), `en`, `es`, `fr`, and `pt-BR`
 (`locales_config.xml`). The language picker is behind the parent PIN and
-covers Godot HUD strings. Read-aloud uses `android.speech.tts.TextToSpeech`
+covers questions, word lists, and Godot labels. Read-aloud uses `android.speech.tts.TextToSpeech`
 with a `TTS_SERVICE` queries intent. If no offline voice is installed,
 read-aloud is skipped. The app still declares no `INTERNET` permission.
 
@@ -166,14 +166,24 @@ so physics is unit-tested without an emulator.
 All user data stays on the device. The app declares **no `INTERNET`
 permission**. No Retrofit, Firebase, or Play Games.
 
-### Room schema (`mat_aventuras.db`, version 4)
+### Encrypted records (`mat_aventuras_enc.db`, schema version 4)
 
 | Table | Role |
 | --- | --- |
 | `profiles` | Child profile: name, `AgeBand`, mascot code, avatar, points, prize time limit |
-| `sessions` | Lesson session: module, hits, misses, duration |
+| `sessions` | One row per skill of a lesson: hits, misses, duration |
 | `badges` | Unique `(profileId, code)` badges |
 | `avatars` | Unique `(profileId, avatarId)` unlocks |
+
+The file is a SQLCipher database. Its key is 32 random bytes, wrapped by an
+AES-GCM key that never leaves the Android Keystore. Releases up to 0.10.0 kept a
+plain `mat_aventuras.db`. `RecordMigrator` copies it on the first start, checks
+the rows, and only then removes it. A start that is cut off begins again, because
+the plain file is the truth until the copy is checked.
+
+When the key is gone, the records cannot be read by anybody. The child sees a
+card that asks for a grown-up. The parent can try again, or erase and start over
+behind the adult check. Nothing is erased without that choice.
 
 Leaderboard is a query: profiles ordered by points, then average
 accuracy from sessions (`LeaderboardCalculator`).
@@ -195,25 +205,36 @@ backup and device-to-device transfer cannot copy profiles or the PIN hash.
 - Unlock is a single locked read-modify-write so concurrent taps cannot skip lockout
 - Godot `change_scene_to_file` paths are allowlisted to packaged prize scenes per engine kind
 
-## UI/UX (pt-PT)
+## Lessons
 
-Visible copy, TTS, and spoken prompts are Portuguese from Portugal
-(`tu`, *ecrã*, *aplicação*, *classificação*, *retângulo*). Locale:
-`pt-PT` (`res/xml/locales_config.xml`). TTS uses `Locale.forLanguageTag("pt-PT")`.
-Identifiers for those strings (`VoiceScripts.WELL_DONE`, resource names)
-are English.
+Home shows five categories per age band (`PlayCategory`). A category mixes
+several `LearningModule` skills. The skill stays the stored key, so the parent
+report, the badges, and progress from earlier versions did not change.
 
-### Age-adaptive tokens (`tokensFor`)
+`SessionDirector` deals the questions. Every game type of the category goes in a
+bag once. A type rests across the edge of two bags, and a question that was asked
+within the last twenty is drawn again. Property tests hold these rules.
+
+Every game is a `Play`, and every answer is a tap on an index. Touch, TalkBack,
+the hint, and the tests use that one path. `LessonState` keeps the board and
+survives a rotation. `LessonLedger` saves each answer when it is given.
+
+## Screens
+
+Texts come from the language packs. Colours, type, and shapes come from
+`MatAventurasTheme`, in light and dark. No screen sets a colour or a sentence of
+its own; `scripts/check-hardcoded-ui.py` fails on a sentence.
 
 | | 3–5 | 6–8 |
 | --- | --- | --- |
-| Min tap target | 88 dp | 56 dp |
-| Title | 34 sp | 26 sp |
-| Navigation | icons + voice | labelled buttons |
-| Exit confirm | no | yes |
-| Palette ground | cream `#FFF8E1` | sky `#E3F2FD` |
+| Question | read aloud, short text | read aloud and written |
+| Sudoku | one to three empty cells in a 4 × 4 grid | four or more empty cells, and 6 × 6 as the child goes on |
+| Wrong answer | no points lost | two points lost |
+| Exit confirm | yes | yes |
 
 Colour is never the only signal: shapes have names and silhouettes.
+`ScreenshotTest` keeps a picture of each screen for loading, error, dark, large
+text, and landscape, and `verifyRoborazziDebug` compares them.
 
 ### Mascots (inspired-by, no trademarks)
 
@@ -225,38 +246,26 @@ Colour is never the only signal: shapes have names and silhouettes.
 | `brave_plumber` | Canalizador Valente | add/sub |
 | `mischievous_alien` | Extraterrestre Travesso | multiply, divide |
 
-### Theme and icon
+### Icon
 
-Primary `#1565C0`, accent `#FB8C00`, mascot colours as identity chips.
-App icon: gold star inside an orange reward ring, with a small hedgehog,
-on a royal-blue adaptive background (`drawable-nodpi/ic_launcher_foreground`
-plus `mipmap-anydpi-v26`). Marketing asset: `docs/branding/app-icon.png`.
+A gold star inside an orange reward ring, with a small hedgehog, on a royal-blue
+adaptive background (`drawable-nodpi/ic_launcher_foreground` plus
+`mipmap-anydpi-v26`). Marketing asset: `docs/branding/app-icon.png`.
 
-The entry screen (`AgeSelectionScreen`) shows that icon, the title
-**Mat Aventuras**, a short pt-PT description, age-band previews, and an
-optional “Continuar como …” shortcut for the last child on the device.
+### Prizes
 
-### Curriculum
+A prize opens every 5, 10, or 15 solved questions (`RewardsEngine`). The default
+is 10. A miss does not reset the count. Finishing a prize awards 15 points.
 
-Home is a module grid (not numbered campaign levels). Each module is an
-infinite generator. A parent prize opens every 5, 10, or 15 finished
-activities (`RewardsEngine`). The default is 10. A miss does not reset
-the count.
-Finishing a reward Activity awards 15 bonus points on the last profile.
-
-| Band | Lessons (Compose, mascot-hosted) | Reward mini-game |
+| Band | Godot prizes | Compose prizes |
 | --- | --- | --- |
-| **3–5** | Counting, shapes, numbers, addition, logic, memory, letters, odd one out, size, patterns | 2D runner, letter-climb, maze, balloon pop |
-| **6–8** | Numbers, addition, subtraction, multiplication, exact division, logic, memory, letters, words, clock, money | Those 2D prizes, invaders, the kart race, and the answer snake |
+| **3–5** | runner, letter climb, maze | balloons, fishing, painting, bubbles |
+| **6–8** | runner, letter climb, maze, invaders, kart race | snake, breakout, tower, number gates |
 
-Both age bands confirm before leaving a lesson (`VoiceScripts.confirmExit`).
-Ages 3–5 see "Quadrado mágico" on the number square. A finished reward returns `RESULT_FINISHED`;
-the host speaks a pt-PT line and applies bonus points.
-
-`BandDifficulty.forAge` picks the ranges. Ages 3–5 stay on numbers 0–9,
-sums up to 10, and logic steps of 1 or 2. Ages 6–8 use numbers up to 100,
-addition from 12, and the longer step lists. NUMBERS sudoku stays the
-small board on both bands.
+`PrizeOffers` and `PrizeBag` offer every prize of the band before one comes
+again. The eight Compose prizes run on one frame: a card, a countdown, rounds, a
+pause, and a win card. A wrong touch never ends a game. Their rules are in
+`:domain` `prize/`, and all numbers are in `prize-tuning.json`.
 
 ## Testing policy (KT-TEST-003)
 
@@ -269,16 +278,15 @@ small board on both bands.
 
 ## Guardrails
 
-Pinned at `docs/guardrails/` (tag `1.17.1`) and `.github/scaffold/` (tag `1.14.3`),
-the same two submodules [commondevops](https://github.com/pirlruc/commondevops)
-uses. CI inits `docs/guardrails` with `GUARDRAILS_READ_TOKEN`
-(`scripts/checkout-guardrails.sh`). Push to `main` fails closed when that
-secret is missing. Other events, including Dependabot, skip and keep
-`config/kotlin.thresholds.yml` (CI-022 / CI-024). Submodule SHAs must match
-`docs/companion-pins.yml` (SC-DEP-004). Sync scaffold files with
+Pinned at `docs/guardrails/` and `.github/scaffold/`, the same two submodules
+[commondevops](https://github.com/pirlruc/commondevops) uses. The versions are
+in `docs/companion-pins.yml`, and submodule SHAs must match it (SC-DEP-004). CI
+inits `docs/guardrails` with `GUARDRAILS_READ_TOKEN`
+(`scripts/checkout-guardrails.sh`). Push to `main` fails closed when that secret
+is missing. Other events, including Dependabot, skip and keep
+`config/kotlin.thresholds.yml` (CI-022 / CI-024). Sync scaffold files with
 `.github/scaffold/scripts/sync-templates.sh`. Synced rules are the scaffold
-contract; do not hand-edit them. This repo's own docs cite methodologies
-`1.12.2`.
+contract; do not hand-edit them.
 
 Departures that are not lowered numbers live in `docs/guardrail-deviations.yml`
 and render into Epic MAT-006. Coverage floors stay at 95.
@@ -296,40 +304,23 @@ The release APK job builds the CycloneDX bill (MAT-006-T3).
 
 ### Shared CI jobs
 
-`.github/workflows/shared-ci.yml` calls commondevops at peeled commit
-`ff65e7efbb7eea67bd659f886db0adb399f3a3f5` (annotated tag `v6.12.0`). `uses:`
-and `scripts_ref` are that same SHA (CI-018 / CI-034). A `uses:` line cannot
-carry a PAT. When an ops repo is private, this public repo still needs
-Actions access to read the workflow file. Once androiddevops is private, a
-public caller cannot use those workflows and must vendor the pinned file.
+Every `uses:` line and its `scripts_ref` name one commit (CI-018 / CI-034). The
+versions are in `docs/companion-pins.yml`. A `uses:` line cannot carry a PAT, so
+if an ops repo becomes private, this public repo must vendor the pinned file.
 
-`ci.yml` always runs `quality`. Gradle, CodeQL, and MobSF are separate
-workflows (`android-gradle.yml`, `android-codeql.yml`, `android-mobsf.yml`).
-Each skips a pull request that does not touch `app/`, `data/`, `domain/`,
-`gradle/`, or `scripts/`. They call androiddevops `1.12.2`
-(`ba380335ef20e4e8546e1b3112157c1c47cc09b9`). The release APK job sets
-`sbom: true`; the CycloneDX file rides in that artifact, and the publish
-job sets `attach_sbom: false`. Each file has its own `name` because the
-reusables lock `format(github.workflow, github.ref)`.
-Fork pull requests skip the reusable jobs that need a secret.
+`ci.yml` always runs `quality`. Gradle, CodeQL, and MobSF are separate workflows
+that skip a pull request without a change they read. Each ends in a `*-gate` job
+that always reports, so a skipped or failed run is visible. Each file has its own
+`name` because the reusables lock `format(github.workflow, github.ref)`. Fork
+pull requests skip the reusable jobs that need a secret.
 
 | Ops repo | Reuse here |
 | --- | --- |
-| commondevops `common-infra-lint` | Called from `shared-ci.yml` (actionlint, shellcheck, zizmor) on `ci-lint`. No Dockerfile under `docker/`, so hadolint no-ops. |
-| commondevops `common-doc-verify` | Called with the caller YAML list, link lint, and markdownlint. |
-| commondevops `common-scaffold-verify` | Called. In-repo `scripts/validate-issues.py` still runs on the quality job. |
-| commondevops `common-secrets-sast` | Called with `semgrep_config: p/kotlin` on `ci-lint`. The workflow also loads `.semgrep.yml` when that file exists. |
-| commondevops `common-supply-chain` | Called (Syft directory, Grype, Trivy fs). The APK bill is the androiddevops CycloneDX job, because dex has no Maven coordinates. |
-| commondevops `common-pins-verify` | Called. `scripts/check-submodule-pins.sh` asserts the gitlinks. |
-| commondevops `common-scorecard` | Called with `blocking: false` and `publish_results: false`. |
-| commondevops `common-token-audit` | Called from `shared-ci.yml`. `scripts_ref` matches the `uses:` SHA. `GITHUB_TOKEN` is the checkout token. |
-| commondevops `common-threshold-drift` | Called with `scripts/check-threshold-drift.sh`. Missing `doc_coverage` is allowed. |
-| commondevops `common-dependency-review` | Called from `ci.yml` on pull requests with `fail_on_severity: high`. |
-| commondevops `common-release` | Called from `release.yml` after `android-release-apk`. The release artifact is `android-release-apk`. The job selects the `release` environment. |
-| androiddevops | Gradle, CodeQL, MobSF, the emulator, and `android-release-apk` stay on tag `1.12.2` (`ba380335ef20e4e8546e1b3112157c1c47cc09b9`). The release job sets `sbom: true` and selects the `release` environment. Local device flows use `ghcr.io/pirlruc/android-maestro` at the digest in `docs/companion-pins.yml`. |
-| containerdevops | No production image or Compose stack. |
-| cppdevops | No C++ sources. Godot gameplay is GDScript plus the Kotlin simulation. |
-| pydevops `python-quality` | Caller is `python-quality.yml` at peeled commit `1ebe447374d2fb655ee35eff578117be0c110865` (annotated tag `3.10.1`). `installable_app` is false. This repo has Actions read on `ci-lint` and `ci-python`, so the job runs. |
+| commondevops | Infra lint, document and link checks, scaffold and pin checks, secrets and SAST, supply chain, Scorecard, token audit, threshold drift, policy, deviation reminder, end-of-life watch, dependency review, suppression diff, DCO, artifact sweep, release signing, and release verification |
+| androiddevops | Gradle, CodeQL, MobSF, the emulator, and the release APK with its CycloneDX bill. Local device flows use `ghcr.io/pirlruc/android-maestro` |
+| pydevops | `python-scripts` for the files in `scripts/` |
+| containerdevops | No production image or Compose stack |
+| cppdevops | No C++ sources |
 
 Scheduled security jobs run on the 1st and the 15th so the gap stays inside
 `security_rescan_interval_days` (CI-029).
@@ -338,12 +329,12 @@ Local parity (CI-008):
 
 ```bash
 bash scripts/check-ci-local.sh
-bash scripts/check-ci-docker.sh
 bash scripts/check-godot.sh
 ```
 
-`check-ci-local.sh` runs the host linters it finds, then `scripts/ci-local.sh`
-for KDoc, licenses, privacy, and Gradle. Docker covers the linters that are
+`check-ci-local.sh` runs the shared workflows with the inputs of their callers,
+then the Python, Godot, and MobSF checks, then `scripts/ci-local.sh` for KDoc,
+licences, privacy, and Gradle. Docker covers the linters that are
 not on the host.
 
 Issue sync (write token):
@@ -364,8 +355,8 @@ There is no remote endpoint, so certificate pinning does not apply.
 
 | Group | Claim |
 | --- | --- |
-| MASVS-STORAGE | Profiles, sessions, badges, and avatars stay in the app sandbox. `allowBackup` is false and the data-extraction rules exclude databases, shared preferences, and files. |
-| MASVS-CRYPTO | The parent PIN is a PBKDF2-HMAC-SHA256 hash with a 16-byte salt. The record is sealed with a Keystore AES-GCM key. A hash stored by the old EncryptedSharedPreferences file is copied across on the next unlock. A Keystore failure fails closed. New hashes use 600000 iterations; an older hash is replaced when the correct PIN unlocks. |
+| MASVS-STORAGE | Profiles, sessions, badges, and avatars are in an encrypted database in the app sandbox (APP-PII-001). `allowBackup` is false and the data-extraction rules exclude databases, shared preferences, and files. |
+| MASVS-CRYPTO | The records use SQLCipher (AES-256) with a random key wrapped by a Keystore AES-GCM key. The parent PIN is a PBKDF2-HMAC-SHA256 hash with a 16-byte salt. The record is sealed with a Keystore AES-GCM key. A hash stored by the old EncryptedSharedPreferences file is copied across on the next unlock. A Keystore failure fails closed. New hashes use 600000 iterations; an older hash is replaced when the correct PIN unlocks. |
 | MASVS-AUTH | The parent area asks for a 4-digit PIN. Five failures lock the check for 60 seconds. Comparison is constant-time. |
 | MASVS-NETWORK | The merged manifest removes `INTERNET`. `usesCleartextTraffic` is false. The app has no remote API. |
 | MASVS-PLATFORM | Reward activities are not exported. The launcher is exported because it is the MAIN activity. Godot's `FileProvider` and `ProcessPhoenix` are removed at merge. The app does not use a WebView. `MainActivity` stays `singleInstance` so a reward process can deliver a restart extra to the existing launcher instead of stacking a second task. Engine activities stay `singleInstance` so a dying process cannot relaunch itself. |

@@ -1,8 +1,6 @@
 package pt.mataventuras.app.engine
 
 import android.app.Activity
-import android.graphics.Color
-import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -10,7 +8,6 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
-import android.widget.TextView
 import pt.mataventuras.app.DEBUG_WIN_TAG
 import pt.mataventuras.app.R
 import pt.mataventuras.app.debugInstantWin
@@ -20,7 +17,7 @@ import pt.mataventuras.app.ui.prizeGoal
 import pt.mataventuras.app.ui.prizeIntro
 
 /**
- * Spoken goal and controls. [Jogar] dismisses the card. The game keeps loading underneath.
+ * Spoken goal and controls. The play button removes the card. The game keeps loading underneath.
  */
 internal object PrizeIntro {
     private const val ROOT: String = "prize-intro"
@@ -39,24 +36,30 @@ internal object PrizeIntro {
     }
 
     /**
-     * Shows the card on the window decor when this is a real device.
-     * Robolectric skips it so unit tests can reach the canvas.
+     * Shows the card on the window decor when this is a real device. [onPlay]
+     * runs when the child starts. Robolectric skips the card and starts at once,
+     * so unit tests can reach the canvas.
      */
     fun attach(
         activity: Activity,
         scene: String,
         embed: Boolean = GodotRuntime.shouldEmbed(),
+        onPlay: () -> Unit = {},
         onDebugWin: (() -> Unit)? = null,
     ) {
-        if (!embed) return
+        if (!embed) return onPlay()
         val decor = activity.window.decorView as ViewGroup
         if (decor.findViewWithTag<View>(ROOT) != null) return
         val speech = SpeechEngine(activity)
         sessions[activity] = speech
-        val card = card(activity, scene, onDebugWin)
+        val card =
+            card(activity, scene) {
+                onPlay()
+                if (onDebugWin != null) showDebugWin(activity, onDebugWin)
+            }
         card.addOnAttachStateChangeListener(releaseWhenDetached(activity))
         decor.addView(card)
-        speech.speak(activity.prizeIntro(scene))
+        speech.say(activity.prizeIntro(scene))
     }
 
     private fun releaseWhenDetached(activity: Activity): View.OnAttachStateChangeListener =
@@ -73,35 +76,47 @@ internal object PrizeIntro {
     private fun card(
         activity: Activity,
         scene: String,
-        onDebugWin: (() -> Unit)?,
+        onPlay: () -> Unit,
     ): LinearLayout {
+        val colours = HostViews.colours(activity)
+        val space = HostViews.dp(activity, 24)
         val root =
             LinearLayout(activity).apply {
                 tag = ROOT
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                setBackgroundColor(Color.WHITE)
-                setPadding(48, 48, 48, 48)
+                isClickable = true
+                background = HostViews.round(activity, colours.surface, 32)
+                elevation = space.toFloat()
+                setPadding(space, space, space, space)
                 layoutParams =
-                    FrameLayout.LayoutParams(
-                        FrameLayout.LayoutParams.WRAP_CONTENT,
-                        FrameLayout.LayoutParams.WRAP_CONTENT,
-                        Gravity.CENTER,
-                    )
+                    FrameLayout
+                        .LayoutParams(
+                            FrameLayout.LayoutParams.WRAP_CONTENT,
+                            FrameLayout.LayoutParams.WRAP_CONTENT,
+                            Gravity.CENTER,
+                        ).apply { setMargins(space, space, space, space) }
             }
-        root.addView(line(activity, activity.prizeGoal(scene), 28f))
-        root.addView(line(activity, activity.prizeControls(scene), 22f))
-        val play =
-            Button(activity).apply {
-                text = activity.getString(R.string.godot_play)
-                setOnClickListener {
-                    (root.parent as? ViewGroup)?.removeView(root)
-                    if (onDebugWin != null) showDebugWin(activity, onDebugWin)
-                }
-            }
-        root.addView(play)
+        val goal = HostViews.line(activity, 26f, colours.onSurface, bold = true)
+        val controls = HostViews.line(activity, 20f, colours.onSurfaceVariant)
+        val play = HostViews.button(activity, colours.primary, colours.onPrimary)
+        goal.text = activity.prizeGoal(scene)
+        controls.text = activity.prizeControls(scene)
+        controls.setPadding(0, space / 2, 0, space)
+        play.text = activity.getString(R.string.godot_play)
+        play.setOnClickListener {
+            (root.parent as? ViewGroup)?.removeView(root)
+            onPlay()
+        }
+        listOf(goal, controls, play).forEach { root.addView(it, wrapped()) }
         return root
     }
+
+    private fun wrapped() =
+        LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+        )
 
     internal fun showDebugWin(
         activity: Activity,
@@ -136,16 +151,4 @@ internal object PrizeIntro {
             ),
         )
     }
-
-    private fun line(
-        activity: Activity,
-        text: String,
-        sizeSp: Float,
-    ): TextView =
-        TextView(activity).apply {
-            this.text = text
-            setTextColor(Color.BLACK)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
-            gravity = Gravity.CENTER
-        }
 }

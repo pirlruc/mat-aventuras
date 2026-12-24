@@ -3,6 +3,7 @@ package pt.mataventuras.app.entitlement
 import android.app.Activity
 import android.content.Context
 import android.os.LocaleList
+import androidx.core.content.edit
 import java.util.Locale
 import pt.mataventuras.app.BuildConfig
 import pt.mataventuras.domain.entitlement.Entitlements
@@ -59,7 +60,7 @@ class FamilySettings(
      * Stores [theme] before the next prize starts.
      */
     fun saveTheme(theme: WorldTheme) {
-        prefs.edit().putString(THEME, theme.name).commit()
+        prefs.edit(commit = true) { putString(THEME, theme.name) }
     }
 
     /**
@@ -71,7 +72,7 @@ class FamilySettings(
      * Stores [tag] for the next composition and the Godot process.
      */
     fun saveLanguage(tag: String) {
-        prefs.edit().putString(LANGUAGE, LanguagePacks.canonical(tag)).commit()
+        prefs.edit(commit = true) { putString(LANGUAGE, LanguagePacks.canonical(tag)) }
     }
 
     private companion object {

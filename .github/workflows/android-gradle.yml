@@ -1,7 +1,6 @@
 name: android-gradle
 
-# Own workflow name so androiddevops 1.12.0 locks android-gradle-<ref>
-# instead of sharing one group with CodeQL, MobSF, and the APK bill.
+# Own workflow name, so each androiddevops caller has its own concurrency group.
 
 on:
   push:
@@ -25,41 +24,31 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Detect code changes
+      # The filters live once, in scripts/detect_changes.py (CI-044).
+      - name: Detect changes
         id: set
         env:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.base_ref }}
-        run: |
-          set -euo pipefail
-          code=true
-          if [[ "${EVENT}" == "pull_request" ]]; then
-            code=false
-            git fetch --depth=1 origin "${BASE}"
-            names="$(git diff --name-only "origin/${BASE}...HEAD")"
-            pattern='^(app|data|domain|gradle|scripts)/|^(build|settings)\.gradle\.kts$|^gradle\.properties$|^libs/'
-            if grep -Eq "${pattern}" <<<"${names}"; then
-              code=true
-            fi
-          fi
-          echo "code=${code}" >> "${GITHUB_OUTPUT}"
+          BEFORE: ${{ github.event.before }}
+        run: python3 scripts/detect_changes.py
 
   android:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     permissions:
       contents: read
-    uses: pirlruc/androiddevops/.github/workflows/android-gradle-ci.yml@ba380335ef20e4e8546e1b3112157c1c47cc09b9 # 1.12.2
+    uses: pirlruc/androiddevops/.github/workflows/android-gradle-ci.yml@e0ef65fcbcc7eb0aa18e573cdb1fa0b4ff71fbb8 # 1.16.0
     with:
-      scripts_ref: ba380335ef20e4e8546e1b3112157c1c47cc09b9 # 1.12.2
+      scripts_ref: e0ef65fcbcc7eb0aa18e573cdb1fa0b4ff71fbb8 # 1.16.0
       validate_wrapper: true
       gradle_tasks: >-
         :domain:ktlintCheck :domain:detekt :domain:test :domain:koverXmlReport :domain:koverVerify
         :data:ktlintCheck :data:detekt :data:testDebugUnitTest :data:koverXmlReportDebug :data:koverVerifyDebug
-        :app:ktlintCheck :app:detekt :app:testDebugUnitTest :app:koverXmlReportDebug :app:koverVerifyDebug
+        :app:ktlintCheck :app:detekt :app:verifyRoborazziDebug :app:koverXmlReportDebug :app:koverVerifyDebug
         :app:lintDebug
         cyclonedxBom
-      pre_command: bash scripts/checkout-guardrails.sh
+      pre_command: bash scripts/checkout-guardrails.sh && sh gradle/kover-visibility/install.sh --ci-user-properties
       post_command: >-
         python3 -m venv .ci-venv &&
         .ci-venv/bin/pip install --require-hashes -r requirements-ci.txt &&
@@ -68,3 +57,13 @@ jobs:
     secrets:
       checkout_token: ${{ secrets.GITHUB_TOKEN }}
       command_token: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && secrets.DEPENDABOT_GITHUB_TOKEN || secrets.GUARDRAILS_READ_TOKEN }}
+
+  # CI-044: one job that always runs and fails when a job above did not end in
+  # success or skipped. A skipped path-filtered job alone cannot be required.
+  android-gate:
+    if: always()
+    needs: [changes, android]
+    permissions: {}
+    uses: pirlruc/commondevops/.github/workflows/common-required-jobs.yml@f7932e71ccde0323e83423dc58a2633d8d1a6341 # v6.33.0
+    with:
+      results: ${{ toJSON(needs) }}

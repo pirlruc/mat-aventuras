@@ -5,12 +5,15 @@ import android.os.Build
 import android.os.SystemClock
 import android.provider.Settings
 import androidx.room.Room
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.map
 import pt.mataventuras.app.engine.GodotRuntime
 import pt.mataventuras.app.entitlement.BuildConfigEntitlements
 import pt.mataventuras.app.entitlement.FamilySettings
+import pt.mataventuras.app.prize.PrizeBag
 import pt.mataventuras.data.local.MIGRATION_1_2
 import pt.mataventuras.data.local.MIGRATION_2_3
 import pt.mataventuras.data.local.MIGRATION_3_4
@@ -18,8 +21,10 @@ import pt.mataventuras.data.local.MatAventurasDatabase
 import pt.mataventuras.data.pin.PinRepository
 import pt.mataventuras.data.repository.LocalRepository
 import pt.mataventuras.data.session.LastProfileStore
+import pt.mataventuras.data.store.RecordStore
 import pt.mataventuras.domain.entitlement.Entitlements
-import pt.mataventuras.domain.math.ExerciseGenerator
+import pt.mataventuras.domain.model.ChildProfile
+import pt.mataventuras.domain.model.LeaderboardEntry
 import pt.mataventuras.domain.parent.ParentAnalytics
 import pt.mataventuras.domain.parent.PinPolicy
 import pt.mataventuras.domain.progress.LeaderboardCalculator
@@ -32,37 +37,33 @@ import pt.mataventuras.domain.progress.RewardsEngine
 class AppContainer(
     context: Context,
     val pinPolicy: PinPolicy = pinPolicyForProcess(context),
-    generator: ExerciseGenerator = ExerciseGenerator(),
 ) {
-    private var exerciseGenerator: ExerciseGenerator = generator
+    /** Last opened child, for the entry-screen continue shortcut. */
+    val lastProfile = LastProfileStore(context.applicationContext)
 
-    /** Lesson generator. Tests replace it with [useGenerator]. */
-    val generator: ExerciseGenerator
-        get() = exerciseGenerator
-
-    /**
-     * Swaps the lesson generator. Production never calls this.
-     */
-    internal fun useGenerator(next: ExerciseGenerator) {
-        exerciseGenerator = next
-    }
+    /** Opens the encrypted records, and gates the screens until they are open. */
+    val store =
+        RecordStore.create(
+            context.applicationContext,
+            encrypted = !GodotRuntime.isRobolectricFingerprint(processFingerprint()),
+            clearLastProfile = { lastProfile.clear() },
+        )
 
     /** Room database for this process. */
     val database: MatAventurasDatabase =
-        Room
-            .databaseBuilder(
-                context.applicationContext,
-                MatAventurasDatabase::class.java,
-                "mat_aventuras.db",
+        store
+            .attach(
+                Room.databaseBuilder(
+                    context.applicationContext,
+                    MatAventurasDatabase::class.java,
+                    store.databaseName,
+                ),
             ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
             .apply { if (roomAllowsMainThread(processFingerprint())) allowMainThreadQueries() }
             .build()
 
     /** Profile and session repository. */
     val repository = LocalRepository(database)
-
-    /** Last opened child, for the entry-screen continue shortcut. */
-    val lastProfile = LastProfileStore(context.applicationContext)
 
     /** Parental PIN store. */
     val pinRepository =
@@ -71,17 +72,26 @@ class AppContainer(
             allowPlaintextFallback = GodotRuntime.isRobolectricFingerprint(processFingerprint()),
         )
 
+    /** Every child on this device. */
+    val children: Flow<List<ChildProfile>> = repository.observeProfiles()
+
     /** Points and unlocks. */
     val rewards = RewardsEngine()
 
     /** Local ranking. */
     val leaderboard = LeaderboardCalculator()
 
+    /** The children in the order of their points. */
+    val ranking: Flow<List<LeaderboardEntry>> = children.map { leaderboard.rank(it, repository.allSessions()) }
+
     /** Parental summary. */
     val analytics = ParentAnalytics()
 
     /** Family Plus flag. Tests replace it. The shipping build reads BuildConfig. */
     var entitlements: Entitlements = BuildConfigEntitlements()
+
+    /** Which prizes were opened. */
+    val prizeBag = PrizeBag(context.applicationContext)
 
     /** Theme and language stored on this device. */
     val family = FamilySettings(context.applicationContext)

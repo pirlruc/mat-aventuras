@@ -3,6 +3,27 @@ extends Node
 ## Bridge to IsolatedEngineActivity plus screen-pixel helpers for prize games.
 const DEADZONE := 0.14
 const JUMP_FLICK := 56.0
+const HudScript := preload("res://hud.gd")
+## Finger targets in dp. Small children get the larger one.
+const TOUCH_YOUNG := 88.0
+const TOUCH_OLDER := 72.0
+
+
+## One touch pad. [zone] is what a finger can hit and is larger than [face].
+class Pad:
+	extends RefCounted
+
+	var kind := ""
+	var label := ""
+	var fill := Color.WHITE
+	var face := Rect2()
+	var zone := Rect2()
+	var fingers: Array[int] = []
+	var action: Callable
+
+	func held() -> bool:
+		return not fingers.is_empty()
+
 
 var plugin: Object
 var settling := false
@@ -10,10 +31,15 @@ var fitted := Vector2.ZERO
 var _end_timer: SceneTreeTimer
 var _tune: Dictionary = {}
 var _hud_layer: CanvasLayer
+var _hud: Control
+var pads: Array[Pad] = []
+## Height of the message line as a share of the screen. Zero puts it where the pads leave room.
+var message_at := 0.0
+var _calm := -1
 
 
 var _limit_deadline := 0
-var _limit_checked := false
+var _limit_armed := false
 var _ready_sent := false
 var _ready_note := false
 
@@ -21,7 +47,6 @@ var _ready_note := false
 func _ready() -> void:
 	_read_tuning()
 	bridge()
-	_arm_limit()
 
 
 func bridge() -> Object:
@@ -32,26 +57,21 @@ func bridge() -> Object:
 	return plugin
 
 
+# Runs once, on the first frame of play. The time a child spends on the start card is not play.
 func _arm_limit() -> void:
-	if _limit_deadline != 0:
-		return
-	var bridge_plugin := bridge()
-	if bridge_plugin == null:
-		return
-	var seconds := int(bridge_plugin.prizeLimitSeconds())
-	if seconds <= 0:
-		return
-	_limit_deadline = Time.get_ticks_msec() + seconds * 1000
+	_limit_armed = true
+	var seconds := int(bridge().prizeLimitSeconds())
+	if seconds > 0:
+		_limit_deadline = Time.get_ticks_msec() + seconds * 1000
 
 
 func _process(_delta: float) -> void:
 	if intro_hold():
 		clear_holds()
+	elif not _limit_armed and bridge() != null:
+		_arm_limit()
 	if not _ready_sent:
 		_send_ready()
-	if not _limit_checked and bridge() != null:
-		_arm_limit()
-		_limit_checked = true
 	if _limit_deadline <= 0:
 		return
 	if Time.get_ticks_msec() < _limit_deadline:
@@ -156,7 +176,7 @@ func mascot_code() -> String:
 func mascot_color() -> Color:
 	match mascot_code():
 		"speedy_hedgehog":
-			return Color("1E88E5")
+			return Color("9C6B4E")
 		"hero_pup":
 			return Color("FFB300")
 		"pink_piglet":
@@ -204,41 +224,208 @@ func unit(node: Node) -> float:
 	return minf(size.x, size.y)
 
 
-## CanvasLayer plus a skinned pt-PT label. Prize scenes share this instead of copying it.
+## True when the device asks for less movement. The host answers "1" for this key.
+func calm() -> bool:
+	if _calm < 0 and bridge() != null:
+		_calm = 1 if hud_text("reduced_motion", "") == "1" else 0
+	return _calm == 1
+
+
+## Pixels in [amount] dp.
+func dp(amount: float) -> float:
+	return amount * maxf(float(DisplayServer.screen_get_dpi()), 72.0) / 160.0
+
+
+## Seed for the level layout. Every launch differs.
+func layout_seed() -> int:
+	return int(Time.get_unix_time_from_system() * 1000.0) & 0x7fffffff
+
+
+## CanvasLayer with the picture HUD. Returns the message label, which prize
+## scenes write whole sentences to.
 func make_hud(node: Node) -> Label:
 	var layer := CanvasLayer.new()
+	layer.layer = 10
 	_hud_layer = layer
+	pads.clear()
 	node.add_child(layer)
-	var label := Label.new()
-	skin_hud(label, node)
-	layer.add_child(label)
-	_add_exit(layer, node)
-	return label
+	_hud = HudScript.new()
+	_hud.set("host", self)
+	layer.add_child(_hud)
+	_add_pad("exit", hud_text("exit", "Exit"), Color("E8505B"), Callable())
+	return _hud.get("toast") as Label
 
 
-func add_boost(node: Node, callback: Callable) -> void:
-	if _hud_layer == null:
+## Tells the child what to do, using the first [lines] of a localized HUD text.
+func hint(text: String, lines: int = 1) -> void:
+	var wanted := text.split("\n").slice(0, lines)
+	say("\n".join(wanted), 7.0)
+
+
+func say(line: String, seconds: float = 2.0) -> void:
+	if _hud != null:
+		_hud.call("say", line, seconds)
+
+
+func show_lives(now: int, most: int) -> void:
+	if _hud != null:
+		_hud.call("set_lives", now, most)
+
+
+func show_count(slot: int, icon: String, now: int, total: int) -> void:
+	if _hud != null:
+		_hud.call("set_count", slot, icon, now, total)
+
+
+func add_boost(_node: Node, callback: Callable) -> void:
+	_add_pad("boost", hud_text("boost", "Boost"), Color("FB8C00"), callback)
+
+
+func _add_pad(kind: String, label: String, fill: Color, callback: Callable) -> void:
+	var pad := Pad.new()
+	pad.kind = kind
+	pad.label = label
+	pad.fill = fill
+	pad.action = callback
+	pads.append(pad)
+	if _hud != null:
+		lay_pads()
+
+
+## Smallest side of a play pad: a dp floor for the finger, a share of the screen on a tablet.
+func pad_side() -> float:
+	return maxf(dp(TOUCH_YOUNG if young() else TOUCH_OLDER), unit(_hud) * 0.19)
+
+
+func lay_pads() -> void:
+	var size := view_size(_hud)
+	var u := minf(size.x, size.y)
+	var inset := safe_pad()
+	var far := safe_end(size)
+	var side := pad_side()
+	var gap := u * 0.03
+	var row := far.y - side - gap
+	for pad in pads:
+		match pad.kind:
+			"exit":
+				var tall := maxf(dp(48.0), u * 0.088)
+				var wide := maxf(tall * 1.9, u * 0.2)
+				pad.face = Rect2(far.x - wide - gap * 0.7, inset.y + u * 0.022, wide, tall)
+				var reach := maxf(dp(TOUCH_YOUNG if young() else 56.0), tall)
+				pad.zone = Rect2(far.x - maxf(reach, wide + gap), inset.y, size.x, reach + inset.y)
+				pad.zone.end = Vector2(size.x, inset.y + reach)
+			"left":
+				pad.face = Rect2(inset.x + gap, row, side * 1.12, side)
+			"right":
+				pad.face = Rect2(inset.x + gap * 2.0 + side * 1.12, row, side * 1.12, side)
+				if steer_buttons:
+					pad.face.position.x = far.x - gap - side * 1.12
+			"jump":
+				pad.face = Rect2(far.x - gap - side * 1.4, row, side * 1.4, side)
+			"boost":
+				# Above the right arrow. In the middle it would hide the truck.
+				pad.face = Rect2(far.x - gap - side * 1.12, row - side - gap * 0.6, side * 1.12, side)
+		if pad.kind != "exit":
+			pad.zone = pad.face.grow(gap * 0.5)
+			pad.zone.end.y = size.y
+	_hud.queue_redraw()
+
+
+## Left and right edge of the free strip between the lower pads, or zero without a jump pad.
+func strip_between() -> Vector2:
+	var out := Vector2.ZERO
+	for pad in pads:
+		if pad.kind == "right" and not steer_buttons:
+			out.x = pad.face.end.x
+		elif pad.kind == "jump":
+			out.y = pad.face.position.x
+	return out
+
+
+func pad_at(at: Vector2) -> Pad:
+	for pad in pads:
+		if pad.zone.has_point(at):
+			return pad
+	return null
+
+
+## Every finger is tracked, so one hand can hold an arrow while the other jumps.
+## A Godot Button only follows the first finger.
+func _input(event: InputEvent) -> void:
+	if _hud == null or pads.is_empty() or event.device == InputEvent.DEVICE_ID_EMULATION:
 		return
-	var button := Button.new()
-	var u := unit(node)
-	var side := maxf(64.0, u * 0.16)
-	button.text = hud_text("boost", "Boost")
-	button.custom_minimum_size = Vector2(side, side)
-	var size := view_size(node)
-	button.position = Vector2(size.x * 0.5 - side * 0.5, size.y - side - u * 0.03)
-	button.pressed.connect(callback)
-	_hud_layer.add_child(button)
+	if event is InputEventScreenTouch:
+		var touch := event as InputEventScreenTouch
+		if touch.pressed:
+			_finger_down(touch.index, touch.position)
+		else:
+			_finger_up(touch.index, touch.position)
+	elif event is InputEventScreenDrag:
+		var drag := event as InputEventScreenDrag
+		_finger_slide(drag.index, drag.position)
+	elif event is InputEventMouseButton:
+		var click := event as InputEventMouseButton
+		if click.button_index != MOUSE_BUTTON_LEFT:
+			return
+		if click.pressed:
+			_finger_down(-1, click.position)
+		else:
+			_finger_up(-1, click.position)
 
 
-func _add_exit(layer: CanvasLayer, node: Node) -> void:
-	var button := Button.new()
-	var u := unit(node)
-	button.text = hud_text("exit", "Exit")
-	button.custom_minimum_size = Vector2(u * 0.18, maxf(48.0, u * 0.09))
-	var pad := safe_pad()
-	button.position = Vector2(view_size(node).x - button.custom_minimum_size.x - u * 0.03, pad.y + u * 0.02)
-	button.pressed.connect(_exit_prize)
-	layer.add_child(button)
+func _finger_down(finger: int, at: Vector2) -> void:
+	if settling:
+		return
+	var pad := pad_at(at)
+	if pad == null:
+		return
+	pad.fingers.append(finger)
+	_pad_pressed(pad)
+	_sync_holds()
+
+
+func _pad_pressed(pad: Pad) -> void:
+	if intro_hold():
+		return
+	if pad.kind == "jump":
+		hold_jump = true
+	elif pad.kind == "boost" and pad.action.is_valid():
+		pad.action.call()
+
+
+## Sliding from one arrow to the other changes direction without lifting.
+func _finger_slide(finger: int, at: Vector2) -> void:
+	var from: Pad = null
+	for pad in pads:
+		if pad.fingers.has(finger):
+			from = pad
+	if from == null or not ["left", "right"].has(from.kind):
+		return
+	var to := pad_at(at)
+	if to == null or to == from or not ["left", "right"].has(to.kind):
+		return
+	from.fingers.erase(finger)
+	to.fingers.append(finger)
+	_sync_holds()
+
+
+func _finger_up(finger: int, at: Vector2) -> void:
+	for pad in pads:
+		if not pad.fingers.has(finger):
+			continue
+		pad.fingers.erase(finger)
+		if pad.kind == "exit" and pad.zone.has_point(at):
+			_exit_prize()
+	_sync_holds()
+
+
+func _sync_holds() -> void:
+	for pad in pads:
+		if pad.kind == "left":
+			hold_left = pad.held()
+		elif pad.kind == "right":
+			hold_right = pad.held()
+	_hud.queue_redraw()
 
 
 func _exit_prize() -> void:
@@ -248,7 +435,14 @@ func _exit_prize() -> void:
 ## Pointer sample shared by prize scenes.
 ## Empty when [event] is not a touch or mouse sample.
 ## Keys: pos (Vector2), down (bool), up (bool), move (bool), rel (Vector2).
+## A finger on a pad belongs to the pad. The mouse events Godot makes up from a
+## touch are skipped, or every tap would count twice.
 func read_pointer(event: InputEvent) -> Dictionary:
+	if event.device == InputEvent.DEVICE_ID_EMULATION:
+		return {}
+	if event is InputEventScreenTouch or event is InputEventMouseButton:
+		if event.pressed and pad_at(event.position) != null:
+			return {}
 	if event is InputEventScreenTouch:
 		return {"pos": event.position, "down": event.pressed, "up": not event.pressed, "move": false, "rel": Vector2.ZERO}
 	if event is InputEventMouseButton:
@@ -281,6 +475,17 @@ func safe_pad() -> Vector2:
 	return Vector2(float(area.position.x), float(area.position.y))
 
 
+## Lower right corner of the area that no cutout covers.
+func safe_end(size: Vector2) -> Vector2:
+	if not OS.has_feature("android"):
+		return size
+	var area := DisplayServer.get_display_safe_area()
+	var out := Vector2(area.end)
+	if out.x < size.x * 0.7 or out.y < size.y * 0.7:
+		return size
+	return Vector2(minf(out.x, size.x), minf(out.y, size.y))
+
+
 var hold_left := false
 var hold_right := false
 var hold_jump := false
@@ -310,47 +515,33 @@ func clear_holds() -> void:
 	hold_left = false
 	hold_right = false
 	hold_jump = false
+	for pad in pads:
+		if pad.kind != "exit" and pad.held():
+			pad.fingers.clear()
+			_hud.queue_redraw()
 
 
-func add_platform_controls(node: Node) -> void:
-	_hold_button(node, "←", 0.04, func(): hold_left = true, func(): hold_left = false)
-	_hold_button(node, "→", 0.22, func(): hold_right = true, func(): hold_right = false)
-	_hold_button(node, "Saltar", 0.62, func(): hold_jump = true, func(): hold_jump = false)
+func add_platform_controls(_node: Node) -> void:
+	_add_pad("left", "", Color("1E88E5"), Callable())
+	_add_pad("right", "", Color("1E88E5"), Callable())
+	_add_pad("jump", hud_text("jump", "Saltar"), Color("2EAD55"), Callable())
 
 
-func add_steer_controls(node: Node) -> void:
+func add_steer_controls(_node: Node) -> void:
 	steer_buttons = true
-	_hold_button(node, "←", 0.04, func(): hold_left = true, func(): hold_left = false)
-	_hold_button(node, "→", 0.72, func(): hold_right = true, func(): hold_right = false)
-
-
-func _hold_button(node: Node, label: String, nx: float, down: Callable, up: Callable) -> void:
-	if _hud_layer == null:
-		return
-	var button := Button.new()
-	var u := unit(node)
-	var side := maxf(64.0, u * 0.16)
-	button.text = label
-	button.custom_minimum_size = Vector2(side * 1.4, side)
-	var size := view_size(node)
-	var pad := safe_pad()
-	button.position = Vector2(pad.x + size.x * nx, size.y - side - u * 0.04)
-	button.button_down.connect(down)
-	button.button_up.connect(up)
-	_hud_layer.add_child(button)
+	_add_pad("left", "", Color("1E88E5"), Callable())
+	_add_pad("right", "", Color("1E88E5"), Callable())
 
 
 func skin_hud(hud: Label, node: Node) -> void:
-	var u := unit(node)
-	var px := maxi(28, int(u * 0.036))
-	var pad := safe_pad()
-	hud.position = Vector2(pad.x + u * 0.028, pad.y + u * 0.024)
-	hud.size = Vector2(view_size(node).x * 0.72, view_size(node).y * 0.28)
-	hud.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var px := maxi(24, int(unit(node) * 0.044))
+	if hud.has_meta("skin") and int(hud.get_meta("skin")) == px:
+		return
+	hud.set_meta("skin", px)
 	hud.add_theme_font_size_override("font_size", px)
 	hud.add_theme_color_override("font_color", Color.WHITE)
-	hud.add_theme_color_override("font_outline_color", Color.BLACK)
-	hud.add_theme_constant_override("outline_size", maxi(8, int(float(px) * 0.28)))
+	hud.add_theme_color_override("font_outline_color", Color(0.05, 0.12, 0.28))
+	hud.add_theme_constant_override("outline_size", maxi(4, px / 6))
 
 
 func finish(ok: bool, linger: bool = true) -> void:
@@ -358,6 +549,9 @@ func finish(ok: bool, linger: bool = true) -> void:
 		return
 	settling = true
 	if linger:
+		if _hud != null:
+			_hud.call("close", ok)
+			_ring(ok)
 		var tree := get_tree()
 		if tree:
 			# SceneTree holds the timer. Callers do not wait on finish(), so a
@@ -376,3 +570,13 @@ func _complete(ok: bool) -> void:
 	var later := get_tree()
 	if later:
 		later.quit()
+
+
+## Closing notes. The timers belong to the tree, as in finish().
+func _ring(ok: bool) -> void:
+	var notes: Array[float] = [1.0, 1.26, 1.5, 2.0]
+	if not ok:
+		Art.play("oops", 1.0)
+		return
+	for i in notes.size():
+		get_tree().create_timer(0.14 * float(i) + 0.01).timeout.connect(Art.play.bind("coin", notes[i]))

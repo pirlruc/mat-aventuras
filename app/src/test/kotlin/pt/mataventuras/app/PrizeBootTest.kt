@@ -17,12 +17,12 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import pt.mataventuras.app.R
 import pt.mataventuras.app.engine.EngineAttachRetries
 import pt.mataventuras.app.engine.EngineLauncher
 import pt.mataventuras.app.engine.GodotBridge
 import pt.mataventuras.app.engine.GodotRewardBinder
 import pt.mataventuras.app.engine.PrizeBoot
-import pt.mataventuras.domain.engine.PrizeHud
 import pt.mataventuras.domain.engine.RewardGame
 import pt.mataventuras.domain.model.AgeBand
 import pt.mataventuras.domain.model.Mascot
@@ -57,7 +57,7 @@ class PrizeBootTest {
         }
         assertEquals(1, scenes)
         val status = activity.window.decorView.findViewWithTag<TextView>("prize-boot-status")
-        assertEquals(PrizeHud.LOADING_LINE, status.text.toString())
+        assertEquals(activity.getString(R.string.prize_loading), status.text.toString())
         PrizeBoot.arm(activity)
         shadowOf(Looper.getMainLooper()).idleFor(PrizeBoot.TIMEOUT_MS + 50, TimeUnit.MILLISECONDS)
         val retry = activity.window.decorView.findViewWithTag<Button>("prize-boot-retry")
@@ -100,12 +100,12 @@ class PrizeBootTest {
         PrizeBoot.markLoading(activity)
         PrizeBoot.timedOut(activity)
         PrizeBoot.hide(activity)
-        PrizeBoot.show(activity, "🐶", onRetry = {}, onBack = {})
-        PrizeBoot.show(activity, "🐶", onRetry = {}, onBack = {})
+        PrizeBoot.show(activity, R.drawable.mascot_hero_pup, onRetry = {}, onBack = {})
+        PrizeBoot.show(activity, R.drawable.mascot_hero_pup, onRetry = {}, onBack = {})
         activity.findViewById<ViewGroup>(android.R.id.content).addView(SurfaceView(activity))
         PrizeBoot.keepAboveEngine(activity)
         val status = activity.window.decorView.findViewWithTag<TextView>("prize-boot-status")
-        assertEquals(PrizeHud.LOADING_LINE, status.text.toString())
+        assertEquals(activity.getString(R.string.prize_loading), status.text.toString())
         activity.acceptRelaunch(activity.intent)
         controller.destroy()
     }
@@ -196,7 +196,7 @@ class PrizeBootTest {
                     ),
                 ).setup()
         val activity = controller.get()
-        PrizeBoot.show(activity, "🐶", onRetry = {}, onBack = {})
+        PrizeBoot.show(activity, R.drawable.mascot_hero_pup, onRetry = {}, onBack = {})
         PrizeBoot.arm(activity)
         val hostsField = PrizeBoot::class.java.getDeclaredField("hosts")
         hostsField.isAccessible = true
@@ -208,11 +208,11 @@ class PrizeBootTest {
         hosts.clear()
         (timers.values.first() as Runnable).run()
         val status = activity.window.decorView.findViewWithTag<TextView>("prize-boot-status")
-        assertEquals(PrizeHud.LOADING_LINE, status.text.toString())
+        assertEquals(activity.getString(R.string.prize_loading), status.text.toString())
         PrizeBoot.arm(activity)
         hosts[System.identityHashCode(activity)] = java.lang.ref.WeakReference(null)
         (timers.values.first() as Runnable).run()
-        assertEquals(PrizeHud.LOADING_LINE, status.text.toString())
+        assertEquals(activity.getString(R.string.prize_loading), status.text.toString())
         PrizeBoot.cancel(activity)
         controller.destroy()
     }

@@ -22,6 +22,7 @@ import pt.mataventuras.domain.model.AgeBand
 import pt.mataventuras.domain.model.LearningModule
 import pt.mataventuras.domain.model.LearningSession
 import pt.mataventuras.domain.model.Mascot
+import pt.mataventuras.domain.model.PrizePace
 import pt.mataventuras.domain.parent.PinPolicy
 import pt.mataventuras.domain.progress.AvatarCode
 
@@ -54,46 +55,83 @@ class LocalRepositoryTest {
             val profile = repository.getProfile(id)!!
             assertEquals("Ana", profile.name)
             assertEquals(AvatarCode.STARTER.name, profile.avatarId)
-            repository.updateProfile(profile.copy(points = 12))
-            assertEquals(12, repository.getProfile(id)!!.points)
+            assertEquals(12, repository.addPoints(id, 12)!!.points)
             assertEquals(27, repository.addPoints(id, 15)!!.points)
             assertEquals(27, repository.addPoints(id, 0)!!.points)
             assertEquals(0, repository.addPoints(id, -100)!!.points)
             assertEquals(null, repository.addPoints(9_999, 5))
             assertEquals(10, repository.getProfile(id)!!.pace.every)
             assertEquals(1, repository.addPoints(id, 0, finishedActivity = true)!!.pace.completed)
-            val paced = repository.getProfile(id)!!
-            repository.updateProfile(paced.copy(pace = paced.pace.copy(every = 5)), cadenceOnly = true)
-            assertEquals(5, repository.getProfile(id)!!.pace.every)
-            assertEquals(1, repository.getProfile(id)!!.pace.completed)
-            repository.updateProfile(paced.copy(id = 9_999, pace = paced.pace.copy(every = 15)), cadenceOnly = true)
-            assertEquals(5, repository.getProfile(id)!!.pace.every)
             repository.saveSession(
                 LearningSession(0, id, LearningModule.COUNTING, 5, 1, 2_000, 1_000),
             )
             assertEquals(1, repository.allSessions().size)
             assertEquals(1, repository.sessionsFor(id).size)
             assertEquals(0, repository.sessionsFor(9_999).size)
-            assertEquals(1, repository.observeSessions(id).first().size)
-            repository.unlockBadge(id, "FIRST_STEPS")
-            repository.unlockAvatar(id, AvatarCode.RUNNER.name)
-            assertTrue(repository.badgeCodes(id).contains("FIRST_STEPS"))
-            assertTrue(repository.avatarIds(id).contains(AvatarCode.RUNNER.name))
-            assertEquals(1, repository.observeBadges(id).first().size)
-            assertEquals(2, repository.observeAvatars(id).first().size)
+            repository.awards.unlockBadge(id, "FIRST_STEPS")
+            repository.awards.unlockAvatar(id, AvatarCode.RUNNER.name)
+            assertTrue(repository.awards.badgeCodes(id).contains("FIRST_STEPS"))
+            assertTrue(repository.awards.avatarIds(id).contains(AvatarCode.RUNNER.name))
+            assertEquals(
+                1,
+                repository.awards
+                    .observeBadges(id)
+                    .first()
+                    .size,
+            )
+            assertEquals(
+                2,
+                repository.awards
+                    .observeAvatars(id)
+                    .first()
+                    .size,
+            )
             assertEquals(1, repository.observeProfiles().first().size)
             assertEquals(null, repository.getProfile(9_999))
-            assertEquals("Ana", repository.latestProfile()!!.name)
-            val emptyDb =
-                Room
-                    .inMemoryDatabaseBuilder(
-                        ApplicationProvider.getApplicationContext(),
-                        MatAventurasDatabase::class.java,
-                    ).allowMainThreadQueries()
-                    .build()
-            val emptyRepo = LocalRepository(emptyDb, now = { 1L })
-            assertEquals(null, emptyRepo.latestProfile())
-            emptyDb.close()
+        }
+
+    @Test
+    fun aParentChoiceChangesNothingElse() =
+        runTest {
+            val id = repository.createProfile("Ana", AgeBand.THREE_TO_FIVE, Mascot.HERO_PUP)
+            repository.addPoints(id, 30, finishedActivity = true)
+            repository.setPrizeEvery(id, 5)
+            repository.setPrizeLimit(id, 180)
+            repository.awards.unlockAvatar(id, AvatarCode.RUNNER.name)
+            repository.setAvatar(id, AvatarCode.RUNNER.name)
+            val profile = repository.getProfile(id)!!
+            assertEquals(PrizePace(limitSeconds = 180, every = 5, completed = 1), profile.pace)
+            assertEquals(30, profile.points)
+            assertEquals(AvatarCode.RUNNER.name, profile.avatarId)
+            repository.setPrizeEvery(9_999, 15)
+            assertEquals(5, repository.getProfile(id)!!.pace.every)
+        }
+
+    @Test
+    fun aSessionGrowsInPlace() =
+        runTest {
+            val id = repository.createProfile("Ana", AgeBand.THREE_TO_FIVE, Mascot.HERO_PUP)
+            val row = LearningSession(0, id, LearningModule.COUNTING, 1, 0, 2_000, 1_000)
+            val saved = row.copy(id = repository.saveSession(row))
+            repository.updateSession(saved.copy(hits = 2, durationMs = 3_000))
+            assertEquals(listOf(saved.copy(hits = 2, durationMs = 3_000)), repository.sessionsFor(id))
+        }
+
+    @Test
+    fun deletingAChildLeavesNothingBehindAndTheOthersAlone() =
+        runTest {
+            val gone = repository.createProfile("Ana", AgeBand.THREE_TO_FIVE, Mascot.HERO_PUP)
+            val kept = repository.createProfile("Rui", AgeBand.SIX_TO_EIGHT, Mascot.HERO_PUP)
+            listOf(gone, kept).forEach { id ->
+                repository.saveSession(LearningSession(0, id, LearningModule.COUNTING, 1, 0, 2_000, 1_000))
+                repository.awards.unlockBadge(id, "FIRST_STEPS")
+            }
+            repository.deleteProfile(gone)
+            assertEquals(listOf(kept), repository.observeProfiles().first().map { it.id })
+            assertEquals(listOf(kept), repository.allSessions().map { it.profileId })
+            assertTrue(repository.awards.badgeCodes(gone).isEmpty())
+            assertTrue(repository.awards.avatarIds(gone).isEmpty())
+            assertEquals(setOf("FIRST_STEPS"), repository.awards.badgeCodes(kept))
         }
 
     @Test

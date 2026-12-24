@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.kover)
     alias(libs.plugins.detekt)
     alias(libs.plugins.ktlint)
+    alias(libs.plugins.roborazzi)
 }
 
 android {
@@ -15,8 +16,8 @@ android {
         applicationId = "pt.mataventuras.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 12
-        versionName = "0.10.0"
+        versionCode = 13
+        versionName = "0.11.0"
         buildConfigField("boolean", "PREMIUM_UNLOCKED", premiumUnlocked)
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
@@ -32,8 +33,13 @@ android {
             "!.svn:!.git:!.gitignore:!.ds_store:!*.scc:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~:!<dir>godot"
     }
     buildTypes {
+        debug {
+            // Android Studio installs this next to the signed release.
+            applicationIdSuffix = ".debug"
+        }
         release {
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -51,6 +57,10 @@ android {
     sourceSets.named("main") {
         assets.directories.add("../domain/src/main/resources")
     }
+    // The database release 0.10.0 wrote, shared with the :data device tests.
+    sourceSets.named("androidTest") {
+        assets.directories.add("../data/src/androidTest/assets")
+    }
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -66,6 +76,8 @@ android {
         unitTests.isIncludeAndroidResources = true
         unitTests.isReturnDefaultValues = true
         unitTests.all { test ->
+            test.maxParallelForks = (Runtime.getRuntime().availableProcessors() / 6).coerceIn(1, 3)
+            test.maxHeapSize = "2g"
             // GitHub-hosted runners are often rate-limited by repo1.maven.org.
             test.systemProperty(
                 "robolectric.dependency.repo.url",
@@ -74,6 +86,8 @@ android {
             test.systemProperty("robolectric.dependency.repo.id", "mavenCentralMirror")
         }
     }
+    // The language is chosen in the app, so a bundle must carry every one.
+    bundle { language { enableSplit = false } }
     lint {
         abortOnError = true
     }
@@ -85,25 +99,14 @@ kotlin {
     }
 }
 
-androidComponents {
-    beforeVariants { variant ->
-        if (variant.buildType == "release") {
-            (variant as com.android.build.api.variant.HasHostTestsBuilder)
-                .hostTests
-                .getValue(com.android.build.api.variant.HostTestBuilder.UNIT_TEST_TYPE)
-                .enable = false
-        }
-    }
-}
-
 dependencies {
     implementation(project(":data"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.fragment.ktx)
-    implementation(libs.androidx.navigation.compose)
     implementation(libs.godot)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
@@ -115,7 +118,10 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+    lintChecks(libs.compose.lint.checks)
     testImplementation(libs.junit)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.test.ext.junit)
@@ -133,6 +139,10 @@ detekt {
     buildUponDefaultConfig = true
     config.setFrom(rootProject.file("config/detekt.yml"))
     source.setFrom("src/main/kotlin")
+}
+
+roborazzi {
+    outputDir.set(file("src/test/screenshots"))
 }
 
 kover {

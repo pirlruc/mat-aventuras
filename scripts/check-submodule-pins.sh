@@ -7,11 +7,11 @@ set -eu
 ROOT="$(git rev-parse --show-toplevel)"
 cd "${ROOT}"
 
-# Peeled commits for annotated tags guardrails 1.17.1 and github-scaffold 1.14.3.
-GR_TAG="1.17.1"
-GR_EXPECT="8508e93691aa3c4f769ecc215ddc83ecf26e70b2"
-SC_TAG="1.14.3"
-SC_EXPECT="1fca8a3b79c10d38d5b39747d2363070a07503da"
+# Peeled commits for annotated tags guardrails 1.23.0 and github-scaffold 1.23.0.
+GR_TAG="1.23.0"
+GR_EXPECT="dbf920f7bdf22f763221895a05be995aa1bb6bc5"
+SC_TAG="1.23.0"
+SC_EXPECT="6147210a9d803e4d94833f325843cd50dc27fa9b"
 
 # Prefer the index so a staged bump matches before the commit. CI has no
 # staged bump, so the index and HEAD are the same commit.

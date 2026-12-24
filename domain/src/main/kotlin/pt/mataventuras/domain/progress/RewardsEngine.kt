@@ -2,33 +2,27 @@ package pt.mataventuras.domain.progress
 
 import pt.mataventuras.domain.model.AgeBand
 
-/**
- * Digital badge catalogue. Codes are stable Room keys. [title]/[description] are pt-PT UI copy.
- */
-enum class BadgeCode(
-    val title: String,
-    val description: String,
-) {
-    FIRST_STEPS("Primeiros passos", "Completaste a primeira sessão."),
-    STAR_COUNTER("Contador de estrelas", "Acertaste 10 contagens."),
-    SHAPE_MASTER("Mestre das formas", "Acertaste 10 formas."),
-    QUICK_CALCULATOR("Calculador rápido", "Acertaste 20 contas."),
-    STAR_OF_THE_DAY("Estrela do dia", "Sessão perfeita com pelo menos 5 perguntas."),
-    MARATHONER("Maratonista", "Jogaste 30 minutos no total."),
+/** Badge catalogue. Names are stable Room keys. */
+enum class BadgeCode {
+    FIRST_STEPS,
+    STAR_COUNTER,
+    SHAPE_MASTER,
+    QUICK_CALCULATOR,
+    STAR_OF_THE_DAY,
+    MARATHONER,
 }
 
 /**
- * Unlockable avatars. `STARTER` is always available. [title] is pt-PT UI copy.
+ * Unlockable avatars. `STARTER` is always available.
  */
 enum class AvatarCode(
-    val title: String,
     val minPoints: Int,
 ) {
-    STARTER("Explorador", 0),
-    RUNNER("Corredor", 50),
-    ASTRONAUT("Astronauta", 150),
-    CAPTAIN("Capitão", 300),
-    LEGEND("Lenda", 500),
+    STARTER(0),
+    RUNNER(50),
+    ASTRONAUT(150),
+    CAPTAIN(300),
+    LEGEND(500),
 }
 
 /**

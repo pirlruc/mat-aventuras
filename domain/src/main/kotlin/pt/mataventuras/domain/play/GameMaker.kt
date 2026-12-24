@@ -1,0 +1,91 @@
+package pt.mataventuras.domain.play
+
+import pt.mataventuras.domain.model.LearningModule
+
+/** Draws one question of a skill. */
+private typealias Maker = (LearningModule, Deal) -> Exercise
+
+/** Makes a question of any game type. */
+object GameMaker {
+    private val makers: Map<GameType, Maker> =
+        mapOf(
+            GameType.COUNT_PICTURES to NumberGames::countPictures,
+            GameType.COUNT_MATCH to NumberGames::countMatch,
+            GameType.COUNT_COMPARE to NumberGames::countCompare,
+            GameType.FIND_NUMBER to NumberGames::findNumber,
+            GameType.NEIGHBOUR to NumberGames::neighbour,
+            GameType.COMPARE_NUMBERS to NumberGames::compare,
+            GameType.ORDER_NUMBERS to NumberGames::order,
+            GameType.NUMBER_LINE to NumberGames::line,
+            GameType.NUMBER_GAP to NumberGames::gap,
+            GameType.HUNT to NumberGames::hunt,
+            GameType.SORT_EVEN to NumberGames::sortEven,
+            GameType.SUM to SumGames::sum,
+            GameType.SUM_PICTURE to SumGames::sumPicture,
+            GameType.MISSING_PART to SumGames::missingPart,
+            GameType.CHECK_SUM to SumGames::check,
+            GameType.DIFFERENCE to SumGames::difference,
+            GameType.TAKE_AWAY to SumGames::takeAway,
+            GameType.STORY to SumGames::story,
+            GameType.PRODUCT to PartGames::product,
+            GameType.MISSING_FACTOR to PartGames::missingFactor,
+            GameType.ARRAY to PartGames::array,
+            GameType.QUOTIENT to PartGames::quotient,
+            GameType.SHARE to PartGames::share,
+            GameType.FIND_PART to PartGames::findPart,
+            GameType.PART_OF to PartGames::partOf,
+            GameType.COMPARE_PARTS to PartGames::compareParts,
+            GameType.SUDOKU to Sudokus::make,
+            GameType.PUZZLE to LogicGames::puzzle,
+            GameType.CIPHER to LogicGames::cipher,
+            GameType.WORD_CIPHER to WordGames::wordCipher,
+            GameType.WORD_SOUP to WordSoups::make,
+            GameType.PAIRS_SAME to MemoryGames::same,
+            GameType.PAIRS_QUANTITY to MemoryGames::quantity,
+            GameType.PAIRS_SHADOW to MemoryGames::shadow,
+            GameType.PAIRS_BELONG to MemoryGames::belong,
+            GameType.PAIRS_LETTER to MemoryGames::letter,
+            GameType.PAIRS_SUM to MemoryGames::sum,
+            GameType.PAIRS_WORD to MemoryGames::word,
+            GameType.BELONG to LogicGames::belong,
+            GameType.FIND_SHAPE to ShapeGames::findShape,
+            GameType.COUNT_SIDES to ShapeGames::countSides,
+            GameType.COUNT_SHAPES to ShapeGames::countShapes,
+            GameType.SHADOW to ShapeGames::shadow,
+            GameType.PIECE to ShapeGames::piece,
+            GameType.FIND_COLOUR to ShapeGames::findColour,
+            GameType.SORT_COLOURS to ShapeGames::sortColours,
+            GameType.SORT_SHAPES to ShapeGames::sortShapes,
+            GameType.PICK_SIZE to ShapeGames::pickSize,
+            GameType.ORDER_SIZES to ShapeGames::orderSizes,
+            GameType.PATTERN to LogicGames::pattern,
+            GameType.PATTERN_GAP to LogicGames::patternGap,
+            GameType.ODD_LOOK to LogicGames::oddLook,
+            GameType.ODD_KIND to LogicGames::oddKind,
+            GameType.READ_CLOCK to LifeGames::readClock,
+            GameType.FIND_CLOCK to LifeGames::findClock,
+            GameType.LATER to LifeGames::later,
+            GameType.COUNT_MONEY to LifeGames::countMoney,
+            GameType.ENOUGH_MONEY to LifeGames::enoughMoney,
+            GameType.CHANGE to LifeGames::change,
+            GameType.FIND_LETTER to WordGames::findLetter,
+            GameType.SMALL_LETTER to WordGames::smallLetter,
+            GameType.FIRST_LETTER to WordGames::firstLetter,
+            GameType.NEXT_LETTER to WordGames::nextLetter,
+            GameType.LETTER_GAP to WordGames::letterGap,
+            GameType.NAME_PICTURE to WordGames::namePicture,
+            GameType.FIND_PICTURE to WordGames::findPicture,
+            GameType.BUILD_WORD to WordGames::buildWord,
+            GameType.FIRST_SYLLABLE to WordGames::firstSyllable,
+            GameType.BUILD_SYLLABLES to WordGames::buildSyllables,
+            GameType.CLAPS to WordGames::claps,
+            GameType.COMPARE_CLAPS to WordGames::compareClaps,
+        )
+
+    /** One question of [game] that teaches [skill]. */
+    fun make(
+        game: GameType,
+        skill: LearningModule,
+        deal: Deal,
+    ): Exercise = makers.getValue(game)(skill, deal)
+}

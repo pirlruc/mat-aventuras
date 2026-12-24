@@ -1,4 +1,4 @@
-# Developer Certificate of Origin on pull requests. common-dco v6.12.0
+# Developer Certificate of Origin on pull requests. common-dco v6.33.0
 # reads the commits and skips merge commits and bot authors.
 name: DCO
 
@@ -15,4 +15,4 @@ jobs:
   DCO:
     permissions:
       contents: read
-    uses: pirlruc/commondevops/.github/workflows/common-dco.yml@ff65e7efbb7eea67bd659f886db0adb399f3a3f5 # v6.12.0
+    uses: pirlruc/commondevops/.github/workflows/common-dco.yml@f7932e71ccde0323e83423dc58a2633d8d1a6341 # v6.33.0

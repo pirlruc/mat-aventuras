@@ -1,12 +1,11 @@
 package pt.mataventuras.app.ui.lesson
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import pt.mataventuras.app.ui.answerHaptic
-import pt.mataventuras.app.ui.answerTone
 
 @RunWith(RobolectricTestRunner::class)
 class AnswerCuePlayerTest {
@@ -17,7 +16,8 @@ class AnswerCuePlayerTest {
         val player = AnswerCuePlayer(playTone = { tone, ms -> tones += tone to ms })
         player.play(true) { haptics += it }
         player.play(false) { haptics += it }
-        assertEquals(listOf(answerTone(true) to 180, answerTone(false) to 260), tones)
+        assertEquals("a mistake is the shorter sound", listOf(180, 140), tones.map { it.second })
+        assertEquals(2, tones.map { it.first }.toSet().size)
         assertEquals(listOf(answerHaptic(true), answerHaptic(false)), haptics)
         player.release()
     }
@@ -48,5 +48,11 @@ class AnswerCuePlayerTest {
         val device = AnswerCuePlayer.device()
         device.play(false)
         device.release()
+    }
+
+    @Test
+    fun anOlderDeviceStillFeelsBothAnswers() {
+        listOf(29, 30).forEach { sdk -> assertNotEquals(answerHaptic(true, sdk), answerHaptic(false, sdk)) }
+        assertNotEquals(answerHaptic(true, 29), answerHaptic(true, 30))
     }
 }

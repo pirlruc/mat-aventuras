@@ -24,19 +24,26 @@ enum class ComposePrize {
  * A reward the child is about to open.
  */
 sealed class PrizeOffer {
+    /** Name that does not change between versions. */
+    abstract val id: String
+
     /**
      * Godot or Canvas prize already in the catalog.
      */
     data class Godot(
         val game: RewardGame,
-    ) : PrizeOffer()
+    ) : PrizeOffer() {
+        override val id: String get() = "godot-${game.name}"
+    }
 
     /**
      * Compose prize for this age band.
      */
     data class Compose(
         val prize: ComposePrize,
-    ) : PrizeOffer()
+    ) : PrizeOffer() {
+        override val id: String get() = "compose-${prize.name}"
+    }
 }
 
 /**
@@ -44,14 +51,29 @@ sealed class PrizeOffer {
  */
 object PrizeOffers {
     /**
-     * One prize. Ages 3–5 can pop balloons. Ages 6–8 feed the snake.
+     * A prize that is not in [played], the ids opened since every prize was last offered. The
+     * prize at [special] comes first. When all were played, any but the last one can come.
      */
-    fun pick(
+    fun next(
         age: AgeBand,
+        played: List<String>,
+        special: Int? = null,
         random: Random = Random.Default,
     ): PrizeOffer {
-        val list = offers(age)
-        return list[random.nextInt(list.size)]
+        val all = offers(age)
+        val left = all.filter { it.id !in played }.ifEmpty { all.filter { it.id != played.last() } }
+        return special?.let { pickAt(age, it) }?.takeIf { it in left } ?: left.random(random)
+    }
+
+    /** What was [played] once [offer] is open. The list starts again when every prize was played. */
+    fun after(
+        age: AgeBand,
+        played: List<String>,
+        offer: PrizeOffer,
+    ): List<String> {
+        val known = offers(age).map { it.id }
+        val before = played.filter { it in known }
+        return if (before.toSet().size == known.size) listOf(offer.id) else before + offer.id
     }
 
     /**

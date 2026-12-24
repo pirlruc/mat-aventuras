@@ -1,0 +1,20 @@
+appId: pt.mataventuras.app.debug
+---
+- runFlow:
+    file: sub/new-child.yaml
+    env:
+      AGE: older
+      NAME: Rui
+- runFlow: sub/parent.yaml
+- runFlow:
+    file: sub/choose.yaml
+    env:
+      TARGET: prize-limit-120
+- runFlow:
+    file: sub/choose.yaml
+    env:
+      TARGET: prize-every-15
+- runFlow:
+    file: sub/choose.yaml
+    env:
+      TARGET: world-night

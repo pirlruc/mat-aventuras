@@ -29,10 +29,46 @@ internal object PlainPinSealer : PinSealer {
 }
 
 /**
+ * One AES-GCM key in the Android Keystore, named by [alias]. No user
+ * authentication is required, so a lock-screen change keeps the key.
+ */
+internal interface KeyHome {
+    fun exists(): Boolean
+
+    /** The stored key, or null when the Keystore cannot hand it out. */
+    fun existing(): SecretKey?
+
+    fun create(): SecretKey
+
+    fun delete()
+}
+
+internal class KeystoreKey(
+    private val alias: String,
+) : KeyHome {
+    override fun exists(): Boolean = store().containsAlias(alias)
+
+    override fun existing(): SecretKey? = store().getKey(alias, null) as? SecretKey
+
+    override fun create(): SecretKey {
+        val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE)
+        generator.init(keySpec(alias))
+        return generator.generateKey()
+    }
+
+    override fun delete() {
+        val store = store()
+        if (store.containsAlias(alias)) store.deleteEntry(alias)
+    }
+
+    private fun store(): KeyStore = KeyStore.getInstance(KEYSTORE).apply { load(null) }
+}
+
+/**
  * AES-GCM under an Android Keystore key that never leaves the device.
  */
 internal object KeystorePinSealer : PinSealer {
-    private const val ALIAS: String = "mat_aventuras_pin_aes"
+    private val home: KeyHome = KeystoreKey(PIN_KEY_ALIAS)
 
     override fun seal(plain: String): String = sealWith(key(), plain)
 
@@ -46,19 +82,7 @@ internal object KeystorePinSealer : PinSealer {
         key()
     }
 
-    private fun key(): SecretKey = secretKey(existingKey(), ::newKey)
-
-    private fun existingKey(): SecretKey? {
-        val store = KeyStore.getInstance("AndroidKeyStore")
-        store.load(null)
-        return store.getKey(ALIAS, null) as? SecretKey
-    }
-
-    private fun newKey(): SecretKey {
-        val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
-        generator.init(keySpec())
-        return generator.generateKey()
-    }
+    private fun key(): SecretKey = secretKey(home.existing(), home::create)
 }
 
 internal fun sealWith(
@@ -96,12 +120,17 @@ internal fun secretKey(
     generate: () -> SecretKey,
 ): SecretKey = existing ?: generate()
 
-internal fun keySpec(): KeyGenParameterSpec =
+internal fun keySpec(alias: String = PIN_KEY_ALIAS): KeyGenParameterSpec =
     KeyGenParameterSpec
         .Builder(
-            "mat_aventuras_pin_aes",
+            alias,
             KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
         ).setBlockModes(KeyProperties.BLOCK_MODE_GCM)
         .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
         .setKeySize(256)
         .build()
+
+/** Never rename: the parent PIN record is sealed under this alias. */
+internal const val PIN_KEY_ALIAS: String = "mat_aventuras_pin_aes"
+
+private const val KEYSTORE: String = "AndroidKeyStore"

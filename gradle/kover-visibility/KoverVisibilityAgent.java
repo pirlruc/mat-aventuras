@@ -7,13 +7,13 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Gradle 9.8 deprecates {@code Configuration.setVisible}. Kover 0.9.11, AGP 9.5,
- * KSP, and Detekt still call it, and {@code org.gradle.warning.mode=fail} stops
- * the build. No release of those plugins has dropped the call. Gradle's plugin
- * classloader keeps the caller bytecode, so this agent removes the deprecation
- * report inside {@code DefaultConfiguration.setVisible} and still stores the
- * flag. It also drops the invokes in those plugin packages when that bytecode
- * is the one that runs. A call from this repo's own scripts still fails the build.
+ * Gradle 9.8 deprecates {@code Configuration.setVisible}. Kover, Detekt, and the
+ * Kotlin plugin still call it, and the strict build fails on every deprecation.
+ * Gradle's plugin classloader keeps the caller bytecode, so this agent removes
+ * the report inside {@code DefaultConfiguration.setVisible} and still stores the
+ * flag. That also hides the call from the strict build when one of our own
+ * scripts makes it, so {@code org.gradle.kotlin.dsl.allWarningsAsErrors} rejects
+ * it when the script is compiled.
  */
 public final class KoverVisibilityAgent {
     private static final String[] PREFIXES = {

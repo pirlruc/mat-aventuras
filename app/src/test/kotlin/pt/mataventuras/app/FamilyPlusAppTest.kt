@@ -5,19 +5,10 @@ import android.content.Intent
 import android.speech.tts.TextToSpeech
 import android.speech.tts.Voice
 import androidx.activity.ComponentActivity
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ApplicationProvider
 import java.util.Locale
 import org.junit.Assert.assertEquals
@@ -40,21 +31,20 @@ import pt.mataventuras.app.entitlement.BuildConfigEntitlements
 import pt.mataventuras.app.entitlement.FamilySettings
 import pt.mataventuras.app.entitlement.LanguagePacks
 import pt.mataventuras.app.entitlement.applyLanguage
-import pt.mataventuras.app.entitlement.recreateOnLanguage
 import pt.mataventuras.app.prize.PrizeLaunch
 import pt.mataventuras.app.speech.SpeechEngine
 import pt.mataventuras.app.speech.canSpeakOffline
 import pt.mataventuras.app.speech.offlineVoice
 import pt.mataventuras.app.speech.voicesOrNull
-import pt.mataventuras.app.ui.parent.FamilyPlusPanel
 import pt.mataventuras.domain.engine.EnginePluginContract
 import pt.mataventuras.domain.entitlement.Entitlements
 import pt.mataventuras.domain.entitlement.FamilyExtras
 import pt.mataventuras.domain.entitlement.PremiumFeature
-import pt.mataventuras.domain.entitlement.Season
 import pt.mataventuras.domain.entitlement.WorldTheme
 import pt.mataventuras.domain.model.AgeBand
+import pt.mataventuras.domain.model.ChildProfile
 import pt.mataventuras.domain.model.Mascot
+import pt.mataventuras.domain.progress.AvatarCode
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = MatAventurasApp::class, sdk = [34])
@@ -141,11 +131,11 @@ class FamilyPlusAppTest {
         val app = ApplicationProvider.getApplicationContext<MatAventurasApp>()
         app.container.family.saveTheme(WorldTheme.SEA)
         app.container.entitlements = BuildConfigEntitlements(false)
-        val locked = rewardIntent(context, app.container, AgeBand.THREE_TO_FIVE, Mascot.HERO_PUP, "Ana", 0)
+        val locked = rewardIntent(context, app.container, kid(AgeBand.THREE_TO_FIVE))
         assertFalse(locked.hasExtra(EnginePluginContract.EXTRA_WORLD_THEME))
         assertFalse(locked.hasExtra(EnginePluginContract.EXTRA_SEASON))
         app.container.entitlements = BuildConfigEntitlements(true)
-        val open = rewardIntent(context, app.container, AgeBand.SIX_TO_EIGHT, Mascot.HERO_PUP, "Ana", 60)
+        val open = rewardIntent(context, app.container, kid(AgeBand.SIX_TO_EIGHT))
         assertEquals(WorldTheme.SEA.ordinal, open.getIntExtra(EnginePluginContract.EXTRA_WORLD_THEME, -1))
         assertTrue(open.hasExtra(EnginePluginContract.EXTRA_SEASON))
         app.container.entitlements = BuildConfigEntitlements()
@@ -177,19 +167,24 @@ class FamilyPlusAppTest {
                 voiceLookup = { setOf(network) },
                 languageResult = { TextToSpeech.SUCCESS },
             )
-        silent.speak("Olá")
+        silent.say("Olá")
         silent.onInit(TextToSpeech.SUCCESS)
-        silent.speak("Olá")
+        silent.say("Olá")
         silent.release()
+        listOf(TextToSpeech.LANG_MISSING_DATA, TextToSpeech.LANG_NOT_SUPPORTED).forEach { result ->
+            val mute = SpeechEngine(context, voiceLookup = { setOf(local) }, languageResult = { result })
+            mute.onInit(TextToSpeech.SUCCESS)
+            mute.release()
+        }
         val aloud =
             SpeechEngine(
                 context,
                 voiceLookup = { setOf(local) },
                 languageResult = { TextToSpeech.SUCCESS },
             )
-        aloud.speak("Olá")
+        aloud.say("Olá")
         aloud.onInit(TextToSpeech.SUCCESS)
-        aloud.speak(" ")
+        aloud.say(" ")
         aloud.release()
         val unsupported =
             SpeechEngine(
@@ -211,43 +206,6 @@ class FamilyPlusAppTest {
     }
 
     @Test
-    fun parentPanelHidesLockedFeaturesAndKeepsTheNoteBehindTheGate() {
-        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
-        val settings = FamilySettings(context)
-        settings.saveLanguage(LanguagePacks.PORTUGUESE)
-        settings.saveTheme(WorldTheme.MEADOW)
-        var open by mutableStateOf(emptySet<PremiumFeature>())
-        var season by mutableStateOf(Season.WINTER)
-        compose.setContent {
-            FamilyPlusPanel(FlagEntitlements(open), settings, season)
-        }
-        compose.onNodeWithText("Esta opção não está neste aparelho.").assertIsDisplayed()
-        assertTrue(compose.onAllNodesWithText("Prado").fetchSemanticsNodes().isEmpty())
-        open = setOf(PremiumFeature.THEMED_WORLDS)
-        season = Season.SPRING
-        compose.onNodeWithText("Esta opção não está neste aparelho.").assertIsDisplayed()
-        compose.onNodeWithText("● Prado").assertIsDisplayed()
-        open = setOf(PremiumFeature.THEMED_WORLDS, PremiumFeature.SEASONAL_PRIZES)
-        season = Season.SUMMER
-        compose.onNodeWithText("Prémio da época: Verão").assertIsDisplayed()
-        open = PremiumFeature.entries.toSet()
-        Season.entries.forEach { next ->
-            season = next
-            compose.waitForIdle()
-        }
-        compose.onNodeWithText("Noite").performClick()
-        assertEquals(WorldTheme.NIGHT, settings.theme())
-        compose.onNodeWithText("● Noite").assertIsDisplayed()
-        recreateOnLanguage = false
-        compose.onNodeWithTag("lang-en").performSemanticsAction(SemanticsActions.OnClick)
-        assertEquals("en", settings.language())
-        recreateOnLanguage = true
-        settings.saveLanguage(LanguagePacks.PORTUGUESE)
-        settings.saveTheme(WorldTheme.MEADOW)
-        AppLanguage.wrap(context)
-    }
-
-    @Test
     fun composeExitSitsAboveTheGodotSurface() {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
         PrizeExit.attach(activity, embed = false) { error("locked out") }
@@ -256,7 +214,7 @@ class FamilyPlusAppTest {
         PrizeExit.attach(activity, embed = true) { exits += 1 }
         PrizeExit.attach(activity, embed = true) { error("twice") }
         assertTrue(activity.window.decorView.findViewWithTag<android.view.View>(PrizeExit.TAG) != null)
-        compose.onAllNodesWithText("Sair").onFirst().performClick()
+        compose.onNodeWithTag(PrizeExit.TAG).performClick()
         assertEquals(1, exits)
         val plain = Robolectric.buildActivity(Activity::class.java).setup().get()
         try {
@@ -266,6 +224,8 @@ class FamilyPlusAppTest {
         }
     }
 
+    private fun kid(age: AgeBand) = ChildProfile(1, "Ana", age, Mascot.HERO_PUP, AvatarCode.STARTER.name, 0, 0)
+
     private fun voice(
         name: String,
         locale: Locale,
@@ -274,11 +234,5 @@ class FamilyPlusAppTest {
     ): Voice {
         val features = if (missing) setOf(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) else emptySet()
         return Voice(name, locale, Voice.QUALITY_NORMAL, Voice.LATENCY_NORMAL, network, features)
-    }
-
-    private class FlagEntitlements(
-        private val unlocked: Set<PremiumFeature>,
-    ) : Entitlements {
-        override fun isUnlocked(feature: PremiumFeature): Boolean = feature in unlocked
     }
 }

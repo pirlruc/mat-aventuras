@@ -5,6 +5,38 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.11.0] - 2026-12-24
+
+### Added
+
+- Home shows five picture categories for each age band. Each one mixes several skills, so a child no longer picks from a long list of lessons. Progress and badges from earlier versions still count.
+- A lesson deals its game types from a shuffled bag. No type comes twice in a row, a sudoku comes at most once per bag, and a question does not come back within twenty others. In 1,000 simulated lessons of ten questions per category, none repeated a question.
+- The eight simple prize games are new: balloons, fishing, painting, bubbles, the snake, breakout, the tower, and the number gates. Each has a card that explains it, rounds, a pause, sound, and less movement when the device asks for it. A wrong touch never ends a game.
+- The five Godot prizes have pictures, backgrounds, sound, and larger controls. The art is CC0 and listed in `docs/media-licences.md`.
+- The parent can delete a child, after a confirmation.
+- The records of the children are encrypted on the device with SQLCipher and a key in the Android Keystore. The first start after the update moves the old records and removes the plain file only after it has checked the copy.
+- Questions, words, game names, badges, and prize lines exist in European and Brazilian Portuguese, English, Spanish, and French. Each language has its own word list.
+
+### Changed
+
+- Every screen is new, in light and dark, and works with large text and in landscape.
+- The project builds and installs from Android Studio. The Gradle wrapper is the stock one, and a debug build installs beside the release as `pt.mataventuras.app.debug`.
+- A prize does not repeat until the others of that age have come up.
+- The time limit of a prize starts when play starts, not while the card is read.
+- An export of the class asks first, and says what it contains.
+
+### Fixed
+
+- The app could close when a pairs, sorting, ordering, or word search game was the last question before a prize.
+- The runner stopped only some time after the finger was lifted.
+- An empty lesson no longer earns a badge, and a lesson is saved while it is played.
+- Changing the prize length no longer writes over points that were earned at the same time.
+- Quick touches no longer pile up spoken lines.
+
+### Security
+
+- A cell of the class export that starts like a formula is written as text.
+
 ## [0.10.0] - 2026-12-02
 
 ### Changed

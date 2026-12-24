@@ -6,6 +6,32 @@ path = [
     "docs/branding/app-icon.png",
     "docs/branding/screen-entry.png",
     "docs/branding/screen-home.png",
+    "docs/branding/screen-lesson.png",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Mat Aventuras contributors"
+SPDX-License-Identifier = "GPL-3.0-only"
+
+[[annotations]]
+path = [
+    "app/src/main/assets/art/kit.png",
+    "app/src/main/assets/art/space.png",
+    "app/src/main/assets/art/brave_plumber.png",
+    "app/src/main/assets/art/hero_pup.png",
+    "app/src/main/assets/art/mischievous_alien.png",
+    "app/src/main/assets/art/pink_piglet.png",
+    "app/src/main/assets/art/speedy_hedgehog.png",
+    "app/src/main/assets/sound/*.ogg",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "Kenney, Tony Schär, and Kay Lousberg"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = [
+    "app/src/main/assets/art/atlas.json",
+    "app/src/main/assets/art/toys.png",
+    "app/src/test/screenshots/*.png",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Mat Aventuras contributors"

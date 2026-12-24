@@ -1,13 +1,11 @@
 package pt.mataventuras.app.engine
 
+import android.content.res.Resources
 import android.view.MotionEvent
 import android.widget.TextView
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -15,12 +13,10 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -28,14 +24,15 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import pt.mataventuras.app.ui.packLine
-import pt.mataventuras.domain.engine.KartHud
+import pt.mataventuras.app.R
 import pt.mataventuras.domain.engine.OffroadCircuit
+import pt.mataventuras.domain.engine.OffroadState
+import pt.mataventuras.domain.engine.RivalPack
 import pt.mataventuras.domain.model.Mascot
-import pt.mataventuras.domain.voice.VoiceScripts
 
 /**
  * Attaches the native Compose Canvas off-road racer to an isolated Activity.
@@ -55,7 +52,7 @@ internal object NativeKartHost {
         val loop = OffroadRacerLoop(circuit = circuit)
         if (!showUi) {
             activity.setContentView(
-                TextView(activity).apply { text = activity.packLine(VoiceScripts.STEER_HINT) },
+                TextView(activity).apply { text = activity.getString(R.string.voice_steer) },
             )
             return loop
         }
@@ -78,25 +75,17 @@ internal object NativeKartHost {
         onDone: (Boolean) -> Unit,
     ) {
         var state by remember { mutableStateOf(loop.state) }
-        var done by remember { mutableStateOf(false) }
         val spans = remember { ArrayList<OffroadSpan>(96) }
-        LaunchedEffect(Unit) {
-            var frames = 0
-            while (kartKeepsTicking(loop.state.finished, frames, frameLimit)) {
-                withFrameNanos {
+        PrizeClock {
+            PrizeRun(
+                going = { kartKeepsTicking(loop.state.finished, it, frameLimit) },
+                tick = {
                     loop.tick()
                     state = loop.state
-                }
-                frames += 1
-            }
-            if (!done) {
-                done = true
-                onDone(true)
-            }
-        }
-        BackHandler(enabled = !done) {
-            done = true
-            onDone(false)
+                },
+                won = { true },
+                onDone = onDone,
+            )
         }
         Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
             Canvas(
@@ -105,36 +94,20 @@ internal object NativeKartHost {
                         .fillMaxSize()
                         .testTag("kart-course")
                         .pointerInput(Unit) {
-                            awaitEachGesture {
-                                val down = awaitFirstDown()
-                                val nx = down.position.x / size.width.coerceAtLeast(1).toFloat()
-                                loop.handleTouch(nx, MotionEvent.ACTION_DOWN)
-                                while (true) {
-                                    val event = awaitPointerEvent()
-                                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                                    if (!change.pressed) {
-                                        loop.handleTouch(nx, MotionEvent.ACTION_UP)
-                                        change.consume()
-                                        return@awaitEachGesture
-                                    }
-                                    val next = change.position.x / size.width.coerceAtLeast(1).toFloat()
-                                    loop.handleTouch(next, MotionEvent.ACTION_MOVE)
-                                    change.consume()
-                                }
+                            val steer = { at: Offset, action: Int ->
+                                loop.handleTouch(at.x / size.width.coerceAtLeast(1), action)
                             }
+                            followFinger(
+                                onDown = { steer(it, MotionEvent.ACTION_DOWN) },
+                                onMove = { _, now -> steer(now, MotionEvent.ACTION_MOVE) },
+                                onUp = { steer(Offset.Zero, MotionEvent.ACTION_UP) },
+                            )
                         },
             ) {
                 paintKartCourse(spans, state, circuit, mascot)
             }
-            val hud = KartHud.raceOverlay(state, circuit.length)
             Text(
-                text =
-                    listOf(
-                        KartHud.CONTROL_HINT,
-                        KartHud.META_HINT,
-                        hud.first,
-                        hud.second,
-                    ).joinToString("\n"),
+                text = LocalResources.current.kartHud(state, circuit.length),
                 color = Color.White,
                 fontSize = 22.sp,
                 modifier =
@@ -149,27 +122,46 @@ internal object NativeKartHost {
             )
         }
     }
+}
 
-    /**
-     * Overlay lines for tests and HUD helpers.
-     */
-    fun hudLines(loop: OffroadRacerLoop): Pair<String, String> = KartHud.raceOverlay(loop.state, loop.circuit.length)
+/** Lap, place, and gates of the race, with a warning when there is one. */
+internal fun Resources.kartHud(
+    state: OffroadState,
+    circuitLength: Float,
+): String {
+    val extra =
+        when {
+            state.offTrack && !state.finished -> getString(R.string.godot_off_track)
+            state.boostTimer > 0f -> getString(R.string.godot_boost)
+            else -> null
+        }
+    return getString(
+        R.string.godot_kart_hud,
+        getString(R.string.godot_boost),
+        (state.laps + 1).coerceAtMost(state.lapsTarget),
+        state.lapsTarget,
+        RivalPack.place(state, circuitLength),
+        RivalPack.fieldSize(state),
+        state.gates,
+        state.gatesTarget,
+        extra?.let { " · $it" }.orEmpty(),
+    )
 }
 
 internal fun kartHoldControls(loop: OffroadRacerLoop): List<HoldControl> =
     listOf(
         HoldControl(
-            "Esquerda",
+            R.string.prize_steer_left,
             { loop.handleTouch(0f, MotionEvent.ACTION_DOWN) },
             { loop.handleTouch(0f, MotionEvent.ACTION_UP) },
         ),
         HoldControl(
-            "Impulso",
+            R.string.godot_boost,
             { loop.handleTouch(0.5f, MotionEvent.ACTION_DOWN) },
             { loop.handleTouch(0.5f, MotionEvent.ACTION_UP) },
         ),
         HoldControl(
-            "Direita",
+            R.string.prize_steer_right,
             { loop.handleTouch(1f, MotionEvent.ACTION_DOWN) },
             { loop.handleTouch(1f, MotionEvent.ACTION_UP) },
         ),
@@ -183,7 +175,7 @@ internal fun kartKeepsTicking(
 
 internal fun DrawScope.paintKartCourse(
     spans: MutableList<OffroadSpan>,
-    state: pt.mataventuras.domain.engine.OffroadState,
+    state: OffroadState,
     circuit: OffroadCircuit,
     mascot: Mascot,
 ) {

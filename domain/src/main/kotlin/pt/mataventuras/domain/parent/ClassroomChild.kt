@@ -32,8 +32,20 @@ fun classroomCsv(children: List<ClassroomChild>): String {
     return (listOf(header) + rows).joinToString("\n")
 }
 
-private fun csvField(value: String): String {
-    val quoted = value.any { it == ',' || it == '"' || it == '\n' }
-    if (!quoted) return value
-    return "\"${value.replace("\"", "\"\"")}\""
+/**
+ * One CSV text field (APP-SHEET-001). A spreadsheet runs a cell that starts
+ * with one of [FORMULA_STARTS], so such a value gets a leading apostrophe.
+ */
+internal fun csvField(value: String): String {
+    val start = value.trimStart { it in SKIPPED_BEFORE_FORMULA }.firstOrNull()
+    val broken = value.firstOrNull() in LINE_STARTS
+    val safe = if (broken || start in FORMULA_STARTS) "'$value" else value
+    if (safe.none { it in QUOTED }) return safe
+    return safe.replace(QUOTE, QUOTE + QUOTE).let { QUOTE + it + QUOTE }
 }
+
+private const val QUOTE: String = """""""
+private val FORMULA_STARTS: Set<Char> = setOf('=', '+', '-', '@')
+private val LINE_STARTS: Set<Char> = setOf('\t', '\r', '\n')
+private val SKIPPED_BEFORE_FORMULA: Set<Char> = setOf(' ', '"', '\'') + LINE_STARTS
+private val QUOTED: Set<Char> = setOf(',', '"', '\r', '\n')

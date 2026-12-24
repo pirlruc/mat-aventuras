@@ -17,7 +17,6 @@ import pt.mataventuras.app.engine.GodotBridge
 import pt.mataventuras.app.engine.GodotRewardBinder
 import pt.mataventuras.app.engine.GodotRuntime
 import pt.mataventuras.app.engine.Kart3dActivity
-import pt.mataventuras.app.engine.NativeKartHost
 import pt.mataventuras.app.engine.Platformer2dActivity
 import pt.mataventuras.domain.engine.EnginePluginContract
 import pt.mataventuras.domain.engine.RewardGame
@@ -108,14 +107,6 @@ class GodotPluginHostTest {
             "res://climb.tscn",
             pt.mataventuras.domain.engine.RewardCatalog
                 .scenePath(RewardGame.CLIMB),
-        )
-        assertTrue(
-            NativeKartHost
-                .hudLines(
-                    pt.mataventuras.app.engine
-                        .OffroadRacerLoop(),
-                ).first
-                .startsWith("Volta"),
         )
     }
 

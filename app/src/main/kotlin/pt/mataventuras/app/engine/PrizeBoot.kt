@@ -10,9 +10,13 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.annotation.DrawableRes
+import androidx.compose.ui.graphics.toArgb
 import java.lang.ref.WeakReference
+import pt.mataventuras.app.R
 
 /**
  * Mascot overlay while a prize engine starts.
@@ -37,7 +41,7 @@ internal object PrizeBoot {
      */
     fun show(
         activity: Activity,
-        mascot: String,
+        @DrawableRes mascot: Int,
         onRetry: () -> Unit,
         onBack: () -> Unit,
     ) {
@@ -45,12 +49,12 @@ internal object PrizeBoot {
         ready.remove(id)
         val root = ensure(activity)
         root.visibility = View.VISIBLE
-        root.findViewWithTag<TextView>(MASCOT).text = mascot
-        root.findViewWithTag<TextView>(STATUS).text = activity.getString(pt.mataventuras.app.R.string.prize_loading)
+        root.findViewWithTag<ImageView>(MASCOT).setImageResource(mascot)
+        root.findViewWithTag<TextView>(STATUS).text = activity.getString(R.string.prize_loading)
         val retry = root.findViewWithTag<Button>(RETRY)
         val back = root.findViewWithTag<Button>(BACK)
-        retry.text = activity.getString(pt.mataventuras.app.R.string.prize_retry)
-        back.text = activity.getString(pt.mataventuras.app.R.string.prize_back)
+        retry.text = activity.getString(R.string.prize_retry)
+        back.text = activity.getString(R.string.prize_back)
         retry.visibility = View.GONE
         back.visibility = View.GONE
         retry.setOnClickListener { onRetry() }
@@ -66,7 +70,7 @@ internal object PrizeBoot {
         ready.remove(id)
         val root = bootRoot(activity) ?: return
         root.visibility = View.VISIBLE
-        root.findViewWithTag<TextView>(STATUS).text = activity.getString(pt.mataventuras.app.R.string.prize_loading)
+        root.findViewWithTag<TextView>(STATUS).text = activity.getString(R.string.prize_loading)
         root.findViewWithTag<Button>(RETRY).visibility = View.GONE
         root.findViewWithTag<Button>(BACK).visibility = View.GONE
         Log.i(TAG, "boot-loading")
@@ -105,7 +109,7 @@ internal object PrizeBoot {
     fun timedOut(activity: Activity) {
         val root = bootRoot(activity) ?: return
         root.visibility = View.VISIBLE
-        root.findViewWithTag<TextView>(STATUS).text = activity.getString(pt.mataventuras.app.R.string.prize_timeout)
+        root.findViewWithTag<TextView>(STATUS).text = activity.getString(R.string.prize_timeout)
         root.findViewWithTag<Button>(RETRY).visibility = View.VISIBLE
         root.findViewWithTag<Button>(BACK).visibility = View.VISIBLE
         Log.i(TAG, "boot-timeout")
@@ -140,13 +144,19 @@ internal object PrizeBoot {
         root.tag = ROOT
         root.orientation = LinearLayout.VERTICAL
         root.gravity = Gravity.CENTER
-        root.setBackgroundColor(0xFF1E88E5.toInt())
-        val pad = dp(activity, 24)
+        val colours = HostViews.colours(activity)
+        root.setBackgroundColor(colours.background.toArgb())
+        val pad = HostViews.dp(activity, 24)
         root.setPadding(pad, pad, pad, pad)
-        root.addView(label(activity, MASCOT, 72f))
-        root.addView(label(activity, STATUS, 28f))
-        root.addView(button(activity, RETRY, activity.getString(pt.mataventuras.app.R.string.prize_retry)))
-        root.addView(button(activity, BACK, activity.getString(pt.mataventuras.app.R.string.prize_back)))
+        val side = HostViews.dp(activity, 144)
+        root.addView(ImageView(activity).apply { tag = MASCOT }, LinearLayout.LayoutParams(side, side))
+        root.addView(HostViews.line(activity, 26f, colours.onBackground, bold = true).apply { tag = STATUS })
+        listOf(RETRY to colours.primary, BACK to colours.secondary).forEach { (name, fill) ->
+            val button = HostViews.button(activity, fill, colours.surface)
+            button.tag = name
+            button.visibility = View.GONE
+            root.addView(button, spaced(pad / 2))
+        }
         content.addView(
             root,
             FrameLayout.LayoutParams(
@@ -178,33 +188,8 @@ internal object PrizeBoot {
         }
     }
 
-    private fun label(
-        activity: Activity,
-        tag: String,
-        sizeSp: Float,
-    ): TextView =
-        TextView(activity).apply {
-            this.tag = tag
-            gravity = Gravity.CENTER
-            textSize = sizeSp
-            setTextColor(0xFFFFFFFF.toInt())
-        }
-
-    private fun button(
-        activity: Activity,
-        tag: String,
-        title: String,
-    ): Button =
-        Button(activity).apply {
-            this.tag = tag
-            text = title
-            visibility = View.GONE
-            minimumHeight = dp(activity, 64)
-            minimumWidth = dp(activity, 64)
-        }
-
-    private fun dp(
-        activity: Activity,
-        value: Int,
-    ): Int = (value * activity.resources.displayMetrics.density).toInt().coerceAtLeast(1)
+    private fun spaced(space: Int) =
+        LinearLayout
+            .LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            .apply { topMargin = space }
 }

@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Local device flows. GitHub Actions skips this. No device skips this.
+# Local device flows. Usage: run-maestro.sh [flow...]
+# GitHub Actions skips this. No device skips this.
 # Maestro stays in the android-maestro image. Do not install it on the host.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-IMAGE="ghcr.io/pirlruc/android-maestro@sha256:aba49b8d5f8d87c291a6e6c59b9163d071ade024f85de61e87be1c9869b030da"
-APP="pt.mataventuras.app"
+IMAGE="ghcr.io/pirlruc/android-maestro@sha256:abf8d834ad340f53637cc17f26465ed9e9428b4a9c072773a3762e14bf194d83"
+APP="pt.mataventuras.app.debug"
 
 if [[ -n "${GITHUB_ACTIONS:-}" ]]; then
     echo "maestro: skipped on GitHub Actions"
@@ -39,11 +40,12 @@ else
     args+=(--network host)
 fi
 
-docker pull "$IMAGE"
-docker run "${args[@]}" \
+docker pull --quiet "$IMAGE"
+mkdir -p "$ROOT/build/maestro"
+docker run "${args[@]}" --user "$(id -u):$(id -g)" -e HOME=/tmp \
     -v "${sdk}/platform-tools:/opt/platform-tools:ro" \
     -e PATH="/opt/platform-tools:/opt/maestro/bin:/opt/java/openjdk/bin:/usr/bin" \
     -v "$ROOT:/workspace" \
     -w /workspace \
     "$IMAGE" \
-    maestro test .maestro
+    maestro test --test-output-dir build/maestro "${@:-.maestro}"

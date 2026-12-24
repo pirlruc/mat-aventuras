@@ -1,0 +1,27 @@
+appId: pt.mataventuras.app.debug
+---
+- runFlow:
+    file: sub/new-child.yaml
+    env:
+      AGE: older
+      NAME: Ana
+- runFlow:
+    file: sub/category.yaml
+    env:
+      CATEGORY: older_numbers
+- runFlow:
+    file: sub/category.yaml
+    env:
+      CATEGORY: older_times
+- runFlow:
+    file: sub/category.yaml
+    env:
+      CATEGORY: older_life
+- runFlow:
+    file: sub/category.yaml
+    env:
+      CATEGORY: older_logic
+- runFlow:
+    file: sub/category.yaml
+    env:
+      CATEGORY: older_words

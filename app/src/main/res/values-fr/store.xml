@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Screens shown while the records store is not open. -->
+    <string name="store_waiting">Préparation…</string>
+    <string name="store_ask_title">Appelle un adulte</string>
+    <string name="store_ask_body">Le jeu n\'a pas pu s\'ouvrir.</string>
+    <string name="store_try_again">Réessayer</string>
+    <string name="store_grown_up">Je suis un adulte</string>
+    <string name="store_parent_intro">Les données des enfants ne se sont pas ouvertes. Un adulte peut décider quoi faire.</string>
+    <string name="store_lost_key">La clé qui protège les données sur cet appareil est perdue.</string>
+    <string name="store_unreadable">Le fichier des données est absent ou endommagé.</string>
+    <string name="store_erase_warning">Les profils, les points et la progression ne peuvent pas être récupérés. L\'effacement les supprime définitivement. Le code parental et les réglages sont conservés.</string>
+    <string name="store_erase">Effacer et recommencer</string>
+    <string name="store_licence_title">Logiciel libre : SQLCipher</string>
+</resources>

@@ -2022,3 +2022,306 @@ milestones:
             verification:
               - ./gradlew :domain:test :app:testDebugUnitTest
               - Child-facing prize, voice, and sudoku copy comes from string resources
+
+  - name: Phase 12 — Round 12
+    status: done
+    epics:
+      - id: MAT-028
+        status: done
+        title: Group the skills into five categories and stop repeating questions
+        overview:
+          problem: >-
+            Home lists 14 skills for ages 3-5 and 17 for ages 6-8 as text rows.
+            Sudoku is three of six or seven entries in five skills, fourteen
+            skills have one game type, several boards draw from three to eight
+            fixed questions, and every draw is independent, so the same
+            question comes back at once. Prompts stay Portuguese in every
+            language pack.
+          goal: >-
+            Five illustrated categories per age band, a session that shuffles
+            skills and game types without quick repeats, and copy that comes
+            from the language pack for all five languages.
+        decision: >-
+          In the context of a child choosing what to practise, facing long
+          lists of text rows and repeated questions, we decided to group the
+          stored skills under five categories and to deal each session from a
+          shuffled bag with a history of recent questions, to achieve variety
+          before each prize, accepting that a child no longer picks a single
+          skill and that translations need a native reader.
+        acceptance_criteria:
+          - Each age band shows five categories and every skill of the band is in one of them
+          - LearningModule names stay the stored keys, so saved progress survives
+          - A game type never comes twice in a row when the category has another
+          - Five questions in a row hold at least four game types when the category has four
+          - Sudoku appears at most once per bag
+          - No question comes back within the last 20 unless the pool is smaller
+          - Every text id resolves in all five language packs
+        guardrail_refs:
+          - APP-I18N-001
+          - APP-I18N-002
+          - KT-LINT-001
+          - KT-TEST-004
+          - CUI-ARCH-001
+          - CUI-TEST-001
+          - CUI-TEST-003
+          - ANDROID-A11Y-001
+        tasks:
+          - id: MAT-028-T1
+            status: done
+            title: Add the categories and the session director
+            verification:
+              - kotest-property tests cover the four variety rules
+          - id: MAT-028-T2
+            status: done
+            title: Enlarge the question pools and give each skill more game types
+            verification:
+              - Every category has at least four game types
+              - Shadow and Tangram, Sort and Shapes, and Dots and Order ask different questions
+          - id: MAT-028-T3
+            status: done
+            title: Key every text by a stable id in all five packs
+            verification:
+              - A test resolves every id in every pack
+              - A check fails on a user-visible literal in a composable
+              - Tests and Maestro flows select by id
+          - id: MAT-028-T4
+            status: done
+            title: Rebuild the entry, home, lesson, reward, and parent screens
+            verification:
+              - Colours and type come from the theme, in light and dark
+              - Roborazzi covers loading, empty, error, dark, and large font
+
+      - id: MAT-029
+        status: done
+        title: Rebuild the prize games
+        overview:
+          problem: >-
+            Eight Compose prizes are a line of text and default buttons, and six
+            of them end on one correct tap. The five Godot prizes draw plain
+            rectangles and grey buttons. The offer is a plain random pick, so
+            the same prize can come twice in a row.
+          goal: >-
+            Thirteen prizes with rounds, movement, sound, and artwork, and an
+            order that does not repeat a prize until the others were shown.
+        decision: >-
+          In the context of the prize a child earns, facing games that end on
+          one tap, we decided to rebuild the eight Compose prizes on one shared
+          game frame and to redraw the five Godot prizes with CC0 art, to
+          achieve prizes worth earning, accepting a larger APK and a licence
+          record for each art pack.
+        acceptance_criteria:
+          - Each Compose prize has at least three rounds and a wrong tap never ends it
+          - The time limit starts with the play and not with the intro card
+          - A prize does not repeat until the others of the band were offered
+          - Every third-party file has its source, author, licence, and checksum recorded
+        guardrail_refs:
+          - ANDROID-A11Y-001
+          - ANDROID-TEST-001
+          - CUI-ARCH-001
+          - SC-LIC-005
+        tasks:
+          - id: MAT-029-T1
+            status: done
+            title: Rebuild the eight Compose prizes on a shared frame
+            verification:
+              - Every prize is played to the end in a test and on a device
+          - id: MAT-029-T2
+            status: done
+            title: Redraw the five Godot prizes
+            verification:
+              - scripts/check-godot.sh passes
+              - PrizeDeviceTest passes on a device
+          - id: MAT-029-T3
+            status: done
+            title: Deal the prizes from a shuffled bag
+            verification:
+              - A property test finds no repeat inside one bag or across its edge
+
+      - id: MAT-030
+        status: done
+        title: Build and install from Android Studio
+        overview:
+          problem: >-
+            gradle.properties turns every Gradle deprecation into an error, and
+            the agent that hides the one from Kover and Detekt is loaded by an
+            edited gradlew. Android Studio uses the Tooling API and never runs
+            gradlew, so the sync fails. The disabled release unit tests also
+            stop the Compose Preview task from being created.
+          goal: >-
+            A stock wrapper and a build that syncs, builds, and installs from
+            Android Studio with no machine setup, with the strict gate kept.
+        decision: >-
+          In the context of a developer opening the project in Android Studio,
+          facing a strict mode that only an edited wrapper can satisfy, we
+          decided to pass the strict mode and the agent explicitly in CI and in
+          the local gate and to keep the wrapper stock, to achieve an IDE build
+          and wrapper updates that Dependabot can make, accepting that a build
+          started from the IDE reports deprecations without failing.
+        acceptance_criteria:
+          - scripts/check-ide-sync.sh builds the debug APK through the Tooling API
+          - gradlew is the stock script
+          - A planted deprecation fails scripts/strict-gradlew.sh
+          - The debug build installs next to the signed release
+          - The android-gradle job is green on main
+        guardrail_refs:
+          - KT-BUILD-003
+          - KT-BUILD-005
+          - KT-BUILD-006
+          - KT-BUILD-007
+          - CI-008
+        tasks:
+          - id: MAT-030-T1
+            status: done
+            title: Move the strict mode out of the wrapper and check the IDE sync
+            verification:
+              - bash scripts/check-ide-sync.sh :app:assembleDebug
+          - id: MAT-030-T2
+            status: done
+            title: Take over the Gradle, AGP, KSP, Robolectric, and CycloneDX updates
+            verification:
+              - Pull request 239 is closed with a comment that names this change
+          - id: MAT-030-T3
+            status: done
+            title: Make the parent gate tests wait for the gate
+            verification:
+              - parentDashboardRendersPinGate and parentDashboardWithoutAnActivitySkipsTheSecureFlag wait for parent-loading to go away
+
+      - id: MAT-031
+        status: done
+        title: Protect the children's records and fix the profile and lesson defects
+        overview:
+          problem: >-
+            Names and lesson history are in an unencrypted database. The class
+            export can carry a spreadsheet formula and gives no warning. The
+            prize limit writes a whole stale profile. An empty lesson earns a
+            badge, a killed app loses the lesson, the lesson time follows the
+            wall clock, only the last child can be resumed, and quick taps pile
+            up speech.
+          goal: >-
+            Encrypted records that survive the upgrade, safe exports, and the
+            defects fixed with a test each.
+        decision: >-
+          In the context of children's names and results on a family phone,
+          facing a store that any backup or root shell can read, we decided to
+          encrypt the database with a key wrapped by the Android Keystore and
+          to migrate the existing file, to achieve protection at rest,
+          accepting a native library in the APK and a one-time migration.
+        acceptance_criteria:
+          - The database file does not open without the key
+          - An upgrade from 0.10.0 keeps profiles, points, badges, and sessions
+          - An interrupted migration starts again without losing a row
+          - The class export neutralises formulas and warns before it leaves the app
+          - Every child can be resumed, and a parent can delete a profile
+        guardrail_refs:
+          - APP-PII-001
+          - APP-PII-004
+          - APP-SHEET-001
+          - APP-TEST-001
+          - KT-SEC-006
+        tasks:
+          - id: MAT-031-T1
+            status: done
+            title: Encrypt the database and migrate the released one
+            verification:
+              - An instrumented test upgrades a 0.10.0 database on a device
+          - id: MAT-031-T2
+            status: done
+            title: Fix the export, profile, lesson, and speech defects
+            verification:
+              - Each defect has a test that failed before the fix
+
+      - id: MAT-032
+        status: done
+        title: Move to guardrails 1.23.0 and the current shared workflows
+        overview:
+          problem: >-
+            The companion pins are several releases behind, so new rules and
+            stricter gates are not applied here.
+          goal: >-
+            Current pins, the new rules met or recorded, and shared workflows in
+            place of local copies.
+        decision: >-
+          In the context of the CI and the agent rules, facing pins that miss
+          newer checks, we decided to move every companion to its current
+          release in one change, to achieve one reviewed adoption, accepting a
+          larger pull request.
+        acceptance_criteria:
+          - docs/companion-pins.yml names the current tags and every workflow pin matches it
+          - No numeric gate is lowered
+          - The required check names do not change
+        guardrail_refs:
+          - SC-DEP-004
+          - CI-034
+          - CI-044
+          - CI-067
+          - CI-071
+        tasks:
+          - id: MAT-032-T1
+            status: done
+            title: Re-pin guardrails, scaffold, methodologies, and the ops repositories
+            verification:
+              - python3 scripts/verify-companion-pins.py
+          - id: MAT-032-T2
+            status: done
+            title: Adopt the shared workflows that replace local code
+            verification:
+              - Each adopted workflow has a green run
+
+      - id: PYDEVOPS-001
+        status: done
+        title: Call the pydevops 3.15.0 reusables
+        overview:
+          problem: >-
+            python-quality.yml pins pydevops 3.10.1. Later releases make
+            python-quality stricter.
+          goal: >-
+            Every pydevops call pins a current commit, 3.15.0 or later, and each
+            new gate runs or has a recorded reason why it does not apply.
+        decision: >-
+          In the context of the CI and release workflows, facing pins on older
+          pydevops releases, we decided to re-pin every pydevops call to 3.15.0,
+          to achieve one tagged pin with the stricter coverage and mutation
+          gates, accepting fixes in this repository where a stricter gate turns
+          red.
+        acceptance_criteria:
+          - Every pydevops ref in .github/workflows is one commit, 3.15.0 or later
+        guardrail_refs:
+          - CI-025
+          - CI-058
+        tasks:
+          - id: PYDEVOPS-001-T1
+            status: done
+            title: Re-pin the pydevops calls to 3.15.0
+            verification:
+              - The quality job is green on the pull request
+          - id: PYDEVOPS-001-T2
+            status: done
+            title: Turn on the new gates that apply
+            verification:
+              - The pull request lists vulture_deptry_gate, hypothesis_profile, and python-mutation.yml, and why each is on or off
+
+      - id: MAT-AND113-001
+        status: done
+        title: Move the androiddevops reusable workflow pins to 1.13.0
+        overview:
+          problem: >-
+            The androiddevops workflows are pinned at 1.12.2. From 1.13.0 the
+            MobSF job fails closed when its semgrep engine does not load.
+          goal: >-
+            Every androiddevops pin is one commit, 1.13.0 or later, and the
+            Android CI is green on it.
+        decision: >-
+          In the context of the Android CI that calls the androiddevops
+          reusable workflows, facing pins that miss the 1.13.0 fixes, we decided
+          to move every pin to 1.13.0 or later in one change, to achieve a MobSF
+          job that cannot pass without scanning, accepting new findings to fix.
+        acceptance_criteria:
+          - Every androiddevops ref in .github/workflows is one commit, 1.13.0 or later
+        guardrail_refs:
+          - CI-034
+        tasks:
+          - id: MAT-AND113-001-T1
+            status: done
+            title: Re-pin androiddevops to 1.13.0 and fix what MobSF reports
+            verification:
+              - The MobSF job log shows semgrep loaded and the job conclusion is success

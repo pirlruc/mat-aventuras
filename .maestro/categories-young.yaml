@@ -1,0 +1,27 @@
+appId: pt.mataventuras.app.debug
+---
+- runFlow:
+    file: sub/new-child.yaml
+    env:
+      AGE: young
+      NAME: Ana
+- runFlow:
+    file: sub/category.yaml
+    env:
+      CATEGORY: young_numbers
+- runFlow:
+    file: sub/category.yaml
+    env:
+      CATEGORY: young_shapes
+- runFlow:
+    file: sub/category.yaml
+    env:
+      CATEGORY: young_logic
+- runFlow:
+    file: sub/category.yaml
+    env:
+      CATEGORY: young_memory
+- runFlow:
+    file: sub/category.yaml
+    env:
+      CATEGORY: young_letters

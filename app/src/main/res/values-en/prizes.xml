@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What to do, on the card before each game. -->
+    <string name="prize_card_balloons">The balloons are floating up. Tap the balloon I ask for.</string>
+    <string name="prize_card_fishing">Tap the fish with the shape I ask for. The hook goes down and catches it.</string>
+    <string name="prize_card_colouring">Choose the paint I say. Then tap the part that shines.</string>
+    <string name="prize_card_bubbles">Pop the bubbles in order. Tap when they shine to win more stars.</string>
+    <string name="prize_card_snake">Work out the sum and steer the snake to the apple with the answer. Use the arrows.</string>
+    <string name="prize_card_breakout">Move the bar to catch the ball. Break only the blocks I ask for.</string>
+    <string name="prize_card_tower">The visitors from space come down slowly. Work out the sum to send them home.</string>
+    <string name="prize_card_runner">Work out the sum and tap the gate with the answer. The fox runs there.</string>
+    <!-- The frame around every game. -->
+    <string name="prize_pause">Pause</string>
+    <string name="prize_pause_title">Paused. I am waiting for you!</string>
+    <string name="prize_resume">Carry on</string>
+    <string name="prize_exit">Leave</string>
+    <string name="prize_hear">Hear again: %1$s</string>
+    <string name="prize_round">Round %1$d of %2$d</string>
+    <string name="prize_stars">Stars: %1$d</string>
+    <string name="prize_cue_hit">Great!</string>
+    <string name="prize_cue_miss">Almost! Try again.</string>
+    <string name="prize_round_clear">Round complete!</string>
+    <!-- What the game asks for. -->
+    <string name="prize_ask_balloon">Pop the balloon with the number %1$d.</string>
+    <string name="prize_ask_count">Pop the bubble with the number %1$d.</string>
+    <string name="prize_ask_fish_circle">Catch the fish with the circle.</string>
+    <string name="prize_ask_fish_triangle">Catch the fish with the triangle.</string>
+    <string name="prize_ask_fish_square">Catch the fish with the square.</string>
+    <string name="prize_ask_fish_star">Catch the fish with the star.</string>
+    <string name="prize_ask_fish_heart">Catch the fish with the heart.</string>
+    <string name="prize_ask_fish_moon">Catch the fish with the moon.</string>
+    <string name="prize_ask_paint_sail">Paint the sail %1$s.</string>
+    <string name="prize_ask_paint_hull">Paint the hull %1$s.</string>
+    <string name="prize_ask_paint_sun">Paint the sun %1$s.</string>
+    <string name="prize_ask_paint_scoop">Paint the scoop of ice cream %1$s.</string>
+    <string name="prize_ask_paint_cone">Paint the cone %1$s.</string>
+    <string name="prize_ask_paint_roof">Paint the roof %1$s.</string>
+    <string name="prize_ask_paint_wall">Paint the wall %1$s.</string>
+    <string name="prize_ask_paint_door">Paint the door %1$s.</string>
+    <string name="prize_ask_paint_tree">Paint the tree %1$s.</string>
+    <string name="prize_ask_paint_head">Paint the head %1$s.</string>
+    <string name="prize_ask_paint_body">Paint the body %1$s.</string>
+    <string name="prize_ask_paint_tail">Paint the tail %1$s.</string>
+    <string name="prize_ask_paint_fin">Paint the fin %1$s.</string>
+    <string name="prize_ask_paint_wing">Paint the shining wing %1$s.</string>
+    <string name="prize_ask_paint_petal">Paint the shining petal %1$s.</string>
+    <string name="prize_ask_paint_centre">Paint the middle of the flower %1$s.</string>
+    <string name="prize_colour_red">red</string>
+    <string name="prize_colour_blue">blue</string>
+    <string name="prize_colour_yellow">yellow</string>
+    <string name="prize_colour_green">green</string>
+    <string name="prize_colour_orange">orange</string>
+    <string name="prize_colour_purple">purple</string>
+    <string name="prize_ask_plus">What is %1$d plus %2$d?</string>
+    <string name="prize_ask_minus">What is %1$d minus %2$d?</string>
+    <string name="prize_ask_times">What is %1$d times %2$d?</string>
+    <string name="prize_ask_even">Break the blocks with even numbers.</string>
+    <string name="prize_ask_odd">Break the blocks with odd numbers.</string>
+    <string name="prize_ask_more">Break the blocks with numbers bigger than %1$d.</string>
+    <string name="prize_ask_less">Break the blocks with numbers smaller than %1$d.</string>
+    <string name="prize_ask_makes">Break the blocks with sums that make %1$d.</string>
+    <!-- Sums as they are written. -->
+    <string name="prize_sum_plus">%1$d + %2$d</string>
+    <string name="prize_sum_minus">%1$d − %2$d</string>
+    <string name="prize_sum_times">%1$d × %2$d</string>
+    <string name="prize_sum_open">%1$s = ?</string>
+    <!-- Names of the things, for a screen reader. -->
+    <string name="prize_balloon">Balloon %1$d</string>
+    <string name="prize_fish_circle">Fish with a circle</string>
+    <string name="prize_fish_triangle">Fish with a triangle</string>
+    <string name="prize_fish_square">Fish with a square</string>
+    <string name="prize_fish_star">Fish with a star</string>
+    <string name="prize_fish_heart">Fish with a heart</string>
+    <string name="prize_fish_moon">Fish with a moon</string>
+    <string name="prize_pot">Paint: %1$s</string>
+    <string name="prize_part">Part %1$d of the picture</string>
+    <string name="prize_part_asked">Part %1$d of the picture, shining</string>
+    <string name="prize_part_done">Part %1$d of the picture, painted</string>
+    <string name="prize_bubble">Bubble %1$d</string>
+    <string name="prize_answer">Answer %1$d</string>
+    <string name="prize_gate">Gate with %1$d</string>
+    <string name="prize_steer_up">Up</string>
+    <string name="prize_steer_down">Down</string>
+    <string name="prize_steer_left">Left</string>
+    <string name="prize_steer_right">Right</string>
+    <string name="prize_garden">Snake: column %1$d, row %2$d.</string>
+    <string name="prize_apple">Apple %1$s: column %2$d, row %3$d.</string>
+    <string name="prize_wall">Bar. Blocks left: %1$d</string>
+</resources>

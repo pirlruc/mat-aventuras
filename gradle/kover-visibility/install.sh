@@ -1,75 +1,43 @@
 #!/bin/sh
-# Compile the visibility agent and keep the Gradle wrapper attached to it.
-# `./gradlew wrapper` rewrites gradlew; the wrapper task runs this again.
+# Compile the visibility agent. Kover and detekt still call the deprecated
+# Configuration.setVisible, and the strict build fails on any deprecation
+# (KT-BUILD-005, KT-BUILD-006). The agent drops that one report.
+#
+# Only the strict build needs it: scripts/strict-gradlew.sh on a developer
+# machine and, with --ci-user-properties, the android-gradle job. The wrapper
+# stays the stock script, so Android Studio and Dependabot work unchanged.
 set -eu
 cd "$(dirname "$0")/../.."
-src=gradle/kover-visibility/KoverVisibilityAgent.java
-jar=gradle/kover-visibility/kover-visibility-agent.jar
-if [ ! -f "$jar" ] || [ "$src" -nt "$jar" ]; then
-    classes=$(mktemp -d)
-    javac --release 17 -d "$classes" "$src"
-    manifest=$(mktemp)
+dir="$PWD/gradle/kover-visibility"
+src="$dir/KoverVisibilityAgent.java"
+agent="$dir/kover-visibility-agent.jar"
+bin=""
+if [ -n "${JAVA_HOME:-}" ]; then
+    bin="$JAVA_HOME/bin/"
+fi
+if [ ! -f "$agent" ] || [ "$src" -nt "$agent" ]; then
+    work=$(mktemp -d)
+    trap 'rm -rf "$work"' EXIT
+    mkdir "$work/classes"
+    "${bin}javac" --release 17 -d "$work/classes" "$src"
     printf '%s\n' \
         'Premain-Class: pt.mataventuras.gradle.KoverVisibilityAgent' \
         'Can-Redefine-Classes: true' \
-        >"$manifest"
-    jar --create --file "$jar" --manifest "$manifest" -C "$classes" .
-    rm -rf "$classes" "$manifest"
-fi
-python3 - <<'PY'
-from pathlib import Path
-path = Path("gradlew")
-text = path.read_text()
-if "KoverVisibilityAgent.java" in text:
-    raise SystemExit(0)
-needle = '# Add default JVM options here.'
-block = r'''# Kover 0.9.11 still assigns Configuration.isVisible. Gradle 9.8 reports that
-# as a deprecation, and warning.mode=fail stops the build. The agent drops
-# those invokes. The daemon is not started in this directory, so the path
-# has to be absolute. A caller -Dorg.gradle.jvmargs replaces the properties
-# file, so the agent is appended there too.
-AGENT="$APP_HOME/gradle/kover-visibility/kover-visibility-agent.jar"
-SRC="$APP_HOME/gradle/kover-visibility/KoverVisibilityAgent.java"
-# The jar is gitignored. A fresh checkout, including CI, compiles it
-# before the JVM is asked to load the agent.
-if [ ! -f "$AGENT" ] || [ "$SRC" -nt "$AGENT" ]; then
-    classes=$(mktemp -d)
-    javac --release 17 -d "$classes" "$SRC"
-    manifest=$(mktemp)
-    printf '%s\n' \
-        'Premain-Class: pt.mataventuras.gradle.KoverVisibilityAgent' \
-        'Can-Redefine-Classes: true' \
-        >"$manifest"
-    jar --create --file "$AGENT" --manifest "$manifest" -C "$classes" .
-    rm -rf "$classes" "$manifest"
-fi
-found_jvmargs=0
-for arg in "$@"; do
-    case $arg in
-        -Dorg.gradle.jvmargs=*)
-            found_jvmargs=1
-            value=${arg#-Dorg.gradle.jvmargs=}
-            case $value in
-                *kover-visibility-agent.jar*)
-                    set -- "$@" "$arg"
-                    ;;
-                *)
-                    set -- "$@" "-Dorg.gradle.jvmargs=$value -javaagent:$AGENT"
-                    ;;
-            esac
-            ;;
-        *)
-            set -- "$@" "$arg"
-            ;;
-    esac
-    shift
-done
-if [ "$found_jvmargs" -eq 0 ]; then
-    set -- "$@" "-Dorg.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8 -javaagent:$AGENT"
+        >"$work/manifest"
+    "${bin}jar" --create --file "$agent" --manifest "$work/manifest" -C "$work/classes" .
 fi
 
-'''
-if needle not in text:
-    raise SystemExit("gradlew has no JVM options marker")
-path.write_text(text.replace(needle, block + needle, 1))
-PY
+if [ "${1:-}" = "--ci-user-properties" ]; then
+    # The shared workflow calls ./gradlew itself. The user properties file
+    # overrides the project file, so the runner gets the strict settings there.
+    if [ -z "${GITHUB_ACTIONS:-}" ]; then
+        echo "install.sh: --ci-user-properties is for a GitHub runner only" >&2
+        exit 1
+    fi
+    home="${GRADLE_USER_HOME:-$HOME/.gradle}"
+    mkdir -p "$home"
+    printf '%s\n' \
+        'org.gradle.warning.mode=fail' \
+        "org.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8 -javaagent:$agent" \
+        >>"$home/gradle.properties"
+fi

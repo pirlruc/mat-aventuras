@@ -9,20 +9,20 @@ object ChildName {
     /** Longest name kept after trimming. */
     const val MAX_LENGTH: Int = 24
 
-    /** pt-PT placeholder when the field is blank. */
-    const val PLACEHOLDER: String = "Amigo"
-
     /**
-     * Trimmed name with control and format characters removed. Blank input becomes [PLACEHOLDER].
+     * Trimmed name with control and format characters removed. Blank input becomes [fallback].
      */
-    fun sanitize(raw: String): String {
+    fun sanitize(
+        raw: String,
+        fallback: String = "",
+    ): String {
         val cleaned =
             buildString(raw.length) {
                 for (ch in raw) {
                     if (!ch.isISOControl() && ch.category != CharCategory.FORMAT) append(ch)
                 }
             }.trim().replace(WHITESPACE, " ")
-        return cleaned.take(MAX_LENGTH).trim().ifBlank { PLACEHOLDER }
+        return cleaned.take(MAX_LENGTH).trim().ifBlank { fallback }
     }
 
     private val WHITESPACE: Regex = Regex("\\s+")

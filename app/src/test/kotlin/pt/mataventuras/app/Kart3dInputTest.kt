@@ -5,9 +5,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import pt.mataventuras.app.engine.Kart3dInput
-import pt.mataventuras.app.ui.formatDuration
-import pt.mataventuras.app.ui.home.ModuleTitles
-import pt.mataventuras.domain.model.LearningModule
 
 class Kart3dInputTest {
     @Test
@@ -43,19 +40,5 @@ class Kart3dInputTest {
         assertTrue(Kart3dInput.releasesSteer(1))
         assertTrue(Kart3dInput.releasesSteer(3))
         assertFalse(Kart3dInput.releasesSteer(0))
-    }
-
-    @Test
-    fun moduleTitlesCoverEveryPack() {
-        LearningModule.entries.forEach { module ->
-            assertTrue(ModuleTitles.nounId(module) != 0)
-        }
-    }
-
-    @Test
-    fun parentDurationFormatsMinutesAndSeconds() {
-        assertEquals("0m 0s", formatDuration(0))
-        assertEquals("1m 1s", formatDuration(61_000))
-        assertEquals("2m 5s", formatDuration(125_000))
     }
 }

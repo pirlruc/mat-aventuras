@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 import pt.mataventuras.app.di.AppContainer
 import pt.mataventuras.app.engine.GodotRuntime
 import pt.mataventuras.app.entitlement.AppLanguage
-import pt.mataventuras.app.ui.debugAnswerTags
+import pt.mataventuras.app.ui.lesson.board.debugAnswerTags
 import pt.mataventuras.domain.engine.EnginePluginContract
 
 /**
@@ -44,6 +44,7 @@ class MatAventurasApp : Application() {
         if (!shouldOpenContainer(processName)) return false
         container = AppContainer(this)
         pinMigrate.launch { container.pinRepository.read() }
+        pinMigrate.launch { container.store.open(container.database) }
         return true
     }
 }

@@ -35,3 +35,5 @@ milestones:
     description: Child-facing defects, prize cadence, prize play, and Maestro flows
   - name: Phase 6 — Round 6
     description: Child-audience policy, GPL-3.0-only, Round 6 defects, and guardrails 1.15.0
+  - name: Phase 12 — Round 12
+    description: Categories, varied questions, rebuilt prizes, Android Studio build, encrypted records, and guardrails 1.23.0

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Screens shown while the records store is not open. -->
+    <string name="store_waiting">Preparando…</string>
+    <string name="store_ask_title">Llama a un adulto</string>
+    <string name="store_ask_body">El juego no se ha podido abrir.</string>
+    <string name="store_try_again">Intentar de nuevo</string>
+    <string name="store_grown_up">Soy un adulto</string>
+    <string name="store_parent_intro">Los registros de los niños no se han abierto. Un adulto puede decidir qué hacer.</string>
+    <string name="store_lost_key">Se ha perdido la clave que protege los registros en este dispositivo.</string>
+    <string name="store_unreadable">El archivo de registros falta o está dañado.</string>
+    <string name="store_erase_warning">Los perfiles, los puntos y el progreso no se pueden recuperar. Al borrar se eliminan para siempre. El PIN de los padres y los ajustes se conservan.</string>
+    <string name="store_erase">Borrar y empezar de nuevo</string>
+    <string name="store_licence_title">Software de código abierto: SQLCipher</string>
+</resources>

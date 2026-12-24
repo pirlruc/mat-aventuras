@@ -1,0 +1,7 @@
+appId: pt.mataventuras.app.debug
+---
+# Touches the choice with the id in TARGET and checks that it is now the chosen one.
+- runFlow: touch.yaml
+- assertVisible:
+    id: ${TARGET}
+    checked: true

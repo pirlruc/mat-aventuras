@@ -1,6 +1,5 @@
-# Quality, wrapper validation, and dependency review. Gradle, CodeQL, MobSF,
-# and the APK bill each have their own workflow. androiddevops 1.12.0 locks
-# format(github.workflow, github.ref), so those callers cannot share a name.
+# Quality, wrapper validation, dependency review, and the suppression diff.
+# Gradle, CodeQL, MobSF, and the APK bill each have their own workflow.
 name: ci
 
 on:
@@ -24,36 +23,19 @@ jobs:
     timeout-minutes: 5
     outputs:
       code: ${{ steps.set.outputs.code }}
-      deps: ${{ steps.set.outputs.deps }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Detect code changes
+      # The filters live once, in scripts/detect_changes.py (CI-044).
+      - name: Detect changes
         id: set
         env:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.base_ref }}
-        run: |
-          set -euo pipefail
-          code=true
-          deps=true
-          if [[ "${EVENT}" == "pull_request" ]]; then
-            code=false
-            deps=false
-            git fetch --depth=1 origin "${BASE}"
-            names="$(git diff --name-only "origin/${BASE}...HEAD")"
-            pattern='^(app|data|domain|gradle|scripts)/|^(build|settings)\.gradle\.kts$|^gradle\.properties$|^libs/'
-            if grep -Eq "${pattern}" <<<"${names}"; then
-              code=true
-            fi
-            if grep -Eq '^gradle/|libs\.versions\.toml' <<<"${names}"; then
-              deps=true
-            fi
-          fi
-          echo "code=${code}" >> "${GITHUB_OUTPUT}"
-          echo "deps=${deps}" >> "${GITHUB_OUTPUT}"
+          BEFORE: ${{ github.event.before }}
+        run: python3 scripts/detect_changes.py
 
   quality:
     needs: changes
@@ -85,7 +67,12 @@ jobs:
         run: .ci-venv/bin/python scripts/verify-privacy-manifest.py
 
       - name: License allow/deny (SC-LIC-001)
-        run: python3 scripts/verify-licenses.py
+        run: |
+          python3 scripts/verify-licenses.py
+          python3 scripts/verify-media-licences.py
+
+      - name: User text in resources (KT-LINT-001)
+        run: python3 scripts/check-hardcoded-ui.py
 
   wrapper:
     runs-on: ubuntu-24.04
@@ -102,13 +89,29 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: pirlruc/commondevops/.github/workflows/common-dependency-review.yml@ff65e7efbb7eea67bd659f886db0adb399f3a3f5 # v6.12.0
+    uses: pirlruc/commondevops/.github/workflows/common-dependency-review.yml@f7932e71ccde0323e83423dc58a2633d8d1a6341 # v6.33.0
     with:
       fail_on_severity: high
 
+  # CI-067: fails a pull request that adds a suppression marker or weakens a
+  # numeric gate. The checker comes from the pinned commit, not from the branch.
+  suppression-diff:
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    uses: pirlruc/commondevops/.github/workflows/common-suppression-diff.yml@f7932e71ccde0323e83423dc58a2633d8d1a6341 # v6.33.0
+    with:
+      scripts_ref: f7932e71ccde0323e83423dc58a2633d8d1a6341 # v6.33.0
+      pinned_script: true
+
   gate:
-    if: always()
-    needs: [changes, quality, dependency-review, wrapper]
+    # CI-071: the condition names every result of the two pull-request-only jobs,
+    # so this job always runs. The step below decides which results pass.
+    if: >-
+      always()
+      && contains(fromJSON('["success","skipped","failure","cancelled"]'), needs.dependency-review.result)
+      && contains(fromJSON('["success","skipped","failure","cancelled"]'), needs.suppression-diff.result)
+    needs: [changes, quality, dependency-review, suppression-diff, wrapper]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

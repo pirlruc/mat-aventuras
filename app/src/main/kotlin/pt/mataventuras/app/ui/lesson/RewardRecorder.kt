@@ -20,9 +20,9 @@ internal object RewardRecorder {
         val updated = container.repository.addPoints(id, delta) ?: return
         container.rewards
             .newAvatars(
-                alreadyUnlocked = container.repository.avatarIds(id),
+                alreadyUnlocked = container.repository.awards.avatarIds(id),
                 points = updated.points,
-            ).forEach { container.repository.unlockAvatar(id, it.name) }
+            ).forEach { container.repository.awards.unlockAvatar(id, it.name) }
         container.publishProfile(id)
     }
 }

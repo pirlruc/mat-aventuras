@@ -22,6 +22,7 @@ kotlin {
 dependencies {
     implementation(libs.kotlinx.coroutines.core)
     testImplementation(libs.junit)
+    testImplementation(libs.kotest.property)
 }
 
 detekt {
@@ -42,5 +43,6 @@ kover {
 
 tasks.test {
     useJUnit()
+    maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
     finalizedBy(tasks.koverXmlReport)
 }

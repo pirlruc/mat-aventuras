@@ -12,27 +12,31 @@ PY=".ci-venv/bin/python"
 
 "$PY" scripts/verify-kdoc.py
 "$PY" scripts/verify-licenses.py
+"$PY" scripts/verify-media-licences.py
+"$PY" scripts/check-hardcoded-ui.py
 "$PY" scripts/verify-privacy-manifest.py
 "$PY" scripts/verify-companion-pins.py
 "$PY" scripts/validate-issues.py docs/issues.yml
 
-./gradlew --no-daemon \
+bash scripts/strict-gradlew.sh --no-daemon \
     :domain:ktlintCheck \
     :domain:detekt \
     :domain:test \
     :domain:koverVerify
 
 if [[ -f local.properties ]] || [[ -n "${ANDROID_HOME:-}" ]]; then
-    ./gradlew --no-daemon \
+    bash scripts/strict-gradlew.sh --no-daemon \
         :data:ktlintCheck \
         :data:detekt \
         :app:ktlintCheck \
         :app:detekt \
         :data:testDebugUnitTest \
         :data:koverVerifyDebug \
-        :app:testDebugUnitTest \
+        :app:verifyRoborazziDebug \
         :app:koverVerifyDebug \
         :app:lintDebug
+    # The build must also load the way Android Studio syncs it.
+    bash scripts/check-ide-sync.sh
 fi
 
 "$PY" scripts/verify-coverage.py

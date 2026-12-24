@@ -1,0 +1,22 @@
+appId: pt.mataventuras.app.debug
+---
+# Changes to the language in TAG. The app starts again, so the PIN is asked once more.
+- runFlow:
+    file: touch.yaml
+    env:
+      TARGET: lang-${TAG}
+- extendedWaitUntil:
+    visible:
+      id: parent-pin
+    timeout: 30000
+- tapOn:
+    id: parent-pin
+- inputText: "1234"
+- hideKeyboard
+- tapOn:
+    id: parent-pin-save
+- extendedWaitUntil:
+    visible:
+      id: parent-page
+    timeout: 20000
+- takeScreenshot: parent-${TAG}

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What to do, on the card before each game. -->
+    <string name="prize_card_balloons">Los globos están subiendo. Toca el globo que te pida.</string>
+    <string name="prize_card_fishing">Toca el pez con el dibujo que te pida. El anzuelo baja y lo atrapa.</string>
+    <string name="prize_card_colouring">Elige la pintura que te diga. Después toca la parte que brilla.</string>
+    <string name="prize_card_bubbles">Revienta las burbujas en orden. Si tocas cuando brillan, ganas más estrellas.</string>
+    <string name="prize_card_snake">Haz la cuenta y lleva la serpiente hasta la manzana con la respuesta. Usa las flechas.</string>
+    <string name="prize_card_breakout">Mueve la barra para atrapar la pelota. Rompe solo los bloques que te pida.</string>
+    <string name="prize_card_tower">Los visitantes del espacio bajan despacio. Haz la cuenta para mandarlos a casa.</string>
+    <string name="prize_card_runner">Haz la cuenta y toca la puerta con la respuesta. El zorro corre hasta allí.</string>
+    <!-- The frame around every game. -->
+    <string name="prize_pause">Pausa</string>
+    <string name="prize_pause_title">Pausa. ¡Te espero!</string>
+    <string name="prize_resume">Continuar</string>
+    <string name="prize_exit">Salir</string>
+    <string name="prize_hear">Escuchar otra vez: %1$s</string>
+    <string name="prize_round">Ronda %1$d de %2$d</string>
+    <string name="prize_stars">Estrellas: %1$d</string>
+    <string name="prize_cue_hit">¡Muy bien!</string>
+    <string name="prize_cue_miss">¡Casi! Inténtalo otra vez.</string>
+    <string name="prize_round_clear">¡Ronda completa!</string>
+    <!-- What the game asks for. -->
+    <string name="prize_ask_balloon">Revienta el globo con el número %1$d.</string>
+    <string name="prize_ask_count">Revienta la burbuja con el número %1$d.</string>
+    <string name="prize_ask_fish_circle">Atrapa el pez con el círculo.</string>
+    <string name="prize_ask_fish_triangle">Atrapa el pez con el triángulo.</string>
+    <string name="prize_ask_fish_square">Atrapa el pez con el cuadrado.</string>
+    <string name="prize_ask_fish_star">Atrapa el pez con la estrella.</string>
+    <string name="prize_ask_fish_heart">Atrapa el pez con el corazón.</string>
+    <string name="prize_ask_fish_moon">Atrapa el pez con la luna.</string>
+    <string name="prize_ask_paint_sail">Pinta la vela de %1$s.</string>
+    <string name="prize_ask_paint_hull">Pinta el casco de %1$s.</string>
+    <string name="prize_ask_paint_sun">Pinta el sol de %1$s.</string>
+    <string name="prize_ask_paint_scoop">Pinta la bola de helado de %1$s.</string>
+    <string name="prize_ask_paint_cone">Pinta el cucurucho de %1$s.</string>
+    <string name="prize_ask_paint_roof">Pinta el tejado de %1$s.</string>
+    <string name="prize_ask_paint_wall">Pinta la pared de %1$s.</string>
+    <string name="prize_ask_paint_door">Pinta la puerta de %1$s.</string>
+    <string name="prize_ask_paint_tree">Pinta el árbol de %1$s.</string>
+    <string name="prize_ask_paint_head">Pinta la cabeza de %1$s.</string>
+    <string name="prize_ask_paint_body">Pinta el cuerpo de %1$s.</string>
+    <string name="prize_ask_paint_tail">Pinta la cola de %1$s.</string>
+    <string name="prize_ask_paint_fin">Pinta la aleta de %1$s.</string>
+    <string name="prize_ask_paint_wing">Pinta el ala que brilla de %1$s.</string>
+    <string name="prize_ask_paint_petal">Pinta el pétalo que brilla de %1$s.</string>
+    <string name="prize_ask_paint_centre">Pinta el centro de la flor de %1$s.</string>
+    <string name="prize_colour_red">rojo</string>
+    <string name="prize_colour_blue">azul</string>
+    <string name="prize_colour_yellow">amarillo</string>
+    <string name="prize_colour_green">verde</string>
+    <string name="prize_colour_orange">naranja</string>
+    <string name="prize_colour_purple">morado</string>
+    <string name="prize_ask_plus">¿Cuánto es %1$d más %2$d?</string>
+    <string name="prize_ask_minus">¿Cuánto es %1$d menos %2$d?</string>
+    <string name="prize_ask_times">¿Cuánto es %1$d por %2$d?</string>
+    <string name="prize_ask_even">Rompe los bloques con números pares.</string>
+    <string name="prize_ask_odd">Rompe los bloques con números impares.</string>
+    <string name="prize_ask_more">Rompe los bloques con números mayores que %1$d.</string>
+    <string name="prize_ask_less">Rompe los bloques con números menores que %1$d.</string>
+    <string name="prize_ask_makes">Rompe los bloques con cuentas que dan %1$d.</string>
+    <!-- Sums as they are written. -->
+    <string name="prize_sum_plus">%1$d + %2$d</string>
+    <string name="prize_sum_minus">%1$d − %2$d</string>
+    <string name="prize_sum_times">%1$d × %2$d</string>
+    <string name="prize_sum_open">%1$s = ?</string>
+    <!-- Names of the things, for a screen reader. -->
+    <string name="prize_balloon">Globo %1$d</string>
+    <string name="prize_fish_circle">Pez con un círculo</string>
+    <string name="prize_fish_triangle">Pez con un triángulo</string>
+    <string name="prize_fish_square">Pez con un cuadrado</string>
+    <string name="prize_fish_star">Pez con una estrella</string>
+    <string name="prize_fish_heart">Pez con un corazón</string>
+    <string name="prize_fish_moon">Pez con una luna</string>
+    <string name="prize_pot">Pintura: %1$s</string>
+    <string name="prize_part">Parte %1$d del dibujo</string>
+    <string name="prize_part_asked">Parte %1$d del dibujo, brillando</string>
+    <string name="prize_part_done">Parte %1$d del dibujo, pintada</string>
+    <string name="prize_bubble">Burbuja %1$d</string>
+    <string name="prize_answer">Respuesta %1$d</string>
+    <string name="prize_gate">Puerta con %1$d</string>
+    <string name="prize_steer_up">Hacia arriba</string>
+    <string name="prize_steer_down">Hacia abajo</string>
+    <string name="prize_steer_left">Hacia la izquierda</string>
+    <string name="prize_steer_right">Hacia la derecha</string>
+    <string name="prize_garden">Serpiente: columna %1$d, fila %2$d.</string>
+    <string name="prize_apple">Manzana %1$s: columna %2$d, fila %3$d.</string>
+    <string name="prize_wall">Barra. Bloques que faltan: %1$d</string>
+</resources>
