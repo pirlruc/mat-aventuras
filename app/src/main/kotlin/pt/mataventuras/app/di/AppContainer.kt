@@ -18,6 +18,7 @@ import pt.mataventuras.data.local.MatAventurasDatabase
 import pt.mataventuras.data.pin.PinRepository
 import pt.mataventuras.data.repository.LocalRepository
 import pt.mataventuras.data.session.LastProfileStore
+import pt.mataventuras.data.store.RecordStore
 import pt.mataventuras.domain.entitlement.Entitlements
 import pt.mataventuras.domain.math.ExerciseGenerator
 import pt.mataventuras.domain.parent.ParentAnalytics
@@ -47,22 +48,32 @@ class AppContainer(
         exerciseGenerator = next
     }
 
+    /** Last opened child, for the entry-screen continue shortcut. */
+    val lastProfile = LastProfileStore(context.applicationContext)
+
+    /** Opens the encrypted records, and gates the screens until they are open. */
+    val store =
+        RecordStore.create(
+            context.applicationContext,
+            encrypted = !GodotRuntime.isRobolectricFingerprint(processFingerprint()),
+            clearLastProfile = { lastProfile.clear() },
+        )
+
     /** Room database for this process. */
     val database: MatAventurasDatabase =
-        Room
-            .databaseBuilder(
-                context.applicationContext,
-                MatAventurasDatabase::class.java,
-                "mat_aventuras.db",
+        store
+            .attach(
+                Room.databaseBuilder(
+                    context.applicationContext,
+                    MatAventurasDatabase::class.java,
+                    store.databaseName,
+                ),
             ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
             .apply { if (roomAllowsMainThread(processFingerprint())) allowMainThreadQueries() }
             .build()
 
     /** Profile and session repository. */
     val repository = LocalRepository(database)
-
-    /** Last opened child, for the entry-screen continue shortcut. */
-    val lastProfile = LastProfileStore(context.applicationContext)
 
     /** Parental PIN store. */
     val pinRepository =

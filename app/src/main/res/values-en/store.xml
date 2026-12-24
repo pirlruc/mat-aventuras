@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Screens shown while the records store is not open. -->
+    <string name="store_waiting">Getting ready…</string>
+    <string name="store_ask_title">Ask a grown-up</string>
+    <string name="store_ask_body">The game could not open.</string>
+    <string name="store_try_again">Try again</string>
+    <string name="store_grown_up">I am a grown-up</string>
+    <string name="store_parent_intro">The children\'s records did not open. A grown-up can decide what to do.</string>
+    <string name="store_lost_key">The key that protects the records on this device has been lost.</string>
+    <string name="store_unreadable">The records file is missing or damaged.</string>
+    <string name="store_erase_warning">The profiles, points and progress cannot be recovered. Erasing removes them for good. The parent PIN and settings stay.</string>
+    <string name="store_erase">Erase and start again</string>
+    <string name="store_licence_title">Open-source software: SQLCipher</string>
+</resources>

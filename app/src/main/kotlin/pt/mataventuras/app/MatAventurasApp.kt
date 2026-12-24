@@ -44,6 +44,7 @@ class MatAventurasApp : Application() {
         if (!shouldOpenContainer(processName)) return false
         container = AppContainer(this)
         pinMigrate.launch { container.pinRepository.read() }
+        pinMigrate.launch { container.store.open(container.database) }
         return true
     }
 }

@@ -25,6 +25,7 @@ import pt.mataventuras.app.ui.RewardReturn
 import pt.mataventuras.app.ui.beginReward
 import pt.mataventuras.app.ui.lesson.RewardRecorder
 import pt.mataventuras.app.ui.navigation.NavGraph
+import pt.mataventuras.app.ui.store.StoreGate
 import pt.mataventuras.domain.entitlement.FamilyGate
 import pt.mataventuras.domain.model.AgeBand
 import pt.mataventuras.domain.model.Mascot
@@ -56,19 +57,21 @@ class MainActivity : ComponentActivity() {
         speech = SpeechEngine(this)
         setContent {
             CompositionLocalProvider(LocalPrizeClosed provides prizeClosed) {
-                NavGraph(
-                    container = app.container,
-                    onSpeak = { speech.speak(it) },
-                    onReward = { ageGroup, mascot, name, limit ->
-                        beginReward(speech::stop) {
-                            engineLauncher.launch(
-                                rewardIntent(this, app.container, ageGroup, mascot, name, limit),
-                            )
-                        }
-                    },
-                    celebrate = celebrateWin,
-                    onDismissWin = { celebrateWin = false },
-                )
+                StoreGate(app.container.store, app.container.database) {
+                    NavGraph(
+                        container = app.container,
+                        onSpeak = { speech.speak(it) },
+                        onReward = { ageGroup, mascot, name, limit ->
+                            beginReward(speech::stop) {
+                                engineLauncher.launch(
+                                    rewardIntent(this, app.container, ageGroup, mascot, name, limit),
+                                )
+                            }
+                        },
+                        celebrate = celebrateWin,
+                        onDismissWin = { celebrateWin = false },
+                    )
+                }
             }
         }
     }
@@ -92,6 +95,8 @@ class MainActivity : ComponentActivity() {
         prizeClosed += 1
         val app = application as MatAventurasApp
         lifecycleScope.launch(Dispatchers.IO) {
+            // A result can arrive in a recreated process, before the records are open.
+            app.container.store.awaitReady()
             RewardRecorder.apply(app.container, finished)
         }
     }
