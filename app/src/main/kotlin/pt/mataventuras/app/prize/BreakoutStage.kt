@@ -1,14 +1,15 @@
 package pt.mataventuras.app.prize
 
 import android.content.Context
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -49,7 +50,7 @@ internal fun BreakoutStage(
 ) {
     val context = LocalContext.current
     val name = stringResource(R.string.prize_wall, board.left)
-    Canvas(
+    Spacer(
         Modifier
             .fillMaxSize()
             .testTag("prize-wall")
@@ -69,13 +70,8 @@ internal fun BreakoutStage(
                         }
                     }
                 }
-            },
-    ) {
-        candySky(look.brush.colours, state.sceneSeconds)
-        wall(look.brush, state, board, context)
-        paddle(look.brush.colours, board)
-        ball(look.brush.colours, board, state.sceneSeconds)
-    }
+            }.wallBehind(state, board, look, context),
+    )
 }
 
 /** Left and right for a child who does not drag. */
@@ -220,3 +216,16 @@ internal fun DrawScope.breakoutHero(brush: PrizeBrush) {
     drawRoundRect(brush.colours.star, at, bar, CornerRadius(bar.height / 2))
     drawRoundRect(brush.colours.outline, at, bar, CornerRadius(bar.height / 2), Stroke(bar.height * 0.12f))
 }
+
+private fun Modifier.wallBehind(
+    state: PrizeUiState,
+    board: BreakoutBoard,
+    look: StageLook,
+    context: Context,
+): Modifier =
+    drawBehind {
+        candySky(look.brush.colours, state.sceneSeconds)
+        wall(look.brush, state, board, context)
+        paddle(look.brush.colours, board)
+        ball(look.brush.colours, board, state.sceneSeconds)
+    }

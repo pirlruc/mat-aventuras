@@ -5,7 +5,10 @@ import android.content.res.Configuration
 import android.os.Looper
 import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ApplicationProvider
 import java.util.concurrent.TimeUnit
@@ -117,6 +120,15 @@ class PrizeActivityTest {
         letPass(5_000)
         assertFalse(control.get().isFinishing)
         assertEquals(Activity.RESULT_OK, shadowOf(control.get()).resultCode)
+    }
+
+    @Test
+    fun leavingFromTheCardGivesNoPrize() {
+        val host = open(limitSeconds = 0).get()
+        compose.onNodeWithTag("prize-back").performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
+        assertTrue(host.isFinishing)
+        assertEquals(Activity.RESULT_CANCELED, shadowOf(host).resultCode)
     }
 
     @Test

@@ -1,12 +1,13 @@
 package pt.mataventuras.app.prize
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -40,25 +41,22 @@ internal fun BalloonStage(
     onMove: (PrizeMove) -> Unit,
 ) {
     Box(Modifier.fillMaxSize()) {
-        Canvas(Modifier.fillMaxSize()) { balloonSky(look.brush.colours, state.sceneSeconds) }
+        Spacer(Modifier.fillMaxSize().skyBehind(state, look))
         board.round.labels.forEachIndexed { index, label ->
             if (index !in board.popped) {
                 key(index) {
                     val name = stringResource(R.string.prize_balloon, label.toInt())
-                    Canvas(
+                    Spacer(
                         Modifier
                             .fieldSpot(board.spot(index))
                             .size(look.thing, look.thing * BALLOON_TALL)
-                            .prizeThing("prize-balloon-$index", name) { onMove(PrizeMove.Choose(index)) },
-                    ) {
-                        rotate(state.shake(index) * 14f) {
-                            balloon(look.brush, look.brush.colours.bright(index), label.toInt(), board.face)
-                        }
-                    }
+                            .prizeThing("prize-balloon-$index", name) { onMove(PrizeMove.Choose(index)) }
+                            .balloonBehind(state, board, look, index),
+                    )
                 }
             }
         }
-        Canvas(Modifier.fillMaxSize()) { balloonPops(state, board, look) }
+        Spacer(Modifier.fillMaxSize().popsBehind(state, board, look))
     }
 }
 
@@ -208,3 +206,26 @@ internal fun DrawScope.balloonHero(
         }
     }
 }
+
+private fun Modifier.skyBehind(
+    state: PrizeUiState,
+    look: StageLook,
+): Modifier = drawBehind { balloonSky(look.brush.colours, state.sceneSeconds) }
+
+private fun Modifier.balloonBehind(
+    state: PrizeUiState,
+    board: BalloonBoard,
+    look: StageLook,
+    index: Int,
+): Modifier =
+    drawBehind {
+        rotate(state.shake(index) * 14f) {
+            balloon(look.brush, look.brush.colours.bright(index), board.round.labels[index].toInt(), board.face)
+        }
+    }
+
+private fun Modifier.popsBehind(
+    state: PrizeUiState,
+    board: BalloonBoard,
+    look: StageLook,
+): Modifier = drawBehind { balloonPops(state, board, look) }

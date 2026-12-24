@@ -1,10 +1,10 @@
 package pt.mataventuras.app.prize
 
 import android.content.Context
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -13,6 +13,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -51,11 +52,7 @@ internal fun TowerStage(
     look: StageLook,
 ) {
     val context = LocalContext.current
-    Canvas(Modifier.fillMaxSize()) {
-        towerNight(look.brush.colours, state.sceneSeconds)
-        tower(look.brush.colours, state)
-        visitors(look.brush, state, board, context)
-    }
+    Spacer(Modifier.fillMaxSize().towerBehind(state, board, look, context))
 }
 
 /** The four answers. */
@@ -245,3 +242,15 @@ internal fun DrawScope.towerHero(
         inside(Offset(side * 0.5f, side * 0.62f), Size(side * 0.7f, side * 0.7f)) { blob(colours, colours.bright(2)) }
     }
 }
+
+private fun Modifier.towerBehind(
+    state: PrizeUiState,
+    board: TowerBoard,
+    look: StageLook,
+    context: Context,
+): Modifier =
+    drawBehind {
+        towerNight(look.brush.colours, state.sceneSeconds)
+        tower(look.brush.colours, state)
+        visitors(look.brush, state, board, context)
+    }

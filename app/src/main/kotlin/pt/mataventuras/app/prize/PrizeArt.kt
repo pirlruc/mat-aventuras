@@ -256,7 +256,7 @@ internal fun DrawScope.plate(
     colours: PrizePalette,
     centre: Offset,
     size: Size,
-    edge: Color = colours.outline,
+    edge: Color,
 ) {
     val corner = CornerRadius(size.minDimension * 0.32f)
     val at = Offset(centre.x - size.width / 2, centre.y - size.height / 2)

@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,7 +22,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -60,12 +63,13 @@ internal fun PrizeScore(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Canvas(
+        Spacer(
             Modifier
                 .size(104.dp, 32.dp)
                 .testTag("prize-rounds")
-                .semantics { contentDescription = rounds },
-        ) { roundDots(colours, line, state.round) }
+                .semantics { contentDescription = rounds }
+                .dotsBehind(colours, line, state.round),
+        )
         if (debugInstantWin) DebugWinButton { onEvent(PrizeUiEvent.Win) }
         StarCount(state.stars, colours)
     }
@@ -83,14 +87,7 @@ internal fun StarCount(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Canvas(Modifier.size(32.dp)) {
-            shape(
-                starPath(Offset(size.width / 2, size.height / 2), size.width * 0.48f),
-                colours.star,
-                colours.outline,
-                3f,
-            )
-        }
+        Spacer(Modifier.size(32.dp).starBehind(colours))
         Text(
             stars.toString(),
             fontSize = 24.sp,
@@ -258,17 +255,7 @@ internal fun RoundBadge(
     colours: PrizePalette,
 ) {
     Box(Modifier.fillMaxSize().testTag("prize-round-clear"), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize()) {
-            val middle = Offset(size.width / 2, size.height * 0.4f)
-            burst(colours, middle, size.minDimension * 0.3f, state.cueLeft)
-            shape(
-                starPath(middle, size.minDimension * 0.22f),
-                colours.star,
-                colours.outline,
-                size.minDimension * 0.012f,
-            )
-            face(middle, size.minDimension * 0.2f, colours.outline)
-        }
+        Spacer(Modifier.fillMaxSize().roundStarBehind(colours, state.cueLeft))
         Surface(
             shape = CircleShape,
             color = MaterialTheme.colorScheme.surface,
@@ -284,3 +271,24 @@ internal fun RoundBadge(
         }
     }
 }
+
+private fun Modifier.dotsBehind(
+    colours: PrizePalette,
+    line: Color,
+    round: Int,
+): Modifier = drawBehind { roundDots(colours, line, round) }
+
+private fun Modifier.starBehind(colours: PrizePalette): Modifier =
+    drawBehind { shape(starPath(size.center, size.width * 0.48f), colours.star, colours.outline, 3f) }
+
+private fun Modifier.roundStarBehind(
+    colours: PrizePalette,
+    left: Float,
+): Modifier =
+    drawBehind {
+        val middle = Offset(size.width / 2, size.height * 0.4f)
+        val wide = size.minDimension
+        burst(colours, middle, wide * 0.3f, left)
+        shape(starPath(middle, wide * 0.22f), colours.star, colours.outline, wide * 0.012f)
+        face(middle, wide * 0.2f, colours.outline)
+    }

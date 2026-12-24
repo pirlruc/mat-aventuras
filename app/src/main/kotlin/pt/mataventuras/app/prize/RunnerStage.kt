@@ -1,12 +1,13 @@
 package pt.mataventuras.app.prize
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -61,15 +62,7 @@ internal fun RunnerStage(
     onMove: (PrizeMove) -> Unit,
 ) {
     Box(Modifier.fillMaxSize()) {
-        Canvas(Modifier.fillMaxSize()) {
-            road(look.brush.colours, state.sceneSeconds, board.gates.size, board.lane)
-            board.gates.forEachIndexed { index, value ->
-                gate(look.brush, index, board, value.toString())
-            }
-            val fox = Offset(size.width * roadLane(board.lane, board.gates.size, 1f), size.height * FOX_LINE)
-            fox(look.brush.colours, fox, size.minDimension * 0.24f, state.sceneSeconds)
-            burst(look.brush.colours, fox, size.minDimension * 0.18f, state.hitOn(state.cue.item))
-        }
+        Spacer(Modifier.fillMaxSize().runBehind(state, board, look))
         Row(Modifier.fillMaxSize()) {
             board.gates.forEachIndexed { index, value ->
                 Box(
@@ -278,3 +271,18 @@ internal fun DrawScope.runnerHero(
     }
     drawCircle(colours.outline, side * 0.05f, middle + Offset(0f, side * 0.33f))
 }
+
+private fun Modifier.runBehind(
+    state: PrizeUiState,
+    board: RunnerBoard,
+    look: StageLook,
+): Modifier =
+    drawBehind {
+        road(look.brush.colours, state.sceneSeconds, board.gates.size, board.lane)
+        board.gates.forEachIndexed { index, value ->
+            gate(look.brush, index, board, value.toString())
+        }
+        val fox = Offset(size.width * roadLane(board.lane, board.gates.size, 1f), size.height * FOX_LINE)
+        fox(look.brush.colours, fox, size.minDimension * 0.24f, state.sceneSeconds)
+        burst(look.brush.colours, fox, size.minDimension * 0.18f, state.hitOn(state.cue.item))
+    }
