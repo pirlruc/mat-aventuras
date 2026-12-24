@@ -55,6 +55,7 @@ jobs:
       locks: |
         .github/dependencies/python-gates/tools.txt
         requirements-ci.txt
+      profile: config/python.thresholds.yml
       # The vendored methodologies link linter keeps its own header and floors.
       exclude: scripts/lint-doc-links.py
 

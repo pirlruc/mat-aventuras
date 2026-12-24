@@ -40,6 +40,7 @@ PYTHON = re.compile(
     r"|^\.gitmodules$"
     r"|^docs/(companion-pins|guardrail-deviations)\.yml$"
     r"|^gradle/libs\.versions\.toml$"
+    r"|^config/python\.thresholds\.yml$"
     r"|^app/src/main/(AndroidManifest\.xml|res/xml/)"
 )
 

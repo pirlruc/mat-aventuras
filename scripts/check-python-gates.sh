@@ -16,6 +16,8 @@ locks=(.github/dependencies/python-gates/tools.txt requirements-ci.txt)
 uv pip install --quiet --require-hashes --python "${VENV}/bin/python" \
     -r "${locks[0]}" -r "${locks[1]}"
 export PATH="${VENV}/bin:${PATH}"
+# The same copy that python-scripts.yml reads, since it has no guardrails token.
+export PROFILE=config/python.thresholds.yml
 export EXCLUDE=scripts/lint-doc-links.py
 
 case "${1:-}" in
