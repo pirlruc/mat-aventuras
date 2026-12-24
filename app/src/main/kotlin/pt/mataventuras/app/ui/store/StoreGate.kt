@@ -1,7 +1,6 @@
 package pt.mataventuras.app.ui.store
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +16,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,13 +34,13 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.room.RoomDatabase
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import pt.mataventuras.app.R
-import pt.mataventuras.app.ui.parent.AdultHold
+import pt.mataventuras.app.ui.parent.ADULT_HOLD_MS
+import pt.mataventuras.app.ui.parent.AdultCheck
 import pt.mataventuras.app.ui.theme.MatAventurasTheme
 import pt.mataventuras.data.store.RecordStore
 import pt.mataventuras.data.store.StoreFailure
@@ -48,7 +48,6 @@ import pt.mataventuras.data.store.StoreState
 import pt.mataventuras.domain.model.AgeBand
 import pt.mataventuras.domain.parent.AdultChallenge
 
-private const val HOLD_MS: Long = 1_500
 private const val WAIT_MS: Long = 400
 
 private enum class ParentStep { Child, Hold, Erase }
@@ -109,15 +108,12 @@ private fun FailedGate(
                 AskGrownUp(onRetry, onParent = { step = ParentStep.Hold }.takeIf { failure.erasable })
             }
         ParentStep.Hold ->
-            GatePage(padding = 0.dp) {
-                AdultHold(
-                    challenge = challenge,
-                    holdMs = HOLD_MS,
-                    holdLabel = stringResource(R.string.hold_for_adult),
-                    intro = stringResource(R.string.store_parent_intro),
-                    buttonLabel = stringResource(R.string.continue_label),
-                    onBack = back,
-                ) { step = ParentStep.Erase }
+            GatePage {
+                Line(stringResource(R.string.store_parent_intro))
+                AdultCheck(challenge, R.string.parent_hold, R.string.continue_label, ADULT_HOLD_MS) {
+                    step = ParentStep.Erase
+                }
+                Action(stringResource(R.string.back), "store-back", back)
             }
         else -> GatePage { ConfirmErase(failure, onErase, back) }
     }
@@ -125,24 +121,20 @@ private fun FailedGate(
 
 // Every page scrolls, so a large font or a short screen never hides a button.
 @Composable
-private fun GatePage(
-    padding: Dp = 24.dp,
-    content: @Composable () -> Unit,
-) {
+private fun GatePage(content: @Composable () -> Unit) {
     MatAventurasTheme(AgeBand.THREE_TO_FIVE) {
-        val page =
-            Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
-                .safeDrawingPadding()
-                .imePadding()
-                .semantics { testTagsAsResourceId = true }
-        Box(page, contentAlignment = Alignment.Center) {
-            Column(
-                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(padding),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) { content() }
+        // A Surface also sets the text colour, which the night theme needs.
+        Surface(
+            Modifier.fillMaxSize().semantics { testTagsAsResourceId = true },
+            color = MaterialTheme.colorScheme.background,
+        ) {
+            Box(Modifier.safeDrawingPadding().imePadding(), contentAlignment = Alignment.Center) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) { content() }
+            }
         }
     }
 }

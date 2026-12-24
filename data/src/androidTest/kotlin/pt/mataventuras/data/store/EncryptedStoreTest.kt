@@ -10,6 +10,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
 import java.security.KeyStore
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
@@ -330,7 +331,7 @@ class EncryptedStoreTest {
         runBlocking {
             app.store.erase(app.database)
             assertEquals(StoreState.Ready, app.store.state.value)
-            assertEquals(null, app.repository.latestProfile())
+            assertEquals(emptyList<Any>(), app.repository.observeProfiles().first())
         }
     }
 

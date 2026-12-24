@@ -10,20 +10,21 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import pt.mataventuras.app.ui.ProfileResume
-import pt.mataventuras.app.ui.age.AgeSelectionScreen
+import pt.mataventuras.app.speech.Speaker
+import pt.mataventuras.app.ui.profile.ProfilesScreen
 import pt.mataventuras.data.local.MatAventurasDatabase
 import pt.mataventuras.data.repository.LocalRepository
 import pt.mataventuras.data.store.RecordStore
 import pt.mataventuras.data.store.StoreState
 
-/** The database of release 0.10.0 still offers the last child to continue. */
+/** The database of release 0.10.0 still lists every child on the first screen. */
 @RunWith(AndroidJUnit4::class)
 class UpgradedRecordsTest {
     @get:Rule
@@ -42,7 +43,7 @@ class UpgradedRecordsTest {
     }
 
     @Test
-    fun theReleasedDatabaseReachesTheContinueCard() {
+    fun theReleasedChildrenReachTheFirstScreen() {
         val root = app.cacheDir.resolve("upgrade")
         root.deleteRecursively()
         root.mkdirs()
@@ -56,25 +57,28 @@ class UpgradedRecordsTest {
             store
                 .attach(Room.databaseBuilder(sandbox, MatAventurasDatabase::class.java, store.databaseName))
                 .build()
-        val candidate =
+        val children =
             runBlocking {
                 store.open(database)
-                app.container.lastProfile.save(3)
-                ProfileResume.continueCandidate(app.container.lastProfile, LocalRepository(database))
+                LocalRepository(database).observeProfiles().first()
             }
         assertEquals(StoreState.Ready, store.state.value)
         assertFalse(File(root, "mat_aventuras.db").exists())
         compose.setContent {
-            AgeSelectionScreen(
-                onSpeak = {},
-                lastProfile = candidate,
-                onContinueLast = {},
-                onConfirm = { _, _, _ -> },
-            )
+            ProfilesScreen(children, Silent, onPick = {}, onNew = {}, onParents = {})
         }
-        compose.onNodeWithText("Tobias Teste", substring = true).performScrollTo().assertExists()
-        runBlocking { app.container.lastProfile.clear() }
+        for (name in listOf("Marisol Teste", "Tobias Teste")) {
+            compose.onNodeWithText(name).performScrollTo().assertExists()
+        }
         database.close()
         root.deleteRecursively()
+    }
+
+    private object Silent : Speaker {
+        override fun say(text: String) = Unit
+
+        override fun queue(text: String) = Unit
+
+        override fun stop() = Unit
     }
 }

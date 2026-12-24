@@ -101,7 +101,7 @@ class StoreGateTest {
         compose.onNodeWithTag("adult-hold").assertDoesNotExist()
         compose.onRoot().performTouchInput { up() }
         compose.mainClock.autoAdvance = true
-        compose.onNodeWithTag("pin-reset-answer").performTextInput(answer())
+        compose.onNodeWithTag("adult-answer").performTextInput(answer())
         compose.onNodeWithTag("adult-continue").performScrollTo().performClick()
     }
 
