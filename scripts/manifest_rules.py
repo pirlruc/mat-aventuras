@@ -29,7 +29,12 @@ def fqcn(name: str) -> str:
 
 
 def check_internet(root: XmlElement, errors: list[str]) -> None:
-    """Require the INTERNET permission to be removed."""
+    """Require the INTERNET permission to be removed.
+
+    Args:
+        root: The manifest element.
+        errors: List that receives one message per violation.
+    """
     for uses in root.findall("uses-permission"):
         name = attr(uses, "name")
         node = attr(uses, "node", TOOLS)
@@ -38,7 +43,12 @@ def check_internet(root: XmlElement, errors: list[str]) -> None:
 
 
 def check_application_flags(application: XmlElement, errors: list[str]) -> None:
-    """Require backup and cleartext flags to stay off."""
+    """Require backup and cleartext flags to stay off.
+
+    Args:
+        application: The application element of the manifest.
+        errors: List that receives one message per violation.
+    """
     if attr(application, "allowBackup") != "false":
         errors.append('android:allowBackup must be "false"')
     if attr(application, "fullBackupContent") != "false":
@@ -61,7 +71,12 @@ def index_components(application: XmlElement) -> dict[str, XmlElement]:
 
 
 def check_plugins(names: dict[str, XmlElement], errors: list[str]) -> None:
-    """Require reward activities to be unexported and process-isolated."""
+    """Require reward activities to be unexported and process-isolated.
+
+    Args:
+        names: Application children by fully qualified name.
+        errors: List that receives one message per violation.
+    """
     for class_name, process in PLUGIN_PROCESSES.items():
         element = names.get(class_name)
         if element is None:

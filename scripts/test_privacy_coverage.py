@@ -9,6 +9,7 @@ import defusedxml.ElementTree as ET
 import pytest
 
 import coverage_floors
+import kover_paths
 import kover_reports
 import manifest_rules
 
@@ -124,12 +125,12 @@ def test_sdk_absent(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Without an SDK only the domain report is required."""
     monkeypatch.delenv("ANDROID_HOME", raising=False)
     monkeypatch.delenv("ANDROID_SDK_ROOT", raising=False)
-    assert kover_reports.android_sdk_present(tmp_path) is False
-    assert [name for name, _path in kover_reports.reports(tmp_path)] == ["domain"]
+    assert kover_paths.android_sdk_present(tmp_path) is False
+    assert [name for name, _path in kover_paths.reports(tmp_path)] == ["domain"]
     (tmp_path / "local.properties").write_text("# no sdk\n", encoding="utf-8")
-    assert kover_reports.android_sdk_present(tmp_path) is False
+    assert kover_paths.android_sdk_present(tmp_path) is False
     (tmp_path / "local.properties").write_text("sdk.dir=/no/such/sdk\n", encoding="utf-8")
-    assert kover_reports.android_sdk_present(tmp_path) is False
+    assert kover_paths.android_sdk_present(tmp_path) is False
 
 
 def test_sdk_present_finds_reports(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -138,17 +139,17 @@ def test_sdk_present_finds_reports(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     sdk = tmp_path / "sdk"
     sdk.mkdir()
     (tmp_path / "local.properties").write_text(f"sdk.dir={sdk}\n", encoding="utf-8")
-    assert kover_reports.android_sdk_present(tmp_path) is True
+    assert kover_paths.android_sdk_present(tmp_path) is True
     nested = tmp_path / "data" / "build" / "reports" / "kover" / "custom"
     nested.mkdir(parents=True)
     (nested / "extra.xml").write_text("<report/>", encoding="utf-8")
     debug = tmp_path / "app" / "build" / "reports" / "kover" / "reportDebug.xml"
     debug.parent.mkdir(parents=True)
     debug.write_text("<report/>", encoding="utf-8")
-    found = dict(kover_reports.reports(tmp_path))
+    found = dict(kover_paths.reports(tmp_path))
     assert found["app"] == debug
     assert found["data"].name == "extra.xml"
-    assert kover_reports.find_android_report(tmp_path, "none").name == "reportDebug.xml"
+    assert kover_paths.find_android_report(tmp_path, "none").name == "reportDebug.xml"
 
 
 def test_threshold_files(tmp_path: Path) -> None:

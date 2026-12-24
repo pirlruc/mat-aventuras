@@ -9,6 +9,7 @@ import pytest
 
 import coverage_floors
 import detect_changes
+import kover_paths
 import kover_reports
 import manifest_rules
 
@@ -69,7 +70,7 @@ def test_sdk_from_the_environment(
     monkeypatch.delenv("ANDROID_HOME", raising=False)
     monkeypatch.delenv("ANDROID_SDK_ROOT", raising=False)
     monkeypatch.setenv(variable, str(tmp_path))
-    assert kover_reports.android_sdk_present(tmp_path / "repo") is expected
+    assert kover_paths.android_sdk_present(tmp_path / "repo") is expected
 
 
 def test_application_flag_reasons() -> None:

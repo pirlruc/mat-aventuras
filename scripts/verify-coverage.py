@@ -11,7 +11,8 @@ from __future__ import annotations
 from pathlib import Path
 
 from coverage_floors import load_thresholds, thresholds_path
-from kover_reports import check_report, reports
+from kover_paths import reports
+from kover_reports import check_report
 
 ROOT = Path(__file__).resolve().parents[1]
 THRESHOLDS_CANDIDATES = (

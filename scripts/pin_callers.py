@@ -12,7 +12,15 @@ REF_INPUTS = ("scripts_ref", "devops_ref")
 
 
 def check_maestro(data: dict[str, Any], root: Path) -> str | None:
-    """Return an error when the Maestro script does not use the recorded digest."""
+    """Return an error when the Maestro script does not use the recorded digest.
+
+    Args:
+        data: Parsed docs/companion-pins.yml.
+        root: Repository root that holds scripts/run-maestro.sh.
+
+    Returns:
+        The error text, or None when the digest matches or none is recorded.
+    """
     maestro = data.get("android_maestro") or {}
     if not maestro:
         return None
@@ -27,7 +35,14 @@ def check_maestro(data: dict[str, Any], root: Path) -> str | None:
 
 
 def ops_calls(root: Path) -> list[tuple[str, str, str]]:
-    """Return (ops repository, file, ref) for every ref a workflow takes from one."""
+    """Return (ops repository, file, ref) for every ref a workflow takes from one.
+
+    Args:
+        root: Repository root that holds .github/workflows.
+
+    Returns:
+        One entry per uses, scripts_ref and devops_ref value, in file order.
+    """
     found: list[tuple[str, str, str]] = []
     for path in sorted((root / ".github" / "workflows").glob("*.yml")):
         document = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
@@ -37,7 +52,15 @@ def ops_calls(root: Path) -> list[tuple[str, str, str]]:
 
 
 def job_refs(job: dict[str, Any], name: str) -> list[tuple[str, str, str]]:
-    """Return the refs of one job that calls a reusable workflow of an ops repo."""
+    """Return the refs of one job that calls a reusable workflow of an ops repo.
+
+    Args:
+        job: One entry of a workflow's jobs mapping.
+        name: Workflow file name, used in the error text.
+
+    Returns:
+        An empty list for a job that does not call an ops repository.
+    """
     uses = str(job.get("uses") or "")
     target, _, ref = uses.partition("@")
     parts = target.split("/")
@@ -49,7 +72,15 @@ def job_refs(job: dict[str, Any], name: str) -> list[tuple[str, str, str]]:
 
 
 def check_callers(data: dict[str, Any], root: Path) -> list[str]:
-    """Return every workflow ref that differs from the recorded pin (CI-034)."""
+    """Return every workflow ref that differs from the recorded pin (CI-034).
+
+    Args:
+        data: Parsed docs/companion-pins.yml.
+        root: Repository root that holds .github/workflows.
+
+    Returns:
+        One message per ref that is not the recorded commit of its repository.
+    """
     calls = ops_calls(root)
     errors: list[str] = []
     for repo, name, ref in calls:

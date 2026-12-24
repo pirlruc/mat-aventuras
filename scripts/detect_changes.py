@@ -51,9 +51,7 @@ Git = Callable[[Sequence[str]], str]
 def git(args: Sequence[str]) -> str:
     """Run git in the working directory and return its output."""
     # Fixed argv, no shell.
-    done = subprocess.run(
-        ["git", *args], check=True, capture_output=True, text=True
-    )
+    done = subprocess.run(["git", *args], check=True, capture_output=True, text=True)
     return done.stdout
 
 
