@@ -19,8 +19,9 @@ dev = [
 
 [tool.uv]
 package = false
-# A timestamp, not "7 days": this is the cutoff uv.lock was resolved with.
-exclude-newer = "2026-09-23T00:49:53.710163131Z" # nosemgrep: uv-missing-dependency-cooldown
+# A rolling wait, not a date: python-scripts.yml installs the gate tools with
+# this setting, and a fixed date refuses every tool that is newer than it.
+exclude-newer = "7 days"
 
 # Gates of python-scripts.yml (pydevops). The scripts are flat files with their
 # tests beside them. scripts/lint-doc-links.py is the vendored methodologies copy

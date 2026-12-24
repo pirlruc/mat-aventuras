@@ -13,9 +13,7 @@ export DEVOPS
 VENV="${ROOT}/.ci-tools/python-gates"
 locks=(.github/dependencies/python-gates/tools.txt requirements-ci.txt)
 [[ -x "${VENV}/bin/python" ]] || uv venv --quiet --python 3.13 "${VENV}"
-# --no-config: the pyproject exclude-newer cutoff belongs to uv.lock, not to
-# these hash locks.
-uv pip install --quiet --no-config --require-hashes --python "${VENV}/bin/python" \
+uv pip install --quiet --require-hashes --python "${VENV}/bin/python" \
     -r "${locks[0]}" -r "${locks[1]}"
 export PATH="${VENV}/bin:${PATH}"
 export EXCLUDE=scripts/lint-doc-links.py
