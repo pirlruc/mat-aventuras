@@ -20,10 +20,12 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import pt.mataventuras.app.ComposeHostActivity
+import pt.mataventuras.app.debugInstantWin
 import pt.mataventuras.app.ui.theme.MatAventurasTheme
 import pt.mataventuras.domain.prize.ColourBoard
 import pt.mataventuras.domain.prize.ComposePrize
 import pt.mataventuras.domain.prize.PrizeMove
+import pt.mataventuras.domain.prize.PrizePhase
 import pt.mataventuras.domain.prize.PrizeSession
 import pt.mataventuras.domain.prize.PrizeUiEvent
 
@@ -59,12 +61,42 @@ class PrizePicturesTest {
     @Config(qualifiers = "fr-w320dp-h568dp-xhdpi", fontScale = 1.5f)
     fun allGamesWithBigText() = drawAll("big-text", ComposePrize.entries, themes = listOf(true))
 
+    @Test
+    fun theFrameOnAPhone() {
+        debugInstantWin = false
+        show()
+        listOf(false, true).forEach { night ->
+            dark = night
+            val name = "frame-${if (night) "dark" else "light"}"
+            val game = PrizeSession(ComposePrize.FISHING, Random(5))
+            session = game
+            game.onEvent(PrizeUiEvent.Start)
+            PrizeRobot.pass(game, 900)
+            save("$name-1-count")
+            PrizeRobot.begin(game)
+            game.onEvent(PrizeUiEvent.Pause)
+            save("$name-2-pause")
+            game.onEvent(PrizeUiEvent.Resume)
+            finishRound(game)
+            save("$name-3-round")
+        }
+    }
+
+    private fun finishRound(game: PrizeSession) {
+        while (game.state.value.phase != PrizePhase.ROUND_CLEAR) {
+            PrizeHand.play(game)
+            game.onEvent(PrizeUiEvent.Tick(PrizeRobot.STEP_MS))
+        }
+        PrizeRobot.pass(game, 400)
+    }
+
     private fun drawAll(
         device: String,
         prizes: List<ComposePrize>,
         themes: List<Boolean> = listOf(false, true),
         cards: Boolean = true,
     ) {
+        debugInstantWin = false
         show()
         prizes.forEach { prize ->
             themes.forEach { night ->

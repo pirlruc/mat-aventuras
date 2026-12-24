@@ -1,5 +1,6 @@
 package pt.mataventuras.domain.prize
 
+import kotlin.math.abs
 import kotlin.random.Random
 
 /**
@@ -112,7 +113,7 @@ internal class SnakeRules(
         )
     }
 
-    /** Puts each answer on a free square that is not next to the head. */
+    /** Puts each answer on a free square. Answers never touch, so there is always a way to the right one. */
     private fun plant(
         round: SnakeRound,
         body: List<SnakeCell>,
@@ -122,9 +123,18 @@ internal class SnakeRules(
             (0 until SnakeBoard.COLUMNS * SnakeBoard.ROWS).map {
                 SnakeCell(it % SnakeBoard.COLUMNS, it / SnakeBoard.COLUMNS)
             }
-        val free = squares.filter { it !in body && it.column != head.column && it.row != head.row }.shuffled(random)
-        return round.options.indices.associateWith { free[it] }
+        var free = squares.filter { it !in body && it.column != head.column && it.row != head.row }.shuffled(random)
+        return round.options.indices.associateWith {
+            val square = free.first()
+            free = free.filterNot { other -> touches(square, other) }
+            square
+        }
     }
+
+    private fun touches(
+        one: SnakeCell,
+        other: SnakeCell,
+    ): Boolean = abs(one.column - other.column) <= 1 && abs(one.row - other.row) <= 1
 
     /** The calm snake moves only when the child steers. */
     override fun tick(
@@ -181,7 +191,7 @@ internal class SnakeRules(
     }
 
     private companion object {
-        val START = listOf(SnakeCell(2, 4), SnakeCell(1, 4), SnakeCell(0, 4))
+        val START = listOf(SnakeCell(3, 4), SnakeCell(2, 4), SnakeCell(1, 4), SnakeCell(0, 4))
         val PACE_S = listOf(0.62f, 0.54f, 0.46f)
     }
 }

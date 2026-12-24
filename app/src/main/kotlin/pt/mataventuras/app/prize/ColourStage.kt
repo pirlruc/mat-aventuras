@@ -17,6 +17,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -205,7 +206,6 @@ private val ROUND: Map<PaintPartName, PrizeRect> =
         PaintPartName.WING to PrizeRect(0f, 0f, 0f, 0f),
         PaintPartName.SUN to PrizeRect(0.06f, 0.06f, -0.06f, -0.06f),
         PaintPartName.CENTRE to PrizeRect(0.06f, 0.06f, -0.06f, -0.06f),
-        PaintPartName.PETAL to PrizeRect(-0.02f, -0.02f, 0.02f, 0.02f),
     )
 
 /** The outline of [part] on a square of [size]. */
@@ -224,6 +224,7 @@ internal fun partPath(
         round != null -> oval(grown(box, round))
         part.name == PaintPartName.DOOR -> arch(box.deflate(box.width * 0.14f))
         part.name == PaintPartName.TREE -> crown(box)
+        part.name == PaintPartName.PETAL -> petal(box, size)
         picture == PaintPicture.FISH -> oval(grown(box, PrizeRect(-0.18f, -0.03f, 0.42f, 0f)))
         else -> oval(grown(box, PrizeRect(0.18f, 0f, -0.18f, 0f)))
     }
@@ -254,6 +255,12 @@ private fun path(
 }
 
 private fun oval(box: Rect): Path = Path().apply { addOval(box) }
+
+/** A petal is bigger than its box and reaches under the middle of the flower. */
+private fun petal(
+    box: Rect,
+    size: Size,
+): Path = oval(Rect(lerp(box.center, Offset(size.width / 2, size.height / 2), 0.14f), size.width * 0.215f))
 
 private fun arch(box: Rect): Path =
     Path().apply {

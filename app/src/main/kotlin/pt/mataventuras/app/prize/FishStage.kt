@@ -35,6 +35,9 @@ import pt.mataventuras.domain.prize.PrizeUiState
 /** The part of the field under the water. */
 private const val WATER: Float = 0.78f
 
+/** The part where the fish swim. It starts under the boat. */
+private const val SWIM: Float = 0.7f
+
 /** The boat first glides over the fish. After this part of the way the hook goes down. */
 private const val GLIDE: Float = 0.4f
 
@@ -80,7 +83,7 @@ internal fun FishStage(
             pond(look.brush.colours, state.sceneSeconds)
             boat(look, board, state.sceneSeconds)
         }
-        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(WATER)) {
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(SWIM)) {
             board.fish.forEachIndexed { index, fish ->
                 if (index !in board.caught) {
                     key(fish.mark) {
@@ -220,7 +223,9 @@ internal fun DrawScope.boat(
     val tip = Offset(x, surface - width * 0.62f)
     rotate(rock, Offset(x, surface)) { boatAndBear(colours, Offset(x + width * 0.5f, surface), width, tip) }
     val floor =
-        board.cast?.let { size.height * WATER * 0.1f + (size.height * WATER - deep) * board.spot(it.fish).y } ?: 0f
+        board.cast?.let {
+            size.height * (WATER - SWIM) + deep * 0.3f + (size.height * SWIM - deep) * board.spot(it.fish).y
+        } ?: 0f
     val end = Offset(x, surface + size.height * 0.01f + floor * hookDepth(board))
     drawLine(colours.outline, tip, end, 3f)
     drawArc(

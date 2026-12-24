@@ -144,8 +144,8 @@ internal fun DrawScope.twinkles(
     bottom: Float,
 ) {
     repeat(22) { index ->
-        val x = (index * 0.377f + 0.05f) % 1f
-        val y = (index * 0.619f + 0.08f) % 1f
+        val x = (index * 0.7549f + 0.05f) % 1f
+        val y = (index * 0.5698f + 0.08f) % 1f
         val glow = 0.55f + 0.45f * sin(seconds * 1.6f + index)
         val at = Offset(x * size.width, y * bottom)
         drawPath(starPath(at, size.width * 0.008f * (1 + index % 3)), colour.copy(alpha = glow))

@@ -13,13 +13,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.lerp as mix
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -92,16 +93,21 @@ internal class GardenGrid(
     fun middle(square: SnakeCell): Offset = origin + Offset((square.column + 0.5f) * cell, (square.row + 0.5f) * cell)
 }
 
-/** The line of the snake from the head. It slides from the last square to the next. */
+/**
+ * The line of the snake from the head. The two ends slide and the middle follows the
+ * squares, so a bend keeps its corner. The slide ends early, so the head is at the
+ * apple when the bite counts.
+ */
 internal fun snakeLine(
     board: SnakeBoard,
     grid: GardenGrid,
-): List<Offset> =
-    board.body.mapIndexed { index, square ->
-        val before = board.body.getOrElse(index + 1) { square }
-        val from = grid.middle(before)
-        from + (grid.middle(square) - from) * board.stride
-    }
+): List<Offset> {
+    val places = board.body.map(grid::middle)
+    val way = (board.stride * 2f).coerceAtMost(1f)
+    val head = lerp(places[1], places[0], way)
+    val tail = lerp(places[places.lastIndex], places[places.lastIndex - 1], way)
+    return listOf(head) + places.subList(1, places.lastIndex) + tail
+}
 
 /** Grass, hedge, flowers, apples, and the snake. */
 internal fun DrawScope.garden(
@@ -125,9 +131,9 @@ private fun DrawScope.grass(
 ) {
     val scene = colours.scenes.getValue(ComposePrize.SNAKE)
     drawRect(scene.near)
-    repeat(26) { leaf ->
-        val x = size.width * ((leaf * 0.381f) % 1f)
-        val y = size.height * ((leaf * 0.237f) % 1f)
+    repeat(60) { leaf ->
+        val x = size.width * ((leaf * 0.7549f) % 1f)
+        val y = size.height * ((leaf * 0.5698f) % 1f)
         drawCircle(colours.leafDark.copy(alpha = 0.55f), grid.cell * 0.4f, Offset(x, y))
         drawCircle(
             colours.leaf.copy(alpha = 0.5f),
@@ -145,9 +151,8 @@ private fun DrawScope.grass(
         }
     }
     repeat(8) { flower ->
-        val at = around(Offset(size.width / 2, size.height / 2), 1f, flower / 8f)
         val x = if (flower % 2 == 0) grid.origin.x * 0.5f else size.width - grid.origin.x * 0.5f
-        val place = Offset(x, size.height * (0.08f + flower * 0.12f) + at.y)
+        val place = Offset(x, size.height * (0.08f + flower * 0.12f))
         repeat(5) { drawCircle(colours.bright(flower), grid.cell * 0.09f, around(place, grid.cell * 0.11f, it / 5f)) }
         drawCircle(colours.light, grid.cell * 0.08f, place)
     }
@@ -198,7 +203,7 @@ internal fun DrawScope.snake(
         drawPath(it, skin, style = Stroke(cell * 0.6f, cap = StrokeCap.Round, join = StrokeJoin.Round))
         drawPath(it, lighter(skin), style = Stroke(cell * 0.2f, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
-    line.drop(1).forEach { drawCircle(colours.star, cell * 0.1f, it) }
+    line.drop(1).dropLast(1).forEach { drawCircle(colours.star, cell * 0.1f, it) }
     val head = line.first()
     val ahead = Offset(heading.dx.toFloat(), heading.dy.toFloat())
     val side = Offset(-ahead.y, ahead.x)
@@ -213,7 +218,7 @@ internal fun DrawScope.snake(
         drawCircle(Color.White, cell * 0.13f, eye)
         drawCircle(colours.outline, cell * 0.07f, eye + ahead * (cell * 0.04f))
         drawCircle(
-            lerp(skin, colours.bright(5), 0.7f),
+            mix(skin, colours.bright(5), 0.7f),
             cell * 0.06f,
             head - ahead * (cell * 0.12f) + side * (it * cell * 0.24f),
         )

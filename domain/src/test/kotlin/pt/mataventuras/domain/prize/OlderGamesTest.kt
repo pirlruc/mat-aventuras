@@ -47,6 +47,23 @@ class OlderGamesTest {
     }
 
     @Test
+    fun applesNeverWallInTheRightOne() {
+        (1..300).forEach { seed ->
+            val places =
+                SnakeRules(Random(seed), calm = false)
+                    .deal(0, null)
+                    .apples.values
+                    .toList()
+            assertEquals(3, places.size)
+            places.forEachIndexed { at, one ->
+                places.drop(at + 1).forEach { other ->
+                    assertTrue("seed=$seed", abs(one.column - other.column) > 1 || abs(one.row - other.row) > 1)
+                }
+            }
+        }
+    }
+
+    @Test
     fun aWrongAppleGoesAwayAndTheSnakeKeepsItsSize() {
         val rules = SnakeRules(Random(2), calm = true)
         val dealt = rules.deal(0, null)

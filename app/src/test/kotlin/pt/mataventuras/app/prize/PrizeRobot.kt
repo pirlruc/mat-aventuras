@@ -1,6 +1,5 @@
 package pt.mataventuras.app.prize
 
-import kotlin.math.abs
 import pt.mataventuras.domain.prize.BalloonBoard
 import pt.mataventuras.domain.prize.BreakoutBoard
 import pt.mataventuras.domain.prize.BubbleBoard
@@ -58,20 +57,31 @@ internal object PrizeRobot {
             else -> null
         }
 
-    private fun steer(board: SnakeBoard): PrizeDirection? {
-        val head = board.body.first()
-        val apple = board.apples[board.round.correct] ?: return null
-        val wrong = (board.apples - board.round.correct).values
-        val best =
-            PrizeDirection.entries
-                .map { it to SnakeCell(head.column + it.dx, head.row + it.dy) }
-                .filter { (_, cell) ->
-                    cell.column in 0 until SnakeBoard.COLUMNS && cell.row in 0 until SnakeBoard.ROWS
-                }.filter { (_, cell) -> cell != board.body[1] && cell !in wrong }
-                .minBy { (_, cell) -> abs(cell.column - apple.column) + abs(cell.row - apple.row) }
-                .first
-        return best.takeIf { it != board.heading || board.pace <= 0f }
+    private fun steer(board: SnakeBoard): PrizeDirection? =
+        wayToApple(board).takeIf { it != board.heading || board.pace <= 0f }
+
+    /** The first step of the shortest way to the right apple that misses the wrong ones. */
+    private fun wayToApple(board: SnakeBoard): PrizeDirection {
+        val apple = board.apples[board.round.correct] ?: return board.heading
+        val seen = (board.apples - board.round.correct).values.toMutableSet()
+        seen += board.body.take(2)
+        var ways = step(board.body.first(), seen)
+        while (ways.isNotEmpty()) {
+            ways.firstOrNull { it.second == apple }?.let { return it.first }
+            ways = ways.flatMap { (way, cell) -> step(cell, seen).map { way to it.second } }
+        }
+        return board.heading
     }
+
+    private fun step(
+        from: SnakeCell,
+        seen: MutableSet<SnakeCell>,
+    ): List<Pair<PrizeDirection, SnakeCell>> =
+        PrizeDirection.entries
+            .map { it to SnakeCell(from.column + it.dx, from.row + it.dy) }
+            .filter { (_, cell) ->
+                cell.column in 0 until SnakeBoard.COLUMNS && cell.row in 0 until SnakeBoard.ROWS && seen.add(cell)
+            }
 
     /** Lets [ms] of game time pass. */
     fun pass(

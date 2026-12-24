@@ -116,9 +116,8 @@ private fun DrawScope.tower(
     }
     drawRect(colours.stone, Offset(left + line, top + tall * 0.22f), Size(width - 2 * line, tall))
     drawRect(colours.outline, Offset(left, top + tall * 0.2f), Size(width, tall), style = Stroke(line))
-    repeat(4) { brick ->
-        val x = left + width * (0.08f + (brick % 2) * 0.62f)
-        val at = Offset(x, top + tall * (0.34f + brick * 0.15f))
+    listOf(0.08f to 0.32f, 0.7f to 0.36f, 0.1f to 0.86f, 0.66f to 0.82f).forEach { (x, y) ->
+        val at = Offset(left + width * x, top + tall * y)
         drawRoundRect(colours.stoneDark, at, Size(width * 0.2f, tall * 0.06f), CornerRadius(4f))
     }
     face(Offset(size.width / 2, top + tall * 0.55f), width * 0.55f, colours.outline, state.missOn(state.cue.item) <= 0f)

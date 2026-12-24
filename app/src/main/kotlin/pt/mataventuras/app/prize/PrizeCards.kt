@@ -180,8 +180,8 @@ internal fun DrawScope.trophy(
 ) {
     val side = size.minDimension
     repeat(20) { index ->
-        val x = size.width * ((index * 0.381f + 0.03f) % 1f)
-        val y = size.height * ((index * 0.271f + state.sceneSeconds * 0.12f) % 1f)
+        val x = size.width * ((index * 0.7549f + 0.03f) % 1f)
+        val y = size.height * ((index * 0.5698f + state.sceneSeconds * 0.12f) % 1f)
         drawCircle(colours.bright(index), side * 0.022f, Offset(x, y))
     }
     listOf(-1f, 1f, 0f).forEach { place ->

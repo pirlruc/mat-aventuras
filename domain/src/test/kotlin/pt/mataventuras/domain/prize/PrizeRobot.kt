@@ -1,7 +1,5 @@
 package pt.mataventuras.domain.prize
 
-import kotlin.math.abs
-
 /** Plays any prize the right way, one move at a time. */
 internal object PrizeRobot {
     fun move(board: PrizeBoard): PrizeMove =
@@ -23,17 +21,26 @@ internal object PrizeRobot {
             PrizeMove.Choose(board.pots.indexOf(board.colour))
         }
 
-    /** The free step that gets the head closest to the right apple. */
+    /** The first step of the shortest way to the right apple that misses the wrong ones. */
     fun steer(board: SnakeBoard): PrizeDirection {
-        val head = board.body.first()
         val apple = board.apples[board.round.correct] ?: return board.heading
-        val wrong = board.apples - board.round.correct
-        return PrizeDirection.entries
-            .map { it to SnakeCell(head.column + it.dx, head.row + it.dy) }
-            .filter { (_, cell) -> SnakeBoard.inside(cell) && cell != board.body[1] && cell !in wrong.values }
-            .minBy { (_, cell) -> abs(cell.column - apple.column) + abs(cell.row - apple.row) }
-            .first
+        val seen = (board.apples - board.round.correct).values.toMutableSet()
+        seen += board.body.take(2)
+        var ways = step(board.body.first(), seen)
+        while (ways.isNotEmpty()) {
+            ways.firstOrNull { it.second == apple }?.let { return it.first }
+            ways = ways.flatMap { (way, cell) -> step(cell, seen).map { way to it.second } }
+        }
+        return board.heading
     }
+
+    private fun step(
+        from: SnakeCell,
+        seen: MutableSet<SnakeCell>,
+    ): List<Pair<PrizeDirection, SnakeCell>> =
+        PrizeDirection.entries
+            .map { it to SnakeCell(from.column + it.dx, from.row + it.dy) }
+            .filter { (_, cell) -> SnakeBoard.inside(cell) && seen.add(cell) }
 
     /** Presses play and counts in. */
     fun begin(session: PrizeSession) {

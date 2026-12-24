@@ -5,7 +5,6 @@ import android.view.accessibility.AccessibilityManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.withInfiniteAnimationFrameMillis
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,7 +35,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import pt.mataventuras.app.debugInstantWin
 import pt.mataventuras.app.ui.animatorDurationScale
 import pt.mataventuras.app.ui.lesson.AnswerCuePlayer
 import pt.mataventuras.domain.model.AgeBand
@@ -60,7 +58,7 @@ internal fun PrizeScreen(
     val palette = prizePalette()
     val measurer = rememberTextMeasurer(cacheSize = 32)
     val brush = remember(palette, measurer) { PrizeBrush(palette, measurer) }
-    val card = remember(brush) { CardLook(session.prize, brush, targetFor(session.prize)) }
+    val card = remember(brush, session) { CardLook(session.prize, brush, targetFor(session.prize)) }
     PrizeHeart(session)
     PrizeVoice(session.prize, state, calls)
     PrizeCues(state)
@@ -158,7 +156,7 @@ private fun PrizePlay(
         if (sideBySide(maxWidth, maxHeight)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.width(300.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PrizeScore(state, card.brush.colours)
+                    PrizeScore(state, card.brush.colours, onEvent)
                     PrizeAskBar(state, look, card.target, hear, onEvent)
                     Spacer(Modifier.weight(1f))
                     PrizeControls(state, look, onEvent)
@@ -167,7 +165,7 @@ private fun PrizePlay(
             }
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                PrizeScore(state, card.brush.colours)
+                PrizeScore(state, card.brush.colours, onEvent)
                 PrizeAskBar(state, look, card.target, hear, onEvent)
                 PrizeField(state, card, Modifier.weight(1f).fillMaxWidth(), onEvent)
                 PrizeControls(state, look, onEvent)
@@ -189,9 +187,6 @@ private fun PrizeField(
         if (state.phase == PrizePhase.ROUND_CLEAR) RoundBadge(state, card.brush.colours)
         if (state.phase == PrizePhase.PLAYING && state.cueLeft > 0f) {
             CueBubble(state, Modifier.align(Alignment.TopCenter))
-        }
-        if (debugInstantWin) {
-            Box(Modifier.align(Alignment.BottomStart)) { DebugWinButton { onEvent(PrizeUiEvent.Win) } }
         }
     }
 }

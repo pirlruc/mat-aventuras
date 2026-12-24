@@ -28,6 +28,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import pt.mataventuras.app.ComposeHostActivity
 import pt.mataventuras.app.DEBUG_WIN_TAG
 import pt.mataventuras.app.R
@@ -50,6 +51,7 @@ import pt.mataventuras.domain.prize.PrizeUiEvent
 import pt.mataventuras.domain.prize.SnakeBoard
 
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "pt-rPT-w320dp-h568dp")
 class ComposePrizeScreenTest {
     @get:Rule
@@ -112,7 +114,7 @@ class ComposePrizeScreenTest {
         assertEquals(listOf("play"), told)
         missOnce(session)
         var guard = 0
-        while (session.state.value.phase != PrizePhase.WON && guard < 3_000) {
+        while (session.state.value.phase != PrizePhase.WON && guard < 8_000) {
             val now = session.state.value
             val tag = if (now.phase == PrizePhase.PLAYING) PrizeRobot.rightTag(now.board) else null
             if (tag != null) tap(tag)
@@ -130,7 +132,7 @@ class ComposePrizeScreenTest {
     private fun missOnce(session: PrizeSession) {
         val wrong = PrizeRobot.wrongTag(session.state.value.board) ?: return
         tap(wrong)
-        PrizeRobot.pass(session, if (session.state.value.misses == 0) 7_100 else 0)
+        while (session.state.value.misses == 0) PrizeRobot.pass(session, 50)
         compose.waitForIdle()
         assertEquals(PrizePhase.PLAYING, session.state.value.phase)
         assertEquals(1, session.state.value.misses)

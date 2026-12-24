@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import pt.mataventuras.app.R
+import pt.mataventuras.app.debugInstantWin
 import pt.mataventuras.domain.prize.PrizeOutcome
 import pt.mataventuras.domain.prize.PrizeSession
 import pt.mataventuras.domain.prize.PrizeUiEvent
@@ -50,6 +51,7 @@ import pt.mataventuras.domain.prize.PrizeUiState
 internal fun PrizeScore(
     state: PrizeUiState,
     colours: PrizePalette,
+    onEvent: (PrizeUiEvent) -> Unit,
 ) {
     val rounds = stringResource(R.string.prize_round, state.round + 1, PrizeSession.ROUNDS)
     val line = MaterialTheme.colorScheme.onBackground
@@ -64,6 +66,7 @@ internal fun PrizeScore(
                 .testTag("prize-rounds")
                 .semantics { contentDescription = rounds },
         ) { roundDots(colours, line, state.round) }
+        if (debugInstantWin) DebugWinButton { onEvent(PrizeUiEvent.Win) }
         StarCount(state.stars, colours)
     }
 }
