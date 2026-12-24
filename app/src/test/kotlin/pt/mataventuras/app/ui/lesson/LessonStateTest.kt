@@ -36,7 +36,12 @@ class LessonStateTest {
     @After
     fun clear() = container().database.clearAllTables()
 
-    private fun settle() = runBlocking { scope.coroutineContext.job.children.toList().joinAll() }
+    private fun settle() =
+        runBlocking {
+            scope.coroutineContext.job.children
+                .toList()
+                .joinAll()
+        }
 
     /** Taps the right answers until the question is solved. */
     private fun LessonState.solve() {
@@ -139,7 +144,7 @@ class LessonStateTest {
         assertEquals(PrizeStep.NONE, state.prize)
         assertEquals(number + 1, state.number)
         settle()
-        assertTrue(runBlocking { repository.badgeCodes(child.id) }.isNotEmpty())
+        assertTrue(runBlocking { repository.awards.badgeCodes(child.id) }.isNotEmpty())
     }
 
     @Test
@@ -149,7 +154,7 @@ class LessonStateTest {
         runBlocking { state.close() }
         settle()
         assertEquals(emptyList<Any>(), runBlocking { repository.sessionsFor(child.id) })
-        assertEquals(emptySet<String>(), runBlocking { repository.badgeCodes(child.id) }.toSet())
+        assertEquals(emptySet<String>(), runBlocking { repository.awards.badgeCodes(child.id) }.toSet())
     }
 
     @Test
@@ -205,7 +210,7 @@ class LessonStateTest {
             ledger.answer(LearningModule.COUNTING, right = true, spentMs = 10)
             repository.deleteProfile(child.id)
             ledger.close()
-            assertEquals(emptySet<String>(), repository.badgeCodes(child.id).toSet())
+            assertEquals(emptySet<String>(), repository.awards.badgeCodes(child.id).toSet())
         }
     }
 

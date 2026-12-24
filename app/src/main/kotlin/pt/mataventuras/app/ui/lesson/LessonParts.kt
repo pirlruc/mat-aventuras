@@ -122,7 +122,12 @@ internal fun PromptBubble(
                     Modifier.weight(1f).padding(vertical = 10.dp).testTag("prompt"),
                     style = MaterialTheme.typography.titleLarge,
                 )
-                RoundButton(R.drawable.ic_listen, stringResource(R.string.lesson_listen), onListen, Modifier.testTag("listen"))
+                RoundButton(
+                    R.drawable.ic_listen,
+                    stringResource(R.string.lesson_listen),
+                    onListen,
+                    Modifier.testTag("listen"),
+                )
             }
         }
     }
@@ -154,8 +159,15 @@ internal fun CueBanner(
             contentColor = if (right) colours.onSecondary else colours.onTertiary,
             shadowElevation = 6.dp,
         ) {
-            Row(Modifier.padding(horizontal = 24.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(painterResource(if (right) R.drawable.ic_check else R.drawable.ic_retry), null, Modifier.size(28.dp))
+            Row(
+                Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    painterResource(if (right) R.drawable.ic_check else R.drawable.ic_retry),
+                    null,
+                    Modifier.size(28.dp),
+                )
                 Spacer(Modifier.width(10.dp))
                 Text(stringResource(cueLine(shown, number)), style = MaterialTheme.typography.headlineSmall)
             }

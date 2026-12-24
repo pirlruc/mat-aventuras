@@ -31,15 +31,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import pt.mataventuras.app.ComposeHostActivity
 import pt.mataventuras.app.DEBUG_WIN_TAG
-import pt.mataventuras.app.R
 import pt.mataventuras.app.debugInstantWin
-import pt.mataventuras.app.ui.home.ModuleTitles
-import pt.mataventuras.app.ui.lesson.ShapeGlyph
-import pt.mataventuras.app.ui.lesson.StarGrid
 import pt.mataventuras.app.ui.theme.MatAventurasTheme
 import pt.mataventuras.domain.model.AgeBand
-import pt.mataventuras.domain.model.GeometricShape
-import pt.mataventuras.domain.model.LearningModule
 import pt.mataventuras.domain.model.Mascot
 import pt.mataventuras.domain.prize.BreakoutBoard
 import pt.mataventuras.domain.prize.ComposePrize
@@ -323,29 +317,6 @@ class ComposePrizeScreenTest {
         assertNull(PrizeRobot.wrongTag(PrizeSession(ComposePrize.SNAKE, Random(1)).state.value.board))
         tap("prize-continue")
         assertEquals("finished", told.last())
-    }
-
-    @Test
-    fun titlesNameTheNewLessons() {
-        assertEquals(R.string.module_odd_one, ModuleTitles.nounId(LearningModule.ODD_ONE))
-        assertEquals(R.string.module_size, ModuleTitles.nounId(LearningModule.SIZE))
-        assertEquals(R.string.module_patterns, ModuleTitles.nounId(LearningModule.PATTERNS))
-        assertEquals(R.string.module_clock, ModuleTitles.nounId(LearningModule.CLOCK))
-        assertEquals(R.string.module_money, ModuleTitles.nounId(LearningModule.MONEY))
-        assertEquals(R.string.module_fraction, ModuleTitles.nounId(LearningModule.FRACTION))
-        assertEquals(R.string.module_order, ModuleTitles.nounId(LearningModule.ORDER))
-        assertEquals(R.string.module_word_problem, ModuleTitles.nounId(LearningModule.WORD_PROBLEM))
-        assertEquals(R.string.module_tangram, ModuleTitles.nounId(LearningModule.TANGRAM))
-        assertEquals(R.string.module_spell, ModuleTitles.nounId(LearningModule.SPELL))
-    }
-
-    @Test
-    fun emptyAndSingleStarGridsDraw() {
-        compose.setContent {
-            StarGrid(0)
-            StarGrid(1)
-            GeometricShape.entries.forEach { ShapeGlyph(it) }
-        }
     }
 
     @Test

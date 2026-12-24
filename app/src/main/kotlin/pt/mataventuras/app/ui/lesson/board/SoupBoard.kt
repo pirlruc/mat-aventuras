@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -101,9 +102,17 @@ private fun List<Int>.ends(): Set<Int> = setOfNotNull(firstOrNull(), lastOrNull(
 private fun soupTag(
     goal: List<Int>,
     cell: Int,
-): String = if (cell == goal.first()) answerTag(true) else if (debugAnswerTags) "soup-end" else answerTag(false)
+): String =
+    if (cell == goal.first()) {
+        answerTag(true)
+    } else if (debugAnswerTags) {
+        "soup-end"
+    } else {
+        answerTag(false)
+    }
 
 @Composable
+@ReadOnlyComposable
 private fun letterFill(
     view: BoardView,
     goal: List<Int>,

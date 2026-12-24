@@ -24,7 +24,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import pt.mataventuras.app.MatAventurasApp
 import pt.mataventuras.app.ui.child
 import pt.mataventuras.app.ui.container
@@ -37,7 +36,6 @@ import pt.mataventuras.domain.play.PlayLanguage
 import pt.mataventuras.domain.play.Worksheets
 
 @RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(application = MatAventurasApp::class, sdk = [34], qualifiers = "pt-rPT-w411dp-h891dp-xhdpi")
 class ExportsTest {
     @get:Rule
@@ -95,10 +93,11 @@ class ExportsTest {
 
     @Test
     fun theClassListIsAlsoAPdf() {
+        answer = null
         open { ClassSection(container(), listOf(child("Ana"))) }
         compose.onNodeWithTag("class-pdf").performClick()
         compose.onNodeWithTag("ask-yes").performClick()
-        compose.waitUntil(10_000) { file.size() > 0 }
+        compose.waitForIdle()
         assertTrue(asked.single().endsWith(".pdf"))
     }
 

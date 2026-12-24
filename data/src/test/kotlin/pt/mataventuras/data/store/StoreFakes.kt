@@ -227,7 +227,7 @@ internal fun seedPlaintext(context: Context) {
         val first = repository.createProfile("Marisol Teste", AgeBand.THREE_TO_FIVE, Mascot.SPEEDY_HEDGEHOG)
         repository.createProfile("Tobias Teste", AgeBand.SIX_TO_EIGHT, Mascot.PINK_PIGLET)
         repository.addPoints(first, 25, true)
-        repository.unlockBadge(first, "FIRST_STEPS")
+        repository.awards.unlockBadge(first, "FIRST_STEPS")
     }
     database.close()
 }

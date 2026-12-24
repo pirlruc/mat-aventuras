@@ -73,11 +73,11 @@ internal class LessonLedger(
                     rows.values.sumOf { it.misses },
                 )
             container.rewards
-                .newBadges(container.repository.badgeCodes(profile.id), totals)
-                .forEach { container.repository.unlockBadge(profile.id, it.name) }
+                .newBadges(container.repository.awards.badgeCodes(profile.id), totals)
+                .forEach { container.repository.awards.unlockBadge(profile.id, it.name) }
             container.rewards
-                .newAvatars(container.repository.avatarIds(profile.id), current.points)
-                .forEach { container.repository.unlockAvatar(profile.id, it.name) }
+                .newAvatars(container.repository.awards.avatarIds(profile.id), current.points)
+                .forEach { container.repository.awards.unlockAvatar(profile.id, it.name) }
         }
 
     private companion object {

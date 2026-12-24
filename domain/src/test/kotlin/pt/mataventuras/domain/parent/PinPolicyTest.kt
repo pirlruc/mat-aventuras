@@ -104,7 +104,7 @@ class PinPolicyTest {
     fun matchingButShortPinStaysOnTheGate() {
         val gate = PinGate(policy)
         val stay = gate.setPin("12", "12").first
-        assertEquals(PinNotice.MISMATCH, (stay as PinGateResult.Stay).notice)
+        assertEquals(PinNotice.FORMAT, (stay as PinGateResult.Stay).notice)
     }
 
     @Test

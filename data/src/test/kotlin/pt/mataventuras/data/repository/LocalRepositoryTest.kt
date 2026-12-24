@@ -68,13 +68,24 @@ class LocalRepositoryTest {
             assertEquals(1, repository.allSessions().size)
             assertEquals(1, repository.sessionsFor(id).size)
             assertEquals(0, repository.sessionsFor(9_999).size)
-            assertEquals(1, repository.observeSessions(id).first().size)
-            repository.unlockBadge(id, "FIRST_STEPS")
-            repository.unlockAvatar(id, AvatarCode.RUNNER.name)
-            assertTrue(repository.badgeCodes(id).contains("FIRST_STEPS"))
-            assertTrue(repository.avatarIds(id).contains(AvatarCode.RUNNER.name))
-            assertEquals(1, repository.observeBadges(id).first().size)
-            assertEquals(2, repository.observeAvatars(id).first().size)
+            repository.awards.unlockBadge(id, "FIRST_STEPS")
+            repository.awards.unlockAvatar(id, AvatarCode.RUNNER.name)
+            assertTrue(repository.awards.badgeCodes(id).contains("FIRST_STEPS"))
+            assertTrue(repository.awards.avatarIds(id).contains(AvatarCode.RUNNER.name))
+            assertEquals(
+                1,
+                repository.awards
+                    .observeBadges(id)
+                    .first()
+                    .size,
+            )
+            assertEquals(
+                2,
+                repository.awards
+                    .observeAvatars(id)
+                    .first()
+                    .size,
+            )
             assertEquals(1, repository.observeProfiles().first().size)
             assertEquals(null, repository.getProfile(9_999))
         }
@@ -86,7 +97,7 @@ class LocalRepositoryTest {
             repository.addPoints(id, 30, finishedActivity = true)
             repository.setPrizeEvery(id, 5)
             repository.setPrizeLimit(id, 180)
-            repository.unlockAvatar(id, AvatarCode.RUNNER.name)
+            repository.awards.unlockAvatar(id, AvatarCode.RUNNER.name)
             repository.setAvatar(id, AvatarCode.RUNNER.name)
             val profile = repository.getProfile(id)!!
             assertEquals(PrizePace(limitSeconds = 180, every = 5, completed = 1), profile.pace)
@@ -113,14 +124,14 @@ class LocalRepositoryTest {
             val kept = repository.createProfile("Rui", AgeBand.SIX_TO_EIGHT, Mascot.HERO_PUP)
             listOf(gone, kept).forEach { id ->
                 repository.saveSession(LearningSession(0, id, LearningModule.COUNTING, 1, 0, 2_000, 1_000))
-                repository.unlockBadge(id, "FIRST_STEPS")
+                repository.awards.unlockBadge(id, "FIRST_STEPS")
             }
             repository.deleteProfile(gone)
             assertEquals(listOf(kept), repository.observeProfiles().first().map { it.id })
             assertEquals(listOf(kept), repository.allSessions().map { it.profileId })
-            assertTrue(repository.badgeCodes(gone).isEmpty())
-            assertTrue(repository.avatarIds(gone).isEmpty())
-            assertEquals(setOf("FIRST_STEPS"), repository.badgeCodes(kept))
+            assertTrue(repository.awards.badgeCodes(gone).isEmpty())
+            assertTrue(repository.awards.avatarIds(gone).isEmpty())
+            assertEquals(setOf("FIRST_STEPS"), repository.awards.badgeCodes(kept))
         }
 
     @Test

@@ -74,7 +74,14 @@ class NavGraphTest {
         compose.onNodeWithTag("profile-start").performScrollTo().performClick()
         press(tile(AgeBand.SIX_TO_EIGHT))
         await("lesson-exit")
-        val child = runBlocking { container().repository.observeProfiles().first().single() }
+        val child =
+            runBlocking {
+                container()
+                    .repository
+                    .observeProfiles()
+                    .first()
+                    .single()
+            }
         assertEquals("Rita" to AgeBand.SIX_TO_EIGHT, child.name to child.ageGroup)
         assertTrue(memory.destination() is Destination.Lesson)
         assertEquals(child.id, memory.profileId())
@@ -86,7 +93,16 @@ class NavGraphTest {
         press("age-young")
         press("profile-start")
         await(tile(AgeBand.THREE_TO_FIVE))
-        assertTrue(runBlocking { container().repository.observeProfiles().first().single().name }.isNotBlank())
+        assertTrue(
+            runBlocking {
+                container()
+                    .repository
+                    .observeProfiles()
+                    .first()
+                    .single()
+                    .name
+            }.isNotBlank(),
+        )
     }
 
     @Test
@@ -104,7 +120,7 @@ class NavGraphTest {
         back()
         await("profile-card")
         press("parent-open")
-        await("parent-loading")
+        await("adult-hold")
         back()
         await("profile-card")
     }

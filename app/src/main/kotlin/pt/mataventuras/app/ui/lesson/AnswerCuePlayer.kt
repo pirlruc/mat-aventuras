@@ -16,7 +16,14 @@ class AnswerCuePlayer(
         haptic: (Int) -> Unit = {},
     ) {
         try {
-            if (correct) playTone(ToneGenerator.TONE_PROP_ACK, HIT_MS) else playTone(ToneGenerator.TONE_PROP_BEEP, MISS_MS)
+            if (correct) {
+                playTone(
+                    ToneGenerator.TONE_PROP_ACK,
+                    HIT_MS,
+                )
+            } else {
+                playTone(ToneGenerator.TONE_PROP_BEEP, MISS_MS)
+            }
         } catch (_: RuntimeException) {
             // Host tests and muted devices have no tone generator.
         }

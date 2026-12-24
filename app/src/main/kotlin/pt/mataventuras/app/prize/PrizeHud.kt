@@ -183,7 +183,7 @@ internal fun PrizeAskBar(
 @Composable
 private fun AskWords(
     words: String,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     Text(
         words,
@@ -199,7 +199,7 @@ private fun AskWords(
 @Composable
 internal fun CueBubble(
     state: PrizeUiState,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     val miss = state.cue.outcome == PrizeOutcome.MISS
     Surface(

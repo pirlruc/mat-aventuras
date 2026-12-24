@@ -58,13 +58,6 @@ import pt.mataventuras.domain.model.ChildProfile
 import pt.mataventuras.domain.model.Mascot
 import pt.mataventuras.domain.progress.AvatarCode
 
-/** What the child told about themself. */
-internal data class NewChild(
-    val name: String,
-    val age: AgeBand,
-    val mascot: Mascot,
-)
-
 /** Every child on this device, and a way to add one. */
 @Composable
 internal fun ProfilesScreen(
@@ -124,7 +117,11 @@ private fun ChildCard(
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = 3.dp,
     ) {
-        Column(Modifier.padding(12.dp), Arrangement.spacedBy(8.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
+        Column(
+            Modifier.padding(12.dp),
+            Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+            Alignment.CenterHorizontally,
+        ) {
             picture()
             Text(
                 name,
@@ -220,29 +217,35 @@ private fun FriendPicker(
     speaker: Speaker,
     onChoose: (Mascot) -> Unit,
 ) {
-    Text(stringResource(R.string.new_friend), style = MaterialTheme.typography.titleLarge)
-    FlowRow(
-        Modifier.selectableGroup(),
-        Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
-        Arrangement.spacedBy(10.dp),
-    ) {
-        Mascot.entries.forEach { friend ->
-            val name = stringResource(MASCOT_NAMES.getValue(friend))
-            val picked = friend == chosen
-            val colours = MaterialTheme.colorScheme
-            Surface(
-                modifier =
-                    Modifier
-                        .size(80.dp)
-                        .selectable(picked, role = Role.RadioButton) {
-                            speaker.say(name)
-                            onChoose(friend)
-                        }.semantics { contentDescription = name },
-                shape = CircleShape,
-                color = if (picked) colours.primaryContainer else colours.surface,
-                border = BorderStroke(if (picked) 4.dp else 2.dp, if (picked) colours.primary else colours.outlineVariant),
-            ) {
-                Image(painterResource(MASCOT_PICTURES.getValue(friend)), null, Modifier.padding(10.dp))
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(stringResource(R.string.new_friend), style = MaterialTheme.typography.titleLarge)
+        FlowRow(
+            Modifier.selectableGroup(),
+            Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+            Arrangement.spacedBy(10.dp),
+        ) {
+            Mascot.entries.forEach { friend ->
+                val name = stringResource(MASCOT_NAMES.getValue(friend))
+                val picked = friend == chosen
+                val colours = MaterialTheme.colorScheme
+                Surface(
+                    modifier =
+                        Modifier
+                            .size(80.dp)
+                            .selectable(picked, role = Role.RadioButton) {
+                                speaker.say(name)
+                                onChoose(friend)
+                            }.semantics { contentDescription = name },
+                    shape = CircleShape,
+                    color = if (picked) colours.primaryContainer else colours.surface,
+                    border =
+                        BorderStroke(
+                            if (picked) 4.dp else 2.dp,
+                            if (picked) colours.primary else colours.outlineVariant,
+                        ),
+                ) {
+                    Image(painterResource(MASCOT_PICTURES.getValue(friend)), null, Modifier.padding(10.dp))
+                }
             }
         }
     }
@@ -267,7 +270,11 @@ private fun Page(
 ) {
     Box(modifier.fillMaxSize().verticalScroll(rememberScrollState()), Alignment.TopCenter) {
         Column(
-            Modifier.widthIn(max = PAGE_WIDTH).fillMaxWidth().heightIn(min = 200.dp).padding(16.dp),
+            Modifier
+                .widthIn(max = PAGE_WIDTH)
+                .fillMaxWidth()
+                .heightIn(min = 200.dp)
+                .padding(16.dp),
             Arrangement.spacedBy(16.dp),
             Alignment.CenterHorizontally,
             content,

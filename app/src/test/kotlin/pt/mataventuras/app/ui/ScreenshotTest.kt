@@ -46,7 +46,10 @@ class ScreenshotTest {
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
     }
 
-    private fun game(game: GameType, age: AgeBand) {
+    private fun game(
+        game: GameType,
+        age: AgeBand,
+    ) {
         val child = child(age = age)
         shot("game-${game.name.lowercase()}-${age.ordinal}", age) {
             LessonScreen(lessonWith(child, game), child, SpokenLines(), LessonActions({}, {}))
@@ -64,26 +67,47 @@ class ScreenshotTest {
         }
 
     @Test fun g1() = game(GameType.COUNT_PICTURES, AgeBand.THREE_TO_FIVE)
+
     @Test fun g2() = game(GameType.COUNT_MATCH, AgeBand.THREE_TO_FIVE)
+
     @Test fun g3() = game(GameType.HUNT, AgeBand.THREE_TO_FIVE)
+
     @Test fun g4() = game(GameType.SUDOKU, AgeBand.THREE_TO_FIVE)
+
     @Test fun g5() = game(GameType.SUDOKU, AgeBand.SIX_TO_EIGHT)
+
     @Test fun g6() = game(GameType.WORD_SOUP, AgeBand.SIX_TO_EIGHT)
+
     @Test fun g7() = game(GameType.PAIRS_SAME, AgeBand.THREE_TO_FIVE)
+
     @Test fun g8() = game(GameType.SORT_COLOURS, AgeBand.THREE_TO_FIVE)
+
     @Test fun g9() = game(GameType.ORDER_NUMBERS, AgeBand.SIX_TO_EIGHT)
+
     @Test fun g10() = game(GameType.STORY, AgeBand.SIX_TO_EIGHT)
+
     @Test fun g11() = game(GameType.READ_CLOCK, AgeBand.SIX_TO_EIGHT)
+
     @Test fun g12() = game(GameType.COUNT_MONEY, AgeBand.SIX_TO_EIGHT)
+
     @Test fun g13() = game(GameType.CIPHER, AgeBand.SIX_TO_EIGHT)
+
     @Test fun g14() = game(GameType.BUILD_WORD, AgeBand.SIX_TO_EIGHT)
+
     @Test fun g15() = game(GameType.FIND_PART, AgeBand.SIX_TO_EIGHT)
+
     @Test fun g16() = game(GameType.PATTERN, AgeBand.THREE_TO_FIVE)
+
     @Test fun g17() = game(GameType.COUNT_SHAPES, AgeBand.SIX_TO_EIGHT)
+
     @Test fun g18() = game(GameType.LETTER_GAP, AgeBand.SIX_TO_EIGHT)
+
     @Test fun g19() = game(GameType.SUM_PICTURE, AgeBand.THREE_TO_FIVE)
+
     @Test fun g20() = game(GameType.PICK_SIZE, AgeBand.THREE_TO_FIVE)
+
     @Test fun g21() = game(GameType.PUZZLE, AgeBand.SIX_TO_EIGHT)
+
     @Test fun g22() = game(GameType.PIECE, AgeBand.SIX_TO_EIGHT)
 
     @Suppress("unused")

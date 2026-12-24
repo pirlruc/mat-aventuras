@@ -29,7 +29,7 @@ internal data class HoldControl(
 @Composable
 internal fun HoldRow(
     controls: List<HoldControl>,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     Row(
         modifier = modifier,

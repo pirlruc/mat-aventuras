@@ -41,8 +41,8 @@ class RewardsScreenTest {
     fun anOwnedAvatarIsPickedAndALockedOneSaysHowToGetIt() {
         val child = child()
         runBlocking {
-            container.repository.unlockAvatar(child.id, AvatarCode.RUNNER.name)
-            container.repository.unlockBadge(child.id, BadgeCode.FIRST_STEPS.name)
+            container.repository.awards.unlockAvatar(child.id, AvatarCode.RUNNER.name)
+            container.repository.awards.unlockBadge(child.id, BadgeCode.FIRST_STEPS.name)
         }
         compose.setContent {
             MatAventurasTheme(AgeBand.THREE_TO_FIVE) { RewardsScreen(container, child, spoken, {}) }
@@ -53,7 +53,11 @@ class RewardsScreenTest {
         compose.onAllNodesWithTag("trophy-owned")[2].performScrollTo().performClick()
         val avatar = { runBlocking { container.repository.getProfile(child.id)?.avatarId } }
         compose.waitUntil(10_000) { avatar() == AvatarCode.RUNNER.name }
-        compose.onAllNodesWithTag("trophy-locked").onFirst().performScrollTo().performClick()
+        compose
+            .onAllNodesWithTag("trophy-locked")
+            .onFirst()
+            .performScrollTo()
+            .performClick()
         assertEquals(2, spoken.lines.toSet().size)
         assertEquals(AvatarCode.RUNNER.name, avatar())
     }

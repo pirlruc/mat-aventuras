@@ -27,16 +27,13 @@
     <string name="lesson_right_2">Super !</string>
     <string name="lesson_right_3">C’est ça !</string>
     <string name="lesson_wrong">Essaie encore.</string>
-    <string name="lesson_solved">%1$d justes</string>
     <string name="lesson_item">Pièce %1$d sur %2$d</string>
     <string name="lesson_cell">Ligne %1$d, colonne %2$d</string>
-    <string name="prize_go">C’est l’heure de la récompense !</string>
     <string name="prize_won">Tu as gagné !</string>
     <string name="prize_won_say">Super ! Tu as gagné une récompense. On continue.</string>
     <string name="prize_back_say">Super ! On continue.</string>
     <string name="continue_label">Continuer</string>
     <string name="back">Retour</string>
-    <string name="close">Fermer</string>
     <string name="cancel">Annuler</string>
     <string name="rewards_badges">Badges</string>
     <string name="rewards_avatars">Avatars</string>
@@ -58,7 +55,7 @@
     <string name="pin_set_ask">Choisis un code PIN à quatre chiffres.</string>
     <string name="pin_save">Enregistrer le code</string>
     <string name="pin_enter">Entrer</string>
-    <string name="pin_mismatch">Les codes diffèrent ou n’ont pas quatre chiffres.</string>
+    <string name="pin_mismatch">Les deux codes PIN sont différents.</string>
     <string name="pin_four_digits">Le code a quatre chiffres.</string>
     <string name="pin_locked">Trop d’essais. Attends une minute.</string>
     <string name="pin_wrong_remaining">Code incorrect. Essais restants : %1$d.</string>

@@ -193,6 +193,4 @@
     <string name="face_clock">Relógio. Ponteiro pequeno: %1$s. Ponteiro grande: %2$d.</string>
     <string name="face_pie">%1$d de %2$d partes pintadas</string>
     <string name="face_size">%1$s, tamanho %2$d</string>
-    <string name="face_hole">Espaço vazio</string>
-    <string name="face_hidden">Carta virada</string>
 </resources>

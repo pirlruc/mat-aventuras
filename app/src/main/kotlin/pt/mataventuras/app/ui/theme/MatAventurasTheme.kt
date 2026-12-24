@@ -134,8 +134,7 @@ internal fun typographyFor(age: AgeBand): Typography {
 private fun style(
     size: Int,
     weight: FontWeight,
-): TextStyle =
-    TextStyle(fontFamily = Rounded, fontWeight = weight, fontSize = size.sp, lineHeight = (size * LINE).sp)
+): TextStyle = TextStyle(fontFamily = Rounded, fontWeight = weight, fontSize = size.sp, lineHeight = (size * LINE).sp)
 
 private const val LINE = 1.25f
 

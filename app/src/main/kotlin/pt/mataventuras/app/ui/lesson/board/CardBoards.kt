@@ -83,9 +83,10 @@ internal fun PairsBoard(
             in view.board.done ->
                 AnswerCard(play.cards[index], { view.onTap(index) }, tag.alpha(FOUND), CardLook.RIGHT)
             in view.board.open -> AnswerCard(play.cards[index], { view.onTap(index) }, tag, CardLook.FOCUS)
-            else -> CardBack(stringResource(R.string.lesson_cell, index.row(plan), index.column(plan)), tag) {
-                view.onTap(index)
-            }
+            else ->
+                CardBack(stringResource(R.string.lesson_cell, index.row(plan), index.column(plan)), tag) {
+                    view.onTap(index)
+                }
         }
     }
 }

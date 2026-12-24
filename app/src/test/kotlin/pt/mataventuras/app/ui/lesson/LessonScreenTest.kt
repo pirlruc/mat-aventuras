@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -11,7 +12,6 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.semantics.SemanticsActions
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -31,10 +31,10 @@ import pt.mataventuras.app.ui.lessonWith
 import pt.mataventuras.app.ui.text.phrase
 import pt.mataventuras.app.ui.theme.MatAventurasTheme
 import pt.mataventuras.domain.model.AgeBand
-import pt.mataventuras.domain.play.GameType
-import pt.mataventuras.domain.play.PlayCategory
 import pt.mataventuras.domain.play.GameCatalog
+import pt.mataventuras.domain.play.GameType
 import pt.mataventuras.domain.play.Play
+import pt.mataventuras.domain.play.PlayCategory
 import pt.mataventuras.domain.play.TapResult
 
 @RunWith(RobolectricTestRunner::class)

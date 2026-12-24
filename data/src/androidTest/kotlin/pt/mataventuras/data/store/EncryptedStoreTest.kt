@@ -115,10 +115,10 @@ class EncryptedStoreTest {
                     .sortedByDescending { it.startedAtEpochMs }
                     .map { Triple(it.profileId, it.hits, it.misses) },
             )
-            assertEquals(setOf("FIRST_STEPS"), app.repository.badgeCodes(1))
-            assertEquals(setOf("STAR_COUNTER"), app.repository.badgeCodes(3))
-            assertEquals(setOf("STARTER"), app.repository.avatarIds(1))
-            assertEquals(setOf("STARTER", "BRONZE_FIXTURE"), app.repository.avatarIds(3))
+            assertEquals(setOf("FIRST_STEPS"), app.repository.awards.badgeCodes(1))
+            assertEquals(setOf("STAR_COUNTER"), app.repository.awards.badgeCodes(3))
+            assertEquals(setOf("STARTER"), app.repository.awards.avatarIds(1))
+            assertEquals(setOf("STARTER", "BRONZE_FIXTURE"), app.repository.awards.avatarIds(3))
             // Ids 2 and 4 were deleted in 0.10.0 and must not come back.
             assertEquals(5L, app.repository.createProfile("Nova Teste", AgeBand.THREE_TO_FIVE, Mascot.HERO_PUP))
         }

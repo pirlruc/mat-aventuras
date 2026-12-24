@@ -36,8 +36,7 @@ class SpokenLines : Speaker {
     }
 }
 
-internal fun container(): AppContainer =
-    ApplicationProvider.getApplicationContext<MatAventurasApp>().container
+internal fun container(): AppContainer = ApplicationProvider.getApplicationContext<MatAventurasApp>().container
 
 /** A stored child. */
 internal fun child(

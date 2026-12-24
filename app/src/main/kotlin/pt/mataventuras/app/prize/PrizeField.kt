@@ -104,7 +104,7 @@ internal fun arrowTurn(direction: PrizeDirection): Float =
 internal fun SteerButton(
     direction: PrizeDirection,
     onMove: (PrizeMove) -> Unit,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     FilledIconButton(
         onClick = { onMove(PrizeMove.Steer(direction)) },

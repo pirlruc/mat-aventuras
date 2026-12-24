@@ -178,7 +178,7 @@ private fun PrizePlay(
 private fun PrizeField(
     state: PrizeUiState,
     card: CardLook,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     onEvent: (PrizeUiEvent) -> Unit,
 ) {
     BoxWithConstraints(modifier.clip(RoundedCornerShape(28.dp)).testTag("prize-field")) {

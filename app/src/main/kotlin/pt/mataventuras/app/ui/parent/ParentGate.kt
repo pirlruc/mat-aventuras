@@ -111,8 +111,10 @@ private fun GatePage(
 
 @Composable
 private fun Loading() {
-    CircularProgressIndicator(Modifier.testTag("parent-loading"))
-    Text(stringResource(R.string.parent_loading), style = MaterialTheme.typography.bodyLarge)
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        CircularProgressIndicator(Modifier.testTag("parent-loading"))
+        Text(stringResource(R.string.parent_loading), style = MaterialTheme.typography.bodyLarge)
+    }
 }
 
 @Composable
@@ -120,25 +122,27 @@ private fun PinForm(state: ParentGateState) {
     val scope = rememberCoroutineScope()
     var pin by remember { mutableStateOf("") }
     var again by remember { mutableStateOf("") }
-    Text(
-        stringResource(state.line.text, state.line.remaining),
-        Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("parent-line"),
-        style = MaterialTheme.typography.bodyLarge,
-    )
-    DigitField(R.string.pin_label, pin, "parent-pin", secret = true) { pin = it }
-    if (state.choosing) DigitField(R.string.pin_confirm, again, "parent-pin-confirm", secret = true) { again = it }
-    WideButton(
-        stringResource(if (state.choosing) R.string.pin_save else R.string.pin_enter),
-        {
-            scope.launch {
-                state.submit(pin, again)
-                pin = ""
-                again = ""
-            }
-        },
-        Modifier.testTag("parent-pin-save"),
-        enabled = !state.busy,
-    )
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            stringResource(state.line.text, state.line.remaining),
+            Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("parent-line"),
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        DigitField(R.string.pin_label, pin, "parent-pin", secret = true) { pin = it }
+        if (state.choosing) DigitField(R.string.pin_confirm, again, "parent-pin-confirm", secret = true) { again = it }
+        WideButton(
+            stringResource(if (state.choosing) R.string.pin_save else R.string.pin_enter),
+            {
+                scope.launch {
+                    state.submit(pin, again)
+                    pin = ""
+                    again = ""
+                }
+            },
+            Modifier.testTag("parent-pin-save"),
+            enabled = !state.busy,
+        )
+    }
 }
 
 @Composable
@@ -178,22 +182,24 @@ internal fun AdultCheck(
         return
     }
     var answer by remember { mutableStateOf("") }
-    Text(
-        stringResource(R.string.parent_hold_done),
-        Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("adult-hold-done"),
-        style = MaterialTheme.typography.bodyLarge,
-    )
-    Text(
-        stringResource(R.string.parent_sum, challenge.left, challenge.right),
-        Modifier.testTag("adult-challenge"),
-        style = MaterialTheme.typography.titleLarge,
-    )
-    DigitField(R.string.parent_answer, answer, "adult-answer") { answer = it }
-    WideButton(
-        stringResource(action),
-        { if (answer == challenge.product.toString()) onPassed() else answer = "" },
-        Modifier.testTag("adult-continue"),
-    )
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            stringResource(R.string.parent_hold_done),
+            Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("adult-hold-done"),
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        Text(
+            stringResource(R.string.parent_sum, challenge.left, challenge.right),
+            Modifier.testTag("adult-challenge"),
+            style = MaterialTheme.typography.titleLarge,
+        )
+        DigitField(R.string.parent_answer, answer, "adult-answer") { answer = it }
+        WideButton(
+            stringResource(action),
+            { if (answer == challenge.product.toString()) onPassed() else answer = "" },
+            Modifier.testTag("adult-continue"),
+        )
+    }
 }
 
 /** Fills up while a finger stays on it. A screen reader user activates it instead, and still has the sum to solve. */

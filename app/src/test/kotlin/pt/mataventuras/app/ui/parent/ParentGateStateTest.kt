@@ -12,6 +12,7 @@ import org.robolectric.annotation.Config
 import pt.mataventuras.app.MatAventurasApp
 import pt.mataventuras.app.R
 import pt.mataventuras.app.ui.container
+import pt.mataventuras.data.pin.PinKeyException
 import pt.mataventuras.domain.parent.PinGate
 
 @RunWith(RobolectricTestRunner::class)
@@ -79,5 +80,31 @@ class ParentGateStateTest {
             gate.submit("1234", "")
             assertEquals(GateStep.PIN, gate.step)
             assertEquals(R.string.pin_missing, gate.line.text)
+        }
+
+    @Test
+    fun aLostKeyLeadsToANewPin() =
+        runBlocking {
+            container.pinRepository.failNextRead(PinKeyException(IllegalStateException("gone")))
+            val gate = state()
+            gate.load()
+            assertEquals(GateStep.RESET, gate.step)
+            gate.reset()
+            assertTrue(gate.choosing)
+            gate.submit("4321", "4321")
+            assertEquals(GateStep.OPEN, gate.step)
+        }
+
+    @Test
+    fun aBadRecordNeverOpensTheDoor() =
+        runBlocking {
+            listOf(IllegalArgumentException("bad"), IllegalStateException("bad")).forEach { error ->
+                container.pinRepository.failNextRead(error)
+                val gate = state()
+                gate.load()
+                assertEquals(GateStep.PIN, gate.step)
+                assertEquals(R.string.pin_missing, gate.line.text)
+                assertFalse(gate.choosing)
+            }
         }
 }

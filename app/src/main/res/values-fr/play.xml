@@ -193,6 +193,4 @@
     <string name="face_clock">Horloge. Petite aiguille : %1$s. Grande aiguille : %2$d.</string>
     <string name="face_pie">%1$d parts coloriées sur %2$d</string>
     <string name="face_size">%1$s, taille %2$d</string>
-    <string name="face_hole">Case vide</string>
-    <string name="face_hidden">Carte cachée</string>
 </resources>

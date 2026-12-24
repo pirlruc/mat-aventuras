@@ -72,7 +72,7 @@ internal fun EvenGrid(
         verticalArrangement = Arrangement.spacedBy(plan.gap),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        (0 until plan.count).chunked(plan.columns).forEach { row ->
+        List(plan.count) { it }.chunked(plan.columns).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(plan.gap)) {
                 row.forEach { index ->
                     Box(Modifier.size(plan.cell), contentAlignment = Alignment.Center) { content(index) }

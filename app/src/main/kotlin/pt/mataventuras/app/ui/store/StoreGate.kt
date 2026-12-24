@@ -158,11 +158,13 @@ private fun AskGrownUp(
     onRetry: () -> Unit,
     onParent: (() -> Unit)?,
 ) {
-    Title(stringResource(R.string.store_ask_title))
-    Line(stringResource(R.string.store_ask_body))
-    Action(stringResource(R.string.store_try_again), "store-retry", onRetry)
-    if (onParent != null) {
-        Choice(stringResource(R.string.store_grown_up), "store-parent", onParent)
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Title(stringResource(R.string.store_ask_title))
+        Line(stringResource(R.string.store_ask_body))
+        Action(stringResource(R.string.store_try_again), "store-retry", onRetry)
+        if (onParent != null) {
+            Choice(stringResource(R.string.store_grown_up), "store-parent", onParent)
+        }
     }
 }
 
@@ -174,10 +176,12 @@ private fun ConfirmErase(
 ) {
     val cause =
         if (failure == StoreFailure.KEY_LOST) R.string.store_lost_key else R.string.store_unreadable
-    Line(stringResource(cause))
-    Line(stringResource(R.string.store_erase_warning))
-    Action(stringResource(R.string.back), "store-back", onBack)
-    Choice(stringResource(R.string.store_erase), "store-erase", onErase)
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Line(stringResource(cause))
+        Line(stringResource(R.string.store_erase_warning))
+        Action(stringResource(R.string.back), "store-back", onBack)
+        Choice(stringResource(R.string.store_erase), "store-erase", onErase)
+    }
 }
 
 @Composable

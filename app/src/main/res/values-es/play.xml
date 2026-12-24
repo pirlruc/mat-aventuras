@@ -193,6 +193,4 @@
     <string name="face_clock">Reloj. Aguja corta: %1$s. Aguja larga: %2$d.</string>
     <string name="face_pie">%1$d de %2$d partes pintadas</string>
     <string name="face_size">%1$s, tamaño %2$d</string>
-    <string name="face_hole">Espacio vacío</string>
-    <string name="face_hidden">Carta oculta</string>
 </resources>

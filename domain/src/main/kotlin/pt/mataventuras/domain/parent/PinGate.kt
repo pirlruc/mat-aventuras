@@ -41,15 +41,14 @@ class PinGate(
     private val policy: PinPolicy,
 ) {
     /**
-     * First-time PIN. Both fields must match and be four digits.
+     * First-time PIN. It must be four digits, typed twice.
      */
     fun setPin(
         pin: String,
         confirm: String,
     ): Pair<PinGateResult, PinState?> {
-        if (pin != confirm || !policy.isValidFormat(pin)) {
-            return PinGateResult.Stay(PinNotice.MISMATCH) to null
-        }
+        if (!policy.isValidFormat(pin)) return PinGateResult.Stay(PinNotice.FORMAT) to null
+        if (pin != confirm) return PinGateResult.Stay(PinNotice.MISMATCH) to null
         return PinGateResult.Unlocked to policy.create(pin)
     }
 

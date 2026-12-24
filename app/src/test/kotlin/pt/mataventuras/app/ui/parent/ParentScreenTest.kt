@@ -27,17 +27,17 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import pt.mataventuras.app.MatAventurasApp
-import pt.mataventuras.domain.entitlement.Entitlements
 import pt.mataventuras.app.ui.child
 import pt.mataventuras.app.ui.container
 import pt.mataventuras.app.ui.theme.MatAventurasTheme
-import pt.mataventuras.domain.parent.AdultChallenge
-import pt.mataventuras.domain.parent.PinGate
+import pt.mataventuras.domain.entitlement.Entitlements
+import pt.mataventuras.domain.entitlement.PremiumFeature
 import pt.mataventuras.domain.model.AgeBand
 import pt.mataventuras.domain.model.ChildProfile
 import pt.mataventuras.domain.model.LearningModule
 import pt.mataventuras.domain.model.LearningSession
-import pt.mataventuras.domain.entitlement.PremiumFeature
+import pt.mataventuras.domain.parent.AdultChallenge
+import pt.mataventuras.domain.parent.PinGate
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = MatAventurasApp::class, sdk = [34], qualifiers = "pt-rPT-w411dp-h891dp-xhdpi")
@@ -152,7 +152,8 @@ class ParentScreenTest {
     fun theReportHasEveryBandAndTheOtherChildIsOneTouchAway() {
         val child = child("Ana", AgeBand.SIX_TO_EIGHT)
         child("Rui")
-        listOf(LearningModule.ADDITION to 9, LearningModule.DIVISION to 6, LearningModule.CLOCK to 2).forEach { (skill, hits) ->
+        val hitsBySkill = mapOf(LearningModule.ADDITION to 9, LearningModule.DIVISION to 6, LearningModule.CLOCK to 2)
+        hitsBySkill.forEach { (skill, hits) ->
             runBlocking {
                 container.repository.saveSession(LearningSession(0, child.id, skill, hits, 10 - hits, 65_000, 1))
             }

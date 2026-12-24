@@ -52,7 +52,12 @@ internal fun SortBoard(
             if (item != null) InHand(item, view.board.focus) { at -> drop(at)?.let(tap) }
         }
         Text(
-            stringResource(R.string.lesson_item, view.board.done.size.coerceAtMost(play.items.size - 1) + 1, play.items.size),
+            stringResource(
+                R.string.lesson_item,
+                view.board.done.size
+                    .coerceAtMost(play.items.size - 1) + 1,
+                play.items.size,
+            ),
             style = MaterialTheme.typography.bodyMedium,
         )
         val room = DpSize(area.width, area.height * 0.5f)

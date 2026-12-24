@@ -49,8 +49,13 @@ abstract class IsolatedEngineActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        PrizeLimit.arm(this)
-        PrizeIntro.attach(this, sceneCode(), onDebugWin = { completeReward(true) })
+        PrizeLimit.resume(this)
+        PrizeIntro.attach(
+            this,
+            sceneCode(),
+            onPlay = { PrizeLimit.arm(this) },
+            onDebugWin = { completeReward(true) },
+        )
         PrizeExit.attach(this, GodotRuntime.shouldEmbed()) { completeReward(false) }
     }
 

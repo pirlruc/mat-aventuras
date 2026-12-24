@@ -48,7 +48,11 @@ internal fun WinCard(
                 Arrangement.spacedBy(20.dp),
                 Alignment.CenterHorizontally,
             ) {
-                Image(painterResource(MASCOT_PICTURES.getValue(mascot)), contentDescription = null, Modifier.size(160.dp))
+                Image(
+                    painterResource(MASCOT_PICTURES.getValue(mascot)),
+                    contentDescription = null,
+                    Modifier.size(160.dp),
+                )
                 Text(
                     stringResource(R.string.prize_won),
                     Modifier.semantics { liveRegion = LiveRegionMode.Polite },

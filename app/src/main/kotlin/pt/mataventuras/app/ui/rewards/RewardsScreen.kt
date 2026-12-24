@@ -75,10 +75,14 @@ internal fun RewardsScreen(
 ) {
     val scope = rememberCoroutineScope()
     val badges by produceState(emptyList<UnlockedBadge>(), profile.id) {
-        container.repository.observeBadges(profile.id).collect { value = it }
+        container.repository.awards
+            .observeBadges(profile.id)
+            .collect { value = it }
     }
     val avatars by produceState(emptyList<UnlockedAvatar>(), profile.id) {
-        container.repository.observeAvatars(profile.id).collect { value = it }
+        container.repository.awards
+            .observeAvatars(profile.id)
+            .collect { value = it }
     }
     val table by produceState(emptyList<LeaderboardEntry>()) {
         container.repository.observeProfiles().collect {

@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -42,7 +43,10 @@ internal fun ProgressReport(
         Heading(R.string.parent_mastery)
         masteryGrid(summary).groupBy { it.topic }.forEach { (topic, cells) ->
             Text(stringResource(TOPIC_NAMES.getValue(topic)), style = MaterialTheme.typography.titleSmall)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 cells.forEach { MasteryCard(it) }
             }
         }
@@ -96,6 +100,7 @@ private fun MasteryCard(cell: MasteryCell) {
 }
 
 @Composable
+@ReadOnlyComposable
 private fun duration(ms: Long): String =
     stringResource(R.string.parent_duration, (ms / 60_000).toInt(), (ms / 1_000 % 60).toInt())
 

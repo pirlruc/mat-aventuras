@@ -27,16 +27,13 @@
     <string name="lesson_right_2">Great!</string>
     <string name="lesson_right_3">That’s it!</string>
     <string name="lesson_wrong">Try again.</string>
-    <string name="lesson_solved">%1$d right</string>
     <string name="lesson_item">Piece %1$d of %2$d</string>
     <string name="lesson_cell">Row %1$d, column %2$d</string>
-    <string name="prize_go">Time to play a prize!</string>
     <string name="prize_won">You won!</string>
     <string name="prize_won_say">Great! You won a prize. Let’s go on.</string>
     <string name="prize_back_say">Great! Let’s go on.</string>
     <string name="continue_label">Continue</string>
     <string name="back">Back</string>
-    <string name="close">Close</string>
     <string name="cancel">Cancel</string>
     <string name="rewards_badges">Badges</string>
     <string name="rewards_avatars">Avatars</string>
@@ -58,7 +55,7 @@
     <string name="pin_set_ask">Choose a four-digit PIN.</string>
     <string name="pin_save">Save PIN</string>
     <string name="pin_enter">Enter</string>
-    <string name="pin_mismatch">The PINs differ or do not have four digits.</string>
+    <string name="pin_mismatch">The two PINs are different.</string>
     <string name="pin_four_digits">The PIN has four digits.</string>
     <string name="pin_locked">Too many attempts. Wait one minute.</string>
     <string name="pin_wrong_remaining">Wrong PIN. Attempts left: %1$d.</string>

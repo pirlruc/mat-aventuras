@@ -122,7 +122,11 @@ class BoardsTest {
     @Test
     fun twoTapsDrawTheSameLineAndTheSameLetterTwiceForgetsIt() {
         val play = soup()
-        compose.setContent { MatAventurasTheme(AgeBand.SIX_TO_EIGHT) { SoupBoard(play, view(play, hint = true), area) } }
+        compose.setContent {
+            MatAventurasTheme(
+                AgeBand.SIX_TO_EIGHT,
+            ) { SoupBoard(play, view(play, hint = true), area) }
+        }
         compose.onNodeWithTag("correct-answer").performClick()
         compose.onNodeWithTag("correct-answer").performClick()
         compose.onNodeWithTag("soup-end").performClick()
@@ -140,7 +144,9 @@ class BoardsTest {
                 home = listOf(0, 1),
             )
         compose.setContent {
-            MatAventurasTheme(AgeBand.SIX_TO_EIGHT) { Box(Modifier.size(area.width, area.height)) { SortBoard(play, view(play), area) } }
+            MatAventurasTheme(AgeBand.SIX_TO_EIGHT) {
+                Box(Modifier.size(area.width, area.height)) { SortBoard(play, view(play), area) }
+            }
         }
         val item = compose.onNodeWithTag("sort-item")
         item.performTouchInput {
@@ -156,7 +162,12 @@ class BoardsTest {
             cancel()
             down(center)
             repeat(10) {
-                moveBy(Offset(middle(to.left, to.right, from.left, from.right).toPx() / 10, (to.top - from.top).toPx() / 10))
+                moveBy(
+                    Offset(
+                        middle(to.left, to.right, from.left, from.right).toPx() / 10,
+                        (to.top - from.top).toPx() / 10,
+                    ),
+                )
             }
             up()
         }
@@ -174,7 +185,14 @@ class BoardsTest {
 
     @Test
     fun aSudokuCellIsChosenByTouchAndNamedByItsPlace() {
-        val play = Play.Sudoku(List(4) { Face.Number(it + 1) }, listOf(0, 1, 2, 3, 2, 3, 0, 1, 1, 0, 3, 2, 3, 2, 1, 0), setOf(0, 5))
+        val play =
+            Play.Sudoku(
+                List(4) {
+                    Face.Number(it + 1)
+                },
+                listOf(0, 1, 2, 3, 2, 3, 0, 1, 1, 0, 3, 2, 3, 2, 1, 0),
+                setOf(0, 5),
+            )
         board = play.start()
         compose.setContent { MatAventurasTheme(AgeBand.SIX_TO_EIGHT) { SudokuBoard(play, view(play), area) } }
         val cells = compose.onAllNodesWithTag("sudoku-cell").assertCountEquals(16)
@@ -188,7 +206,11 @@ class BoardsTest {
     @Test
     fun aWrongCardIsClosedAndTheHintPointsAtTheRightOne() {
         val play = Play.Choice(List(4) { Face.Number(it) }, answer = 2)
-        compose.setContent { MatAventurasTheme(AgeBand.SIX_TO_EIGHT) { ChoiceBoard(play, view(play, hint = true), area) } }
+        compose.setContent {
+            MatAventurasTheme(
+                AgeBand.SIX_TO_EIGHT,
+            ) { ChoiceBoard(play, view(play, hint = true), area) }
+        }
         compose.onAllNodesWithTag("distractor").onFirst().performClick()
         compose.onAllNodesWithTag("distractor").onFirst().assertIsNotEnabled()
         assertEquals(CardLook.HINT, view(play, hint = true).lookOf(2))

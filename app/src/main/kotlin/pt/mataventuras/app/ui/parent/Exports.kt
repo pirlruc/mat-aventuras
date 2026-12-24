@@ -164,6 +164,14 @@ internal fun worksheetLines(
                     is Scene.Grid -> scene.cells.joinToString("   ") { cell -> cell?.let(resources::faceName) ?: "___" }
                     else -> null
                 }
-            val answers = (exercise.play as Play.Choice).options.joinToString("      ") { "☐ " + resources.faceName(it) }
-            listOfNotNull("${index + 1}. ${resources.phrase(exercise.prompt)}", picture?.let { "    $it" }, "    $answers", "")
+            val answers =
+                (exercise.play as Play.Choice).options.joinToString(
+                    "      ",
+                ) { "☐ " + resources.faceName(it) }
+            listOfNotNull(
+                "${index + 1}. ${resources.phrase(exercise.prompt)}",
+                picture?.let { "    $it" },
+                "    $answers",
+                "",
+            )
         }

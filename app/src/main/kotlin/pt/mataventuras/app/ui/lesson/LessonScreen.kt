@@ -48,12 +48,6 @@ import pt.mataventuras.domain.play.PlayLanguage
 import pt.mataventuras.domain.play.Scene
 import pt.mataventuras.domain.play.TapResult
 
-/** What the lesson screen may ask for. */
-internal class LessonActions(
-    val onPrize: () -> Unit,
-    val onLeave: () -> Unit,
-)
-
 /** One question after another. [quiet] is true while the win card covers the lesson. */
 @Composable
 internal fun LessonScreen(

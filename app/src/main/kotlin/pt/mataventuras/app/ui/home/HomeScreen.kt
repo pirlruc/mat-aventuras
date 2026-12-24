@@ -43,14 +43,6 @@ import pt.mataventuras.domain.model.ChildProfile
 import pt.mataventuras.domain.play.PlayCategory
 import pt.mataventuras.domain.progress.AvatarCode
 
-/** Where home leads. */
-internal class HomeActions(
-    val onCategory: (PlayCategory) -> Unit,
-    val onRewards: () -> Unit,
-    val onParents: () -> Unit,
-    val onSwitch: () -> Unit,
-)
-
 /** Five pictures to choose from. Every name is read aloud, since many children here cannot read. */
 @Composable
 internal fun HomeScreen(
@@ -111,7 +103,12 @@ private fun HomeBar(
                 overflow = TextOverflow.Ellipsis,
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(painterResource(R.drawable.ic_star), null, Modifier.size(22.dp), MaterialTheme.colorScheme.tertiary)
+                Icon(
+                    painterResource(R.drawable.ic_star),
+                    null,
+                    Modifier.size(22.dp),
+                    MaterialTheme.colorScheme.tertiary,
+                )
                 Text(
                     stringResource(R.string.profiles_points, profile.points),
                     Modifier.padding(start = 6.dp),
@@ -150,7 +147,11 @@ private fun CategoryTile(
             Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
             Alignment.CenterHorizontally,
         ) {
-            Image(painterResource(CATEGORY_PICTURES.getValue(category)), contentDescription = null, Modifier.size(76.dp))
+            Image(
+                painterResource(CATEGORY_PICTURES.getValue(category)),
+                contentDescription = null,
+                Modifier.size(76.dp),
+            )
             Text(name, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         }
     }

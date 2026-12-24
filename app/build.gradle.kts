@@ -39,6 +39,7 @@ android {
         }
         release {
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -85,6 +86,8 @@ android {
             test.systemProperty("robolectric.dependency.repo.id", "mavenCentralMirror")
         }
     }
+    // The language is chosen in the app, so a bundle must carry every one.
+    bundle { language { enableSplit = false } }
     lint {
         abortOnError = true
     }
@@ -101,9 +104,9 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.fragment.ktx)
-    implementation(libs.androidx.navigation.compose)
     implementation(libs.godot)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
