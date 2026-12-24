@@ -24,7 +24,8 @@ if ! adb devices | awk 'NR > 1 && $2 == "device" { found = 1 } END { exit !found
 fi
 
 if ! adb shell pm path "$APP" >/dev/null 2>&1; then
-    export JAVA_HOME="${JAVA_HOME:-/opt/android-studio/jbr}"
+    JAVA_HOME="${JAVA_HOME:-$(bash "$ROOT/scripts/studio-java.sh")}"
+    export JAVA_HOME
     export ANDROID_HOME="${ANDROID_HOME:-$HOME/Android/Sdk}"
     (cd "$ROOT" && ./gradlew :app:installDebug --no-daemon)
 fi

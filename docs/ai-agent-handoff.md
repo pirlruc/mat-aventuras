@@ -61,7 +61,7 @@ has no record yet: it needs the owner's approval. Do not invent an approval.
 ## Commands
 
 ```bash
-export JAVA_HOME=/opt/android-studio/jbr ANDROID_HOME=~/Android/Sdk
+export JAVA_HOME="$(bash scripts/studio-java.sh)" ANDROID_HOME=~/Android/Sdk
 bash scripts/check-ci-local.sh          # everything CI runs, before a push
 bash scripts/strict-gradlew.sh <tasks>  # Gradle with deprecations as errors
 bash scripts/check-ide-sync.sh          # loads the project the way Android Studio does
@@ -109,7 +109,9 @@ python3 .github/scaffold/scripts/issues-sync.py --repo pirlruc/mat-aventuras --y
 
 ### Emulator
 
-- Start it with `-gpu swangle`. The default software renderer of emulator 37.2
+- Do not run it together with the full local CI. Docker and Gradle need the memory,
+  and 30 GB was not enough.
+- Start it with `-gpu swangle`, or `-gpu host` on a machine with a GPU. The default software renderer of emulator 37.2
   crashes the emulator itself within minutes (`error null ctx` in its log).
 - `mat_api37` (Android 17) is not usable for a whole run. Its graphics driver
   aborts on `!hasReadColorBufferDma` each time the system takes a snapshot of an
