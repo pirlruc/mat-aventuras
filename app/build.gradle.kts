@@ -32,6 +32,10 @@ android {
             "!.svn:!.git:!.gitignore:!.ds_store:!*.scc:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~:!<dir>godot"
     }
     buildTypes {
+        debug {
+            // Android Studio installs this next to the signed release.
+            applicationIdSuffix = ".debug"
+        }
         release {
             isMinifyEnabled = true
             proguardFiles(
@@ -82,17 +86,6 @@ android {
 kotlin {
     compilerOptions {
         allWarningsAsErrors.set(true)
-    }
-}
-
-androidComponents {
-    beforeVariants { variant ->
-        if (variant.buildType == "release") {
-            (variant as com.android.build.api.variant.HasHostTestsBuilder)
-                .hostTests
-                .getValue(com.android.build.api.variant.HostTestBuilder.UNIT_TEST_TYPE)
-                .enable = false
-        }
     }
 }
 

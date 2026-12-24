@@ -45,17 +45,6 @@ kotlin {
     }
 }
 
-androidComponents {
-    beforeVariants { variant ->
-        if (variant.buildType == "release") {
-            (variant as com.android.build.api.variant.HasHostTestsBuilder)
-                .hostTests
-                .getValue(com.android.build.api.variant.HostTestBuilder.UNIT_TEST_TYPE)
-                .enable = false
-        }
-    }
-}
-
 detekt {
     buildUponDefaultConfig = true
     config.setFrom(rootProject.file("config/detekt.yml"))

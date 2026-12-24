@@ -59,7 +59,7 @@ jobs:
         :app:ktlintCheck :app:detekt :app:testDebugUnitTest :app:koverXmlReportDebug :app:koverVerifyDebug
         :app:lintDebug
         cyclonedxBom
-      pre_command: bash scripts/checkout-guardrails.sh
+      pre_command: bash scripts/checkout-guardrails.sh && sh gradle/kover-visibility/install.sh --ci-user-properties
       post_command: >-
         python3 -m venv .ci-venv &&
         .ci-venv/bin/pip install --require-hashes -r requirements-ci.txt &&

@@ -16,14 +16,14 @@ PY=".ci-venv/bin/python"
 "$PY" scripts/verify-companion-pins.py
 "$PY" scripts/validate-issues.py docs/issues.yml
 
-./gradlew --no-daemon \
+bash scripts/strict-gradlew.sh --no-daemon \
     :domain:ktlintCheck \
     :domain:detekt \
     :domain:test \
     :domain:koverVerify
 
 if [[ -f local.properties ]] || [[ -n "${ANDROID_HOME:-}" ]]; then
-    ./gradlew --no-daemon \
+    bash scripts/strict-gradlew.sh --no-daemon \
         :data:ktlintCheck \
         :data:detekt \
         :app:ktlintCheck \

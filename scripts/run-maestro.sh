@@ -5,7 +5,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 IMAGE="ghcr.io/pirlruc/android-maestro@sha256:aba49b8d5f8d87c291a6e6c59b9163d071ade024f85de61e87be1c9869b030da"
-APP="pt.mataventuras.app"
+APP="pt.mataventuras.app.debug"
 
 if [[ -n "${GITHUB_ACTIONS:-}" ]]; then
     echo "maestro: skipped on GitHub Actions"

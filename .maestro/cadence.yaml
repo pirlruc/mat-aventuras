@@ -1,4 +1,4 @@
-appId: pt.mataventuras.app
+appId: pt.mataventuras.app.debug
 ---
 - launchApp:
     clearState: true
