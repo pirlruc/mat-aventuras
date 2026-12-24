@@ -5,17 +5,17 @@ import android.graphics.Bitmap
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
-import androidx.test.runner.lifecycle.Stage
 import java.io.File
-import org.junit.Assert.assertNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import pt.mataventuras.app.prize.ComposePrizeActivity
 import pt.mataventuras.app.prize.PrizeViewModel
-import pt.mataventuras.app.prize.isRunning
 import pt.mataventuras.domain.prize.ComposePrize
+import pt.mataventuras.domain.prize.PrizePhase
 import pt.mataventuras.domain.prize.PrizeSession
 import pt.mataventuras.domain.prize.PrizeUiEvent
 
@@ -28,54 +28,47 @@ class PlainPrizeDeviceTest {
     fun everyPlainPrizePlays() {
         val folder = File(tools.targetContext.cacheDir, "prizes").apply { mkdirs() }
         ComposePrize.entries.forEach { prize ->
-            val intent = ComposePrizeActivity.intent(tools.targetContext, prize, seed = 3L)
-            tools.targetContext.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            waitFor(prize)
-            save(folder, "$prize-card")
-            onScreen { session(it).onEvent(PrizeUiEvent.Start) }
-            Thread.sleep(PLAY_MS)
-            onScreen { assertTrue("$prize", isRunning(session(it).state.value.phase)) }
-            save(folder, "$prize-play")
-            onScreen { it.finish() }
+            val screen = open(prize)
+            val session = session(screen)
+            tools.runOnMainSync { session.onEvent(PrizeUiEvent.Start) }
+            runBlocking { withTimeout(LIMIT_MS) { session.state.first { it.phase == PrizePhase.PLAYING } } }
+            save(folder, "$prize")
+            tools.runOnMainSync { screen.finish() }
         }
     }
 
-    private fun session(screen: ComposePrizeActivity): PrizeSession =
-        ViewModelProvider(screen)[PrizeViewModel::class.java].session
+    private fun open(prize: ComposePrize): ComposePrizeActivity {
+        val monitor = tools.addMonitor(ComposePrizeActivity::class.java.name, null, false)
+        val intent = ComposePrizeActivity.intent(tools.targetContext, prize, seed = 3L)
+        tools.targetContext.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val screen = monitor.waitForActivityWithTimeout(LIMIT_MS) as ComposePrizeActivity?
+        tools.removeMonitor(monitor)
+        return requireNotNull(screen) { "$prize did not open" }
+    }
 
     /** A game draws all the time, so the test must not wait until the app is idle. */
-    private fun onScreen(work: (ComposePrizeActivity) -> Unit) = tools.runOnMainSync { work(requireNotNull(shown())) }
-
-    private fun shown(): ComposePrizeActivity? =
-        ActivityLifecycleMonitorRegistry
-            .getInstance()
-            .getActivitiesInStage(Stage.RESUMED)
-            .filterIsInstance<ComposePrizeActivity>()
-            .singleOrNull()
-
-    private fun waitFor(prize: ComposePrize) {
-        val end = System.currentTimeMillis() + OPEN_MS
-        var open = false
-        while (!open && System.currentTimeMillis() < end) {
-            Thread.sleep(100)
-            tools.runOnMainSync { open = shown()?.let(::session)?.prize == prize }
-        }
-        assertTrue("$prize did not open", open)
+    private fun session(screen: ComposePrizeActivity): PrizeSession {
+        lateinit var session: PrizeSession
+        tools.runOnMainSync { session = ViewModelProvider(screen)[PrizeViewModel::class.java].session }
+        return session
     }
 
     private fun save(
         folder: File,
         name: String,
     ) {
-        Thread.sleep(SETTLE_MS)
-        val picture = tools.uiAutomation.takeScreenshot()
-        assertNotNull(name, picture)
-        File(folder, "$name.png").outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        var picture: Bitmap? = null
+        val drawn =
+            within(LIMIT_MS) {
+                picture = tools.uiAutomation.takeScreenshot()
+                (picture?.colours() ?: 0) >= MIN_COLOURS
+            }
+        assertTrue("$name is not drawn", drawn)
+        File(folder, "$name.png").outputStream().use { picture?.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     private companion object {
-        const val OPEN_MS = 10_000L
-        const val PLAY_MS = 4_500L
-        const val SETTLE_MS = 600L
+        const val LIMIT_MS = 10_000L
+        const val MIN_COLOURS = 12
     }
 }

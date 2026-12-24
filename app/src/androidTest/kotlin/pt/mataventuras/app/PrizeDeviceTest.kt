@@ -100,25 +100,30 @@ class PrizeDeviceTest {
         return FileInputStream(descriptor.fileDescriptor).use { BitmapFactory.decodeStream(it) }
     }
 
-    /** Starts the game from its card and looks at the play behind it. */
+    /** Touches Play on the card until the game runs, and waits for its picture. */
     private fun assertPlays(name: String) {
-        Thread.sleep(SETTLE_MS)
         val card = requireNotNull(capture("$name-card")) { "$name has no picture" }
-        shell("input tap ${card.width / 2} ${card.height * START_PERCENT / 100}")
-        Thread.sleep(PLAY_MS)
-        val play = requireNotNull(capture(name)) { "$name has no picture" }
-        assertTrue("$name shows ${coloursIn(play)} colours", coloursIn(play) >= MIN_COLOURS)
+        val play = "input tap ${card.width / 2} ${card.height * START_PERCENT / 100}"
+        val started =
+            within(START_MS) {
+                shell(play)
+                hasWinButton()
+            }
+        assertTrue("$name did not start", started)
+        var colours = 0
+        val drawn =
+            within(DRAW_MS) {
+                colours = capture(name)?.colours() ?: 0
+                colours >= MIN_COLOURS
+            }
+        assertTrue("$name shows $colours colours", drawn)
     }
 
-    /** Colours in a grid over the picture. The boot page and a card on a plain sky have only a few. */
-    private fun coloursIn(picture: Bitmap): Int =
-        buildSet {
-            for (row in 0 until GRID) {
-                for (column in 0 until GRID) {
-                    add(picture.getPixel(column * picture.width / GRID, row * picture.height / GRID))
-                }
-            }
-        }.size
+    /** The debug win button comes with the game, after the card. */
+    private fun hasWinButton(): Boolean {
+        val screen = InstrumentationRegistry.getInstrumentation().uiAutomation.rootInActiveWindow ?: return false
+        return screen.findAccessibilityNodeInfosByText(DEBUG_WIN_TAG).isNotEmpty()
+    }
 
     private fun shell(command: String): String {
         val descriptor =
@@ -137,10 +142,9 @@ class PrizeDeviceTest {
     )
 
     private companion object {
-        const val SETTLE_MS: Long = 1_500
-        const val PLAY_MS: Long = 2_500
+        const val START_MS: Long = 15_000
+        const val DRAW_MS: Long = 10_000
         const val START_PERCENT: Int = 62
-        const val GRID: Int = 48
         const val MIN_COLOURS: Int = 40
     }
 }
