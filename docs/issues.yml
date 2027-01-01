@@ -2373,3 +2373,40 @@ milestones:
             title: Start the release prizes in the emulator workflow
             verification:
               - The emulator workflow is green on the branch
+
+      - id: MAT-034
+        status: open
+        title: Meet the guardrails 1.24.0 deviation schema before the pin moves
+        overview:
+          problem: >-
+            guardrails 1.24.0 requires `approved_by` in every deviation entry. The
+            KT-DOC-001 entry has none, so the deviation check fails as soon as
+            docs/guardrails moves to 1.24.0. The repository also still holds
+            templates/dependabot.example.yml, a scaffold example that no workflow
+            reads and that can be mistaken for the real .github/dependabot.yml.
+          goal: >-
+            The deviation file passes the 1.24.0 schema, and no unused scaffold
+            example is left.
+        decision: >-
+          In the context of the next companion bump, facing a stricter deviation
+          schema in guardrails 1.24.0, we decided to add the approval to
+          KT-DOC-001 and remove the unused example before the bump, to achieve a
+          bump that changes only pins, accepting one small change ahead of it.
+        acceptance_criteria:
+          - Every entry in docs/guardrail-deviations.yml has `approved_by`
+          - templates/dependabot.example.yml is gone. The rendered dependency-updates rule keeps its link to the scaffold's own copy
+        guardrail_refs:
+          - CI-067
+          - KT-DOC-001
+          - SC-DEP-001
+        tasks:
+          - id: MAT-034-T1
+            status: open
+            title: Add the approval to KT-DOC-001 and remove the example file
+            instructions:
+              files:
+                - docs/guardrail-deviations.yml
+                - templates/dependabot.example.yml
+            verification:
+              - The guardrails 1.24.0 `export_index.py --validate-deviations` accepts docs/guardrail-deviations.yml
+              - The local CI passes without the file, so nothing in this repository reads it
