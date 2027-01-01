@@ -1,6 +1,6 @@
 # Tooling image for local Android builds. Not a published product image.
 # eclipse-temurin:17-jdk-jammy
-FROM eclipse-temurin:17-jdk-jammy@sha256:81336a07f69ac361c7f278183b195e32037ebdb532684996806265a3b47ef516
+FROM eclipse-temurin:25-jdk-jammy@sha256:511b1bc3d37a73f53a66a5bb38f15ec4564214eb4db3ecc3dad364352e7429e5
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
